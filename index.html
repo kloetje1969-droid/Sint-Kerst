@@ -488,16 +488,24 @@ function changePart(part) {
     showToast('Opening aangepast!');
   } 
   else if (part === 'hobby') {
-    const newHobbyOptions = [
+    const newHobbyOptions = data.isKerst ? [
+      `Of ${data.name} nu bezig is met ${data.hobby}, groot of klein,\nDe elfen zagen het en zeiden: "Wat fijn!"\nGeen uitdaging is te groot of te zwaar,\nWant ${data.name} is een kanjer, dat is waar.`,
+      `Als ${data.name} bezig is met ${data.hobby}, keer op keer,\nDan straalt ${data.hv} en geniet ${data.hv} ervan, keer op keer.\nDe Kerstman knikt en glimlacht fijn,\n"Met ${data.hobby} zal ${data.name} altijd de beste zijn!"`,
+      `Met ${data.hobby} in de weer, dat is ${data.hvd} lust en leven,\nDaar kan niemand om heen, dat is gebleven.\n${data.Hv} doet het met zoveel plezier,\nZelfs de rendieren dansen hier!`
+    ] : [
       `Of ${data.name} nu bezig is met ${data.hobby}, groot of klein,\n${data.Hv} zal er altijd wel de beste in zijn.\nGeen uitdaging is te groot of te zwaar,\nWant ${data.name} is een kanjer, dat is waar.`,
       `Als ${data.name} bezig is met ${data.hobby}, keer op keer,\nDan straalt ${data.hv} en geniet ${data.hv} ervan, keer op keer.\nHet is een passie, een ware kunst,\nEn dat verdient wel een applaus, met volume en gunst.`,
-      `Met ${data.hobby} in de weer, dat is ${data.hvd} lust en leven,\nDaar kan niemand om heen, dat is gebleven.\n${data.Hv} doet het met zoveel plezier,\nDat is duidelijk, dat ziet een ieder hier.`
+      `De Pieten keken toe, vol bewondering en pracht,\nHoe ${data.name} met ${data.hobby} de tijd doorbracht.\n"Wat een talent!" zei de Sint vol plezier,\n"Voor ${data.hv} maak ik een speciaal vertier!"`
     ];
     data.currentHobby = newHobbyOptions[Math.floor(Math.random() * newHobbyOptions.length)];
     showToast('Hobby-couplet aangepast!');
   } 
   else if (part === 'trait') {
-    const newTraitOptions = [
+    const newTraitOptions = data.isKerst ? [
+      `${data.name} is zo ${data.trait}, dat is bekend,\n${data.Hv} is een prachtig mens, die men nooit vergeet.\n${data.Hvd} hart is puur, ${data.hvd} geest is vrij,\nZelfs de Kerstman staat paraat voor ${data.hv}.`,
+      `Zo ${data.trait} als ${data.name} is, zo echt en fijn,\n${data.Hv} laat iedereen altijd blij zijn.\nOf het nu sneeuwt, vriest of hagelt,\n${data.name} is er voor jou, dat is geweldig!`,
+      `Je bent zo ${data.trait}, zo puur en goed,\nDe Kerstman die neemt ${data.hvd} pet er nog eens voor af, met spoed.\n${data.Hv} is een bijzonder mens, zo fijn,\nDaarom mag ${data.hv} er vandaag zijn.`
+    ] : [
       `${data.name} is zo ${data.trait}, dat is bekend,\n${data.Hv} is een prachtig mens, die men nooit vergeet.\n${data.Hvd} hart is puur, ${data.hvd} geest is vrij,\nDaarom is ${data.hv} er altijd bij.`,
       `Zo ${data.trait} als ${data.name} is, zo echt en fijn,\n${data.Hv} laat iedereen altijd blij zijn.\nOf het nu regent, stormt of sneeuwt,\n${data.name} is er voor jou, dat gelooft.`,
       `Je bent zo ${data.trait}, zo puur en goed,\nDe Sint die neemt ${data.hvd} pet er nog eens voor af, met spoed.\n${data.Hv} is een bijzonder mens, zo fijn,\nDaarom mag ${data.hv} er vandaag zijn.`
@@ -516,7 +524,7 @@ function changePart(part) {
   else if (part === 'slot') {
     const newSlotOptions = data.isKerst ? [
       `De rendieren hinniken, de slee gaat vooruit,\nDe zak gaat open, alle twijfels wijken.\n"Voor ${data.name}!" roept de Kerstman heel blij,\n"Dit is van mij, speciaal voor jou, van mij!"`,
-      `Pak je cadeau nu maar uit,\nMet een lach, een lach zo luid.\nVan de Kerstman en alle rendieren,\nDie jou, ${data.name}, nooit konden verliezen!`,
+      `Pak je cadeau nu maar uit,\nMet een lach, een lach zo luid.\nVan de Kerstman en alle elfen,\nDie jou, ${data.name}, nooit konden verliezen!`,
       `Dus zoekt de Kerstman met zorg en vlijt,\nEen cadeau dat ${data.name} echt verblijdt.\nHij vond het! En zegt nu blij:\n"Vrolijk Kerstfeest, ${data.name}, dit is voor jou van mij!"`
     ] : [
       `Het paard hinnikt, de Pieten juichen,\nDe zak gaat open, alle twijfels wijken.\n"Voor ${data.name}!" roept de Sint heel blij,\n"Dit is van mij, speciaal voor jou, van mij!"`,
@@ -570,7 +578,7 @@ function generatePoem(randomStyle = false) {
   const slotOptions = isKerst ? [
     `Dus zoekt de Kerstman met zorg en vlijt,\nEen cadeau dat ${name} echt verblijdt.\nHij vond het! En zegt nu blij:\n"Vrolijk Kerstfeest, ${name}, dit is voor jou van mij!"`,
     `De rendieren hinniken, de slee gaat vooruit,\nDe zak gaat open, alle twijfels wijken.\n"Voor ${name}!" roept de Kerstman heel blij,\n"Dit is van mij, speciaal voor jou, van mij!"`,
-    `Pak je cadeau nu maar uit,\nMet een lach, een lach zo luid.\nVan de Kerstman en alle rendieren,\nDie jou, ${name}, nooit konden verliezen!`
+    `Pak je cadeau nu maar uit,\nMet een lach, een lach zo luid.\nVan de Kerstman en alle elfen,\nDie jou, ${name}, nooit konden verliezen!`
   ] : [
     `Dus zoekt de Sint met zorg en vlijt,\nEen cadeau dat ${name} echt verblijdt.\nHij vond het! En zegt nu blij:\n"Veel plezier, ${name}, dit is voor jou van mij!"`,
     `Het paard hinnikt, de Pieten juichen,\nDe zak gaat open, alle twijfels wijken.\n"Voor ${name}!" roept de Sint heel blij,\n"Dit is van mij, speciaal voor jou, van mij!"`,
@@ -578,12 +586,20 @@ function generatePoem(randomStyle = false) {
   ];
 
   const C = {
-    hobby: [
+    hobby: isKerst ? [
+      `Of ${name} nu bezig is met ${hobby}, groot of klein,\nDe elfen zagen het en zeiden: "Wat fijn!"\nGeen uitdaging is te groot of te zwaar,\nWant ${name} is een kanjer, dat is waar.`,
+      `Als ${name} bezig is met ${hobby}, keer op keer,\nDan straalt ${hv} en geniet ${hv} ervan, keer op keer.\nDe Kerstman knikt en glimlacht fijn,\n"Met ${hobby} zal ${name} altijd de beste zijn!"`,
+      `Met ${hobby} in de weer, dat is ${hvd} lust en leven,\nDaar kan niemand om heen, dat is gebleven.\n${Hv} doet het met zoveel plezier,\nZelfs de rendieren dansen hier!`
+    ] : [
       `Of ${name} nu bezig is met ${hobby}, groot of klein,\n${Hv} zal er altijd wel de beste in zijn.\nGeen uitdaging is te groot of te zwaar,\nWant ${name} is een kanjer, dat is waar.`,
       `Als ${name} bezig is met ${hobby}, keer op keer,\nDan straalt ${hv} en geniet ${hv} ervan, keer op keer.\nHet is een passie, een ware kunst,\nEn dat verdient wel een applaus, met volume en gunst.`,
       `De Pieten keken toe, vol bewondering en pracht,\nHoe ${name} met ${hobby} de tijd doorbracht.\n"Wat een talent!" zei de Sint vol plezier,\n"Voor ${hv} maak ik een speciaal vertier!"`
     ],
-    trait: [
+    trait: isKerst ? [
+      `${name} is zo ${trait}, dat is bekend,\n${Hv} is een prachtig mens, die men nooit vergeet.\n${Hvd} hart is puur, ${hvd} geest is vrij,\nZelfs de Kerstman staat paraat voor ${hv}.`,
+      `Zo ${trait} als ${name} is, zo echt en fijn,\n${Hv} laat iedereen altijd blij zijn.\nOf het nu sneeuwt, vriest of hagelt,\n${name} is er voor jou, dat is geweldig!`,
+      `Je bent zo ${trait}, zo puur en goed,\nDe Kerstman die neemt ${hvd} pet er nog eens voor af, met spoed.\n${Hv} is een bijzonder mens, zo fijn,\nDaarom mag ${hv} er vandaag zijn.`
+    ] : [
       `${name} is zo ${trait}, dat is bekend,\n${Hv} is een prachtig mens, die men nooit vergeet.\n${Hvd} hart is puur, ${hvd} geest is vrij,\nDaarom is ${hv} er altijd bij.`,
       `Zo ${trait} als ${name} is, zo echt en fijn,\n${Hv} laat iedereen altijd blij zijn.\nOf het nu regent, stormt of sneeuwt,\n${name} is er voor jou, dat gelooft.`,
       `Je bent zo ${trait}, zo puur en goed,\nDe Sint die neemt ${hvd} pet er nog eens voor af, met spoed.\n${Hv} is een bijzonder mens, zo fijn,\nDaarom mag ${hv} er vandaag zijn.`
