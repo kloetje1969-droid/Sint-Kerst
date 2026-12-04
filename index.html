@@ -69,10 +69,10 @@
   <header><h1>🎄 Familie Feest App</h1></header>
   <nav class="tabs">
     <button class="tab active" data-panel="family"><span class="icon">👨‍👩‍👧‍👦</span>Gezin</button>
-    <button class="tab" data-panel="calendar"><span class="icon">🎁</span>Kalender</button>
+    <button class="tab" data-panel="calendar"><span class="icon">📅</span>Kalender</button>
     <button class="tab" data-panel="lootjes"><span class="icon">🎲</span>Lootjes</button>
     <button class="tab" data-panel="poem"><span class="icon">📝</span>Gedicht</button>
-    <button class="tab" data-panel="gifts"><span class="icon">📋</span>Cadeaus</button>
+    <button class="tab" data-panel="gifts"><span class="icon">🎁</span>Cadeaus</button>
   </nav>
 
   <div id="family" class="panel active">
@@ -89,7 +89,7 @@
 
   <div id="calendar" class="panel">
     <div class="card">
-      <h3>🎁 Adventskalender</h3>
+      <h3>📅 Adventskalender</h3>
       <p style="font-size:0.85em; opacity:0.7; margin-bottom:12px;" id="calInfo"></p>
       <div class="calendar" id="calendarGrid"></div>
     </div>
@@ -130,21 +130,20 @@
 
   <div id="gifts" class="panel">
     <div class="card">
-      <h3>➕ Cadeau</h3>
+      <h3>➕ Cadeau toevoegen</h3>
       <select id="giftFor"><option value="">— Voor wie? —</option></select>
       <input id="giftName" placeholder="Cadeau *">
       <div class="row">
         <input id="giftPrice" type="number" placeholder="€ Prijs">
         <select id="giftOccasion">
-          <option value="sint">🎅 Sint</option>
+          <option value="sint">🎁 Sint</option>
           <option value="kerst">🎄 Kerst</option>
-          <option value="verjaardag">🎂 Verjaardag</option>
         </select>
       </div>
       <button class="primary" onclick="addGift()">Toevoegen</button>
     </div>
     <div class="card">
-      <h3>📋 Lijst</h3>
+      <h3>🎁 Cadeaulijst</h3>
       <div id="giftList"></div>
     </div>
   </div>
@@ -305,7 +304,6 @@ function generatePoem(randomStyle = false) {
 
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   
-  // Slimme rijm-woordenboeken
   const rijmDag = ['dag', 'lach', 'zag', 'vlag', 'mag'];
   const rijmTijd = ['tijd', 'spijt', 'bereid', 'verblijd', 'altijd'];
   const rijmJaar = ['jaar', 'klaar', 'maar', 'gebaar', 'openbaar'];
@@ -374,7 +372,7 @@ function renderGifts() {
       total += g.price;
       const div = document.createElement('div'); div.className = 'gift-item' + (g.done ? ' done' : '');
       div.innerHTML = `<button class="gift-check ${g.done ? 'checked' : ''}" onclick="toggleGift(${g.id})">${g.done ? '✓' : ''}</button>
-        <div class="gift-info"><div class="gift-name">${escapeHtml(g.name)}</div><div class="gift-meta">${g.occasion === 'sint' ? '🎅' : g.occasion === 'kerst' ? '🎄' : '🎂'} ${g.price ? '€' + g.price.toFixed(2) : ''}</div></div>
+        <div class="gift-info"><div class="gift-name">${escapeHtml(g.name)}</div><div class="gift-meta">${g.occasion === 'sint' ? '🎁' : '🎄'} ${g.price ? '€' + g.price.toFixed(2) : ''}</div></div>
         <button class="gift-del" onclick="deleteGift(${g.id})">✕</button>`;
       list.appendChild(div);
     });
