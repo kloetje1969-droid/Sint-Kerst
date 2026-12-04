@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>🎄 Familie Feest App</title>
+<!-- Firebase inladen -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 <style>
   :root { 
     --rood: #c8102e; 
@@ -12,195 +15,82 @@
     --bg: radial-gradient(circle at 50% 0%, #1a2a4a 0%, #0a0a0a 100%);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  
   body { 
     font-family: 'Segoe UI', system-ui, sans-serif; 
     background: var(--bg); background-attachment: fixed; color: #fff; 
     min-height: 100vh; padding: 16px; padding-bottom: 90px; overflow-x: hidden;
   }
-
-  .snowflake {
-    position: fixed; top: -10px; color: #fff; font-size: 1em; user-select: none; pointer-events: none;
-    animation: fall linear infinite; z-index: -1; opacity: 0.7;
-  }
+  .snowflake { position: fixed; top: -10px; color: #fff; font-size: 1em; user-select: none; pointer-events: none; animation: fall linear infinite; z-index: -1; opacity: 0.7; }
   @keyframes fall { to { transform: translateY(105vh) rotate(360deg); } }
-
   .container { max-width: 900px; margin: 0 auto; position: relative; z-index: 1; }
-  
   header { text-align: center; margin-bottom: 25px; }
-  header h1 { 
-    font-size: 1.8em; margin-bottom: 4px; color: var(--goud);
-    text-shadow: 0 0 10px rgba(255, 215, 0, 0.5), 0 0 20px rgba(255, 215, 0, 0.3);
-    letter-spacing: 1px;
-  }
-
-  .tabs { 
-    display: flex; gap: 4px; justify-content: center; margin-bottom: 20px; 
-    background: rgba(0,0,0,0.5); padding: 6px; border-radius: 30px; 
-    position: sticky; top: 10px; z-index: 10; backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 215, 0, 0.3); box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-  }
-  .tab { 
-    flex: 1; min-width: 70px; padding: 10px 4px; border: none; border-radius: 25px; 
-    cursor: pointer; background: transparent; color: #aaa; font-size: 0.72em; 
-    font-weight: 600; transition: all 0.3s; display: flex; flex-direction: column; 
-    align-items: center; gap: 2px; 
-  }
+  header h1 { font-size: 1.8em; margin-bottom: 4px; color: var(--goud); text-shadow: 0 0 10px rgba(255, 215, 0, 0.5), 0 0 20px rgba(255, 215, 0, 0.3); letter-spacing: 1px; }
+  .tabs { display: flex; gap: 4px; justify-content: center; margin-bottom: 20px; background: rgba(0,0,0,0.5); padding: 6px; border-radius: 30px; position: sticky; top: 10px; z-index: 10; backdrop-filter: blur(10px); border: 1px solid rgba(255, 215, 0, 0.3); box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+  .tab { flex: 1; min-width: 70px; padding: 10px 4px; border: none; border-radius: 25px; cursor: pointer; background: transparent; color: #aaa; font-size: 0.72em; font-weight: 600; transition: all 0.3s; display: flex; flex-direction: column; align-items: center; gap: 2px; }
   .tab .icon { font-size: 1.4em; transition: transform 0.3s; }
-  .tab.active { 
-    background: linear-gradient(135deg, var(--rood), #8a0a1f); 
-    color: #fff; box-shadow: 0 4px 10px rgba(200, 16, 46, 0.4);
-  }
+  .tab.active { background: linear-gradient(135deg, var(--rood), #8a0a1f); color: #fff; box-shadow: 0 4px 10px rgba(200, 16, 46, 0.4); }
   .tab.active .icon { transform: scale(1.1); }
-
   .panel { display: none; animation: slideUp 0.4s ease-out; }
   .panel.active { display: block; }
   @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: none; } }
-
-  .card { 
-    background: rgba(255,255,255,0.05); border-radius: 16px; padding: 20px; 
-    margin-bottom: 16px; border: 1px solid rgba(255, 215, 0, 0.2);
-    box-shadow: 0 8px 32px 0 rgba(0,0,0,0.37); backdrop-filter: blur(8px);
-  }
-  .card h3 { 
-    margin-bottom: 16px; font-size: 1.1em; color: var(--goud);
-    display: flex; align-items: center; gap: 8px;
-    border-bottom: 1px solid rgba(255, 215, 0, 0.2); padding-bottom: 8px;
-  }
-
-  input, select, textarea { 
-    width: 100%; padding: 14px; margin: 6px 0; border-radius: 10px; 
-    border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.5); 
-    color: #fff; font-size: 1em; transition: all 0.3s; font-family: inherit;
-  }
+  .card { background: rgba(255,255,255,0.05); border-radius: 16px; padding: 20px; margin-bottom: 16px; border: 1px solid rgba(255, 215, 0, 0.2); box-shadow: 0 8px 32px 0 rgba(0,0,0,0.37); backdrop-filter: blur(8px); }
+  .card h3 { margin-bottom: 16px; font-size: 1.1em; color: var(--goud); display: flex; align-items: center; gap: 8px; border-bottom: 1px solid rgba(255, 215, 0, 0.2); padding-bottom: 8px; }
+  input, select, textarea { width: 100%; padding: 14px; margin: 6px 0; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.5); color: #fff; font-size: 1em; transition: all 0.3s; font-family: inherit; }
   input:focus, select:focus, textarea:focus { outline: none; border-color: var(--goud); box-shadow: 0 0 8px rgba(255, 215, 0, 0.3); }
   select option { background: #222; }
   .row { display: flex; gap: 8px; }
   .row > * { flex: 1; }
-  
-  button.primary { 
-    background: linear-gradient(135deg, var(--rood), #a00d24); color: #fff; 
-    border: none; padding: 16px; border-radius: 12px; cursor: pointer; 
-    font-size: 1em; font-weight: bold; width: 100%; margin-top: 10px; 
-    transition: all 0.2s; box-shadow: 0 4px 15px rgba(200, 16, 46, 0.4);
-  }
+  button.primary { background: linear-gradient(135deg, var(--rood), #a00d24); color: #fff; border: none; padding: 16px; border-radius: 12px; cursor: pointer; font-size: 1em; font-weight: bold; width: 100%; margin-top: 10px; transition: all 0.2s; box-shadow: 0 4px 15px rgba(200, 16, 46, 0.4); }
   button.primary:active { transform: scale(0.97); }
-  button.secondary { 
-    background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); 
-    padding: 10px 12px; border-radius: 10px; cursor: pointer; font-size: 0.85em; 
-    font-weight: 600; transition: all 0.2s;
-  }
+  button.secondary { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); padding: 10px 12px; border-radius: 10px; cursor: pointer; font-size: 0.85em; font-weight: 600; transition: all 0.2s; }
   button.secondary:hover { background: rgba(255,255,255,0.2); }
-
   .person-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  .chip { 
-    display: inline-flex; align-items: center; gap: 6px; background: rgba(255, 215, 0, 0.1); 
-    border: 1px solid var(--goud); padding: 8px 14px; border-radius: 20px; 
-    font-size: 0.9em; color: var(--goud); box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-  }
+  .chip { display: inline-flex; align-items: center; gap: 6px; background: rgba(255, 215, 0, 0.1); border: 1px solid var(--goud); padding: 8px 14px; border-radius: 20px; font-size: 0.9em; color: var(--goud); box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
   .chip button { background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 1.2em; font-weight: bold; }
-
   .calendar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
   @media (min-width: 600px) { .calendar { grid-template-columns: repeat(6, 1fr); } }
-  
-  .door { 
-    aspect-ratio: 1; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); 
-    cursor: pointer; background: rgba(255,255,255,0.05); color: #fff; 
-    font-size: 1.2em; font-weight: bold; display: flex; align-items: center; 
-    justify-content: center; position: relative; transition: all 0.3s;
-  }
+  .door { aspect-ratio: 1; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); cursor: pointer; background: rgba(255,255,255,0.05); color: #fff; font-size: 1.2em; font-weight: bold; display: flex; align-items: center; justify-content: center; position: relative; transition: all 0.3s; }
   .door:hover:not(.locked):not(.opened) { border-color: var(--goud); transform: translateY(-2px); }
   .door.opened { background: linear-gradient(135deg, var(--rood), #8a0a1f); border-color: var(--goud); box-shadow: 0 0 15px rgba(200, 16, 46, 0.6); }
   .door.locked { background: rgba(0,0,0,0.3); color: rgba(255,255,255,0.2); border-color: transparent; cursor: not-allowed; }
   .door .door-num { position: absolute; top: 4px; left: 8px; font-size: 0.5em; opacity: 0.7; color: var(--goud); }
   .door .door-icon { font-size: 1.5em; text-shadow: 0 2px 5px rgba(0,0,0,0.5); }
-
-  .poem-container {
-    margin-top: 16px; border-radius: 12px;
-    border: 1px solid rgba(255, 215, 0, 0.3); border-left: 4px solid var(--goud);
-    box-shadow: inset 0 0 20px rgba(0,0,0,0.5); background: rgba(0,0,0,0.6); overflow: hidden;
-  }
-  .poem-textarea { 
-    width: 100%; padding: 20px; border: none; background: transparent;
-    white-space: pre-wrap; line-height: 1.8; font-style: italic; font-size: 1em;
-    resize: vertical; min-height: 400px; color: #fff; margin: 0; font-family: inherit;
-  }
+  .poem-container { margin-top: 16px; border-radius: 12px; border: 1px solid rgba(255, 215, 0, 0.3); border-left: 4px solid var(--goud); box-shadow: inset 0 0 20px rgba(0,0,0,0.5); background: rgba(0,0,0,0.6); overflow: hidden; }
+  .poem-textarea { width: 100%; padding: 20px; border: none; background: transparent; white-space: pre-wrap; line-height: 1.8; font-style: italic; font-size: 1em; resize: vertical; min-height: 400px; color: #fff; margin: 0; font-family: inherit; }
   .poem-textarea:focus { box-shadow: none; outline: none; }
-  
   .poem-actions { display: flex; gap: 8px; margin-top: 16px; }
-  .poem-actions button { 
-    flex: 1; padding: 12px; border-radius: 10px; border: 1px solid rgba(255, 215, 0, 0.3); 
-    background: rgba(255, 215, 0, 0.1); color: var(--goud); cursor: pointer; font-weight: bold; transition: all 0.2s;
-  }
+  .poem-actions button { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid rgba(255, 215, 0, 0.3); background: rgba(255, 215, 0, 0.1); color: var(--goud); cursor: pointer; font-weight: bold; transition: all 0.2s; }
   .poem-actions button:hover { background: rgba(255, 215, 0, 0.2); }
-
   .style-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 10px 0; }
-  .style-btn { 
-    padding: 14px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); 
-    background: rgba(0,0,0,0.4); color: #aaa; cursor: pointer; font-size: 0.85em; 
-    font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: all 0.2s;
-  }
+  .style-btn { padding: 14px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.4); color: #aaa; cursor: pointer; font-size: 0.85em; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: all 0.2s; }
   .style-btn .em { font-size: 1.5em; }
   .style-btn.active { background: rgba(200, 16, 46, 0.2); border-color: var(--rood); color: #fff; box-shadow: 0 0 10px rgba(200, 16, 46, 0.3); }
-
-  /* Cadeaulijst met foto's */
   .gift-group { margin-bottom: 20px; background: rgba(0,0,0,0.3); border-radius: 12px; padding: 12px; border: 1px solid rgba(255,255,255,0.05); }
   .gift-group h4 { font-size: 1.05em; color: var(--goud); margin-bottom: 10px; border-bottom: 1px solid rgba(255, 215, 0, 0.2); padding-bottom: 6px; }
   .gift-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px dashed rgba(255,255,255,0.1); }
   .gift-item:last-child { border-bottom: none; }
   .gift-item.done { opacity: 0.4; text-decoration: line-through; }
-  
-  .gift-img { 
-    width: 50px; height: 50px; border-radius: 8px; object-fit: cover; 
-    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center; font-size: 1.5em;
-  }
-  
+  .gift-img { width: 50px; height: 50px; border-radius: 8px; object-fit: cover; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 1.5em; }
   .gift-info { flex: 1; min-width: 0; }
   .gift-name { font-weight: 600; font-size: 1em; }
   .gift-meta { font-size: 0.8em; opacity: 0.7; margin-top: 2px; }
-  .gift-check { 
-    width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--goud); 
-    background: transparent; cursor: pointer; display: flex; align-items: center; 
-    justify-content: center; color: var(--goud); font-weight: bold; transition: all 0.2s; flex-shrink: 0;
-  }
+  .gift-check { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--goud); background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--goud); font-weight: bold; transition: all 0.2s; flex-shrink: 0; }
   .gift-check.checked { background: var(--goud); color: #000; }
   .gift-del { background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 1.3em; flex-shrink: 0; }
   .gift-total { text-align: right; padding: 12px 0 0 0; font-weight: bold; font-size: 0.9em; color: var(--goud); border-top: 1px solid rgba(255,255,255,0.1); margin-top: 8px; }
-
   .loot-result { background: rgba(255, 215, 0, 0.05); border: 2px solid var(--goud); border-radius: 14px; padding: 16px; margin-top: 14px; box-shadow: 0 0 15px rgba(255,215,0,0.1); }
   .loot-item { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
   .loot-item:last-child { border-bottom: none; }
   .loot-item .arrow { color: var(--goud); margin: 0 10px; font-weight: bold; }
-
-  .toast { 
-    position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%) translateY(20px); 
-    background: linear-gradient(135deg, var(--groen), #112217); color: var(--goud); 
-    padding: 14px 28px; border-radius: 30px; opacity: 0; transition: all 0.3s; 
-    pointer-events: none; z-index: 100; font-weight: 600; text-align: center; 
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid var(--goud);
-  }
+  .toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%) translateY(20px); background: linear-gradient(135deg, var(--groen), #112217); color: var(--goud); padding: 14px 28px; border-radius: 30px; opacity: 0; transition: all 0.3s; pointer-events: none; z-index: 100; font-weight: 600; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid var(--goud); }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
   .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(4px); }
   .modal-bg.show { display: flex; }
-  .modal { 
-    background: #1a2a4a; border-radius: 20px; padding: 24px; max-width: 400px; width: 100%; 
-    border: 2px solid var(--goud); box-shadow: 0 0 40px rgba(255, 215, 0, 0.2); 
-    max-height: 80vh; overflow-y: auto; 
-  }
+  .modal { background: #1a2a4a; border-radius: 20px; padding: 24px; max-width: 400px; width: 100%; border: 2px solid var(--goud); box-shadow: 0 0 40px rgba(255, 215, 0, 0.2); max-height: 80vh; overflow-y: auto; }
   .modal h3 { margin-bottom: 16px; color: var(--goud); font-size: 1.3em; text-align: center; }
   .modal p { margin-bottom: 16px; font-size: 1em; text-align: center; line-height: 1.6; }
-
-  .feedback-box { 
-    margin-top: 16px; background: rgba(255,255,255,0.05); padding: 12px; 
-    border-radius: 10px; border: 1px dashed rgba(255, 215, 0, 0.4);
-    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-  }
-  .feedback-box button {
-    padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2);
-    background: rgba(0,0,0,0.4); color: #fff; cursor: pointer; font-size: 0.85em; transition: all 0.2s;
-  }
+  .feedback-box { margin-top: 16px; background: rgba(255,255,255,0.05); padding: 12px; border-radius: 10px; border: 1px dashed rgba(255, 215, 0, 0.4); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .feedback-box button { padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.4); color: #fff; cursor: pointer; font-size: 0.85em; transition: all 0.2s; }
   .feedback-box button:hover { background: rgba(255,255,255,0.1); border-color: var(--goud); }
   .feedback-box .full-width { grid-column: span 2; }
 </style>
@@ -305,13 +195,11 @@
       <select id="giftFor"><option value="">— Voor wie? —</option></select>
       <input id="giftName" placeholder="Cadeau *">
       
-      <!-- Nieuwe foto-upload knop -->
       <div class="row" style="margin-top: 6px;">
         <label for="giftImgInput" class="secondary" style="text-align:center; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; width: 100%;">
           📷 Foto toevoegen
         </label>
         <input type="file" id="giftImgInput" accept="image/*" style="display:none;" onchange="processGiftImage(event)">
-        <!-- Preview van de foto -->
         <div id="giftImgPreview" style="display:none; flex: 0 0 48px;">
           <img id="giftImgPreviewImg" src="" style="width:48px; height:48px; border-radius:8px; object-fit:cover; border:1px solid var(--goud);">
         </div>
@@ -339,6 +227,22 @@
 <div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()"><div class="modal" id="modalContent"></div></div>
 
 <script>
+// ==========================================
+// VERVANG DIT BLOK MET JOUW FIREBASE CONFIG
+// ==========================================
+const firebaseConfig = {
+  apiKey: "AIzaSyAMwDlTS9OxgLRPGUufBiChwbxVMDL6ya8",
+  authDomain: "sint-kerst-app.firebaseapp.com",
+  projectId: "sint-kerst-app",
+  storageBucket: "sint-kerst-app.firebasestorage.app",
+  messagingSenderId: "262890621658",
+  appId: "1:262890621658:web:c77e9593bffa4bfa9e33e3"
+};
+// ==========================================
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
 // --- SNEEUW EFFECT ---
 const snowContainer = document.getElementById('snow-container');
 for (let i = 0; i < 40; i++) {
@@ -352,18 +256,39 @@ for (let i = 0; i < 40; i++) {
   snowContainer.appendChild(snowflake);
 }
 
-const store = {
-  get: (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } },
-  set: (k, v) => localStorage.setItem(k, JSON.stringify(v))
-};
-
-let members = store.get('members', []);
-let openedDoors = store.get('openedDoors', []);
-let gifts = store.get('gifts', []);
-let lootjes = store.get('lootjes', {});
+let members = [];
+let openedDoors = [];
+let gifts = [];
+let lootjes = {};
 let selectedStyle = 'classic';
 let lastPoemData = null;
-let currentGiftImage = null; // Onthoudt de foto voor het nieuwe cadeau
+let currentGiftImage = null;
+
+// Luister naar wijzigingen in Firebase (Real-time updates)
+db.collection("appState").doc("data").onSnapshot((doc) => {
+  if (doc.exists) {
+    const data = doc.data();
+    members = data.members || [];
+    openedDoors = data.openedDoors || [];
+    gifts = data.gifts || [];
+    lootjes = data.lootjes || {};
+    renderAll();
+  } else {
+    db.collection("appState").doc("data").set({ members: [], openedDoors: [], gifts: [], lootjes: {} });
+  }
+});
+
+// Functie om op te slaan naar Firebase
+function saveToFirebase() {
+  db.collection("appState").doc("data").set({
+    members: members,
+    openedDoors: openedDoors,
+    gifts: gifts,
+    lootjes: lootjes
+  }).catch((error) => {
+    showToast('Fout bij opslaan: ' + error.message);
+  });
+}
 
 document.querySelectorAll('.tab').forEach(tab => {
   tab.addEventListener('click', () => {
@@ -387,15 +312,17 @@ function addMember() {
   const age = parseInt(document.getElementById('memberAge').value) || null;
   if (!name) { showToast('Vul een naam in'); return; }
   members.push({ id: Date.now(), name, age });
-  store.set('members', members);
+  saveToFirebase();
   document.getElementById('memberName').value = ''; document.getElementById('memberAge').value = '';
-  showToast(`👋 ${name} toegevoegd`); renderAll();
+  showToast(`👋 ${name} toegevoegd`);
 }
 
 function removeMember(id) {
   if (!confirm('Verwijderen?')) return;
+  const m = members.find(x => x.id === id);
   members = members.filter(x => x.id !== id);
-  store.set('members', members); renderAll();
+  if (m) gifts = gifts.filter(g => g.for !== m.name);
+  saveToFirebase();
 }
 
 function renderMembers() {
@@ -437,7 +364,11 @@ function renderCalendar() {
   }
 }
 function openDoor(day) {
-  if (!openedDoors.includes(day)) { openedDoors.push(day); store.set('openedDoors', openedDoors); showDoorMessage(day); renderCalendar(); }
+  if (!openedDoors.includes(day)) { 
+    openedDoors.push(day); 
+    saveToFirebase(); 
+    showDoorMessage(day); 
+  }
 }
 function showDoorMessage(day) {
   showModal(`<h3>${DOOR_ICONS[day-1]} ${day} december</h3><p style="font-size:1.1em; margin:16px 0;">${DOOR_MSGS[day-1]}</p><button class="primary" onclick="closeModal()">Sluiten</button>`);
@@ -457,359 +388,131 @@ function drawLootjes() {
     shuffled.forEach((name, i) => result[names[i]] = name);
     attempts++;
   } while (names.some(n => result[n] === n) && attempts < 100);
+  if (names.some(n => result[n] === n)) { result = {}; names.forEach((n, i) =>
+    <script>
+// VERVANG DIT BLOK MET JOUW FIREBASE CONFIG
+const firebaseConfig = {
+  apiKey: "JOUW_API_KEY",
+  authDomain: "JOUW_PROJECT_ID.firebaseapp.com",
+  projectId: "JOUW_PROJECT_ID",
+  storageBucket: "JOUW_PROJECT_ID.appspot.com",
+  messagingSenderId: "JOUW_SENDER_ID",
+  appId: "JOUW_APP_ID"
+};
+// ==========================================
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+const snowContainer = document.getElementById('snow-container');
+for (let i = 0; i < 40; i++) {
+  const snowflake = document.createElement('div'); snowflake.className = 'snowflake'; snowflake.innerHTML = '❄';
+  snowflake.style.left = Math.random() * 100 + 'vw'; snowflake.style.animationDuration = Math.random() * 3 + 2 + 's';
+  snowflake.style.opacity = Math.random() * 0.5 + 0.3; snowflake.style.fontSize = Math.random() * 10 + 10 + 'px';
+  snowContainer.appendChild(snowflake);
+}
+
+let members = []; let openedDoors = []; let gifts = []; let lootjes = {};
+let selectedStyle = 'classic'; let lastPoemData = null; let currentGiftImage = null;
+
+db.collection("appState").doc("data").onSnapshot((doc) => {
+  if (doc.exists) {
+    const data = doc.data();
+    members = data.members || []; openedDoors = data.openedDoors || []; gifts = data.gifts || []; lootjes = data.lootjes || {};
+    renderAll();
+  } else { db.collection("appState").doc("data").set({ members: [], openedDoors: [], gifts: [], lootjes: {} }); }
+});
+
+function saveToFirebase() {
+  db.collection("appState").doc("data").set({ members: members, openedDoors: openedDoors, gifts: gifts, lootjes: lootjes })
+  .catch((error) => { showToast('Fout bij opslaan: ' + error.message); });
+}
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active'); document.getElementById(tab.dataset.panel).classList.add('active');
+  });
+});
+
+function showToast(msg) {
+  const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+function showModal(html) { document.getElementById('modalContent').innerHTML = html; document.getElementById('modalBg').classList.add('show'); }
+function closeModal() { document.getElementById('modalBg').classList.remove('show'); }
+
+function addMember() {
+  const name = document.getElementById('memberName').value.trim();
+  const age = parseInt(document.getElementById('memberAge').value) || null;
+  if (!name) { showToast('Vul een naam in'); return; }
+  members.push({ id: Date.now(), name, age }); saveToFirebase();
+  document.getElementById('memberName').value = ''; document.getElementById('memberAge').value = '';
+  showToast(`👋 ${name} toegevoegd`);
+}
+
+function removeMember(id) {
+  if (!confirm('Verwijderen?')) return;
+  const m = members.find(x => x.id === id);
+  members = members.filter(x => x.id !== id);
+  if (m) gifts = gifts.filter(g => g.for !== m.name);
+  saveToFirebase();
+}
+
+function renderMembers() {
+  const chips = document.getElementById('memberChips');
+  chips.innerHTML = members.length === 0 ? '<p style="opacity:0.5;">Nog geen leden.</p>' : '';
+  members.forEach(m => {
+    const chip = document.createElement('div'); chip.className = 'chip';
+    chip.innerHTML = `👤 ${escapeHtml(m.name)} <button onclick="removeMember(${m.id})">✕</button>`;
+    chips.appendChild(chip);
+  });
+}
+
+const today = new Date(); const currentDay = today.getMonth() === 11 ? today.getDate() : 0;
+const DOOR_ICONS = ['🎅','🍪','🎁','⭐','🦌','🧦','🍫','⛄','🔔','🎶','🕯️','🌰','🍭','❄️','🎉','📖','🧸','🍊','🎈','💝','🌟','🎵','🥳','🎄'];
+const DOOR_MSGS = ['Welkom!','Pepernoten!','Sint is er!','Schoen zetten!','Amerigo!','Warme wanten','Chocoladeletter','Sneeuw!','Belletjes','Zing een lied','Kaarsje aan','Kastanjes','Snoep','Winterjas','Feest!','Verhaaltje','Knuffel','Mandarijn','Ballonnen','Liefde','Sterren','Muziek','Bijna!','Fijne dagen!'];
+
+function renderCalendar() {
+  const grid = document.getElementById('calendarGrid'); const info = document.getElementById('calInfo'); grid.innerHTML = '';
+  info.textContent = currentDay === 0 ? 'Begint op 1 december.' : `${currentDay} december • ${openedDoors.length} geopend`;
+  for (let day = 1; day <= 24; day++) {
+    const btn = document.createElement('button'); btn.className = 'door';
+    if (openedDoors.includes(day)) {
+      btn.classList.add('opened'); btn.innerHTML = `<span class="door-num">${day}</span><span class="door-icon">${DOOR_ICONS[day-1]}</span>`; btn.onclick = () => showDoorMessage(day);
+    } else if (day <= currentDay) {
+      btn.innerHTML = `<span class="door-num">${day}</span>`; btn.onclick = () => openDoor(day);
+    } else {
+      btn.classList.add('locked'); btn.innerHTML = `<span class="door-num">${day}</span><span class="door-icon">🔒</span>`;
+    }
+    grid.appendChild(btn);
+  }
+}
+function openDoor(day) { if (!openedDoors.includes(day)) { openedDoors.push(day); saveToFirebase(); showDoorMessage(day); } }
+function showDoorMessage(day) { showModal(`<h3>${DOOR_ICONS[day-1]} ${day} december</h3><p style="font-size:1.1em; margin:16px 0;">${DOOR_MSGS[day-1]}</p><button class="primary" onclick="closeModal()">Sluiten</button>`); }
+
+function drawLootjes() {
+  if (members.length < 2) { showToast('Minimaal 2 leden nodig'); return; }
+  const names = members.map(m => m.name);
+  let attempts = 0, result;
+  do {
+    const shuffled = [...names];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1)); [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    result = {}; shuffled.forEach((name, i) => result[names[i]] = name); attempts++;
+  } while (names.some(n => result[n] === n) && attempts < 100);
   if (names.some(n => result[n] === n)) { result = {}; names.forEach((n, i) => result[n] = names[(i + 1) % names.length]); }
-  lootjes = result; store.set('lootjes', lootjes); showToast('🎲 Getrokken!'); renderLootjes();
+  lootjes = result; saveToFirebase(); showToast('🎲 Getrokken!');
 }
-function wisLootjes() { 
-  if (!confirm('Weet je zeker dat je de lootjes wilt wissen?')) return; 
-  lootjes = {}; store.set('lootjes', lootjes); showToast('🗑️ Lootjes gewist'); renderLootjes(); 
-}
+function wisLootjes() { if (!confirm('Weet je zeker dat je de lootjes wilt wissen?')) return; lootjes = {}; saveToFirebase(); showToast('🗑️ Lootjes gewist'); }
 function renderLootjes() {
   const status = document.getElementById('lootStatus'), result = document.getElementById('lootResult');
   const drawBtn = document.getElementById('drawBtn'), resetBtn = document.getElementById('resetLootBtn');
   if (Object.keys(lootjes).length === 0) {
-    status.innerHTML = `<p style="opacity:0.7;">${members.length} deelnemers</p>`;
-    result.innerHTML = ''; drawBtn.style.display = 'block'; resetBtn.style.display = 'none'; return;
+    status.innerHTML = `<p style="opacity:0.7;">${members.length} deelnemers</p>`; result.innerHTML = ''; drawBtn.style.display = 'block'; resetBtn.style.display = 'none'; return;
   }
   drawBtn.style.display = 'none'; resetBtn.style.display = 'block'; status.innerHTML = '';
   let html = '<div class="loot-result"><h3>🎁 Resultaat</h3>';
-  Object.entries(lootjes).forEach(([giver, receiver]) => {
-    html += `<div class="loot-item"><span><strong>${escapeHtml(giver)}</strong></span><span class="arrow">→</span><span>${escapeHtml(receiver)}</span></div>`;
-  });
-  html += '</div>'; result.innerHTML = html;
-}
-
-const STYLES = [
-  { id: 'classic', em: '🎩', name: 'Klassiek' }, { id: 'funny', em: '😂', name: 'Grappig' },
-  { id: 'sweet', em: '💝', name: 'Lief' }, { id: 'short', em: '⚡', name: 'Kort' },
-  { id: 'family', em: '👨‍👩‍👧‍👦', name: 'Familie' }, { id: 'roast', em: '🔥', name: 'Plaagvers' },
-  { id: 'epic', em: '🏆', name: 'Episch' }, { id: 'random', em: '🎲', name: 'Verrassing' }
-];
-
-function renderStyleGrid() {
-  const grid = document.getElementById('styleGrid'); grid.innerHTML = '';
-  STYLES.forEach(s => {
-    const btn = document.createElement('button');
-    btn.className = 'style-btn' + (selectedStyle === s.id ? ' active' : '');
-    btn.innerHTML = `<span class="em">${s.em}</span><span>${s.name}</span>`;
-    btn.onclick = () => { selectedStyle = s.id; renderStyleGrid(); };
-    grid.appendChild(btn);
-  });
-}
-function fillPoemFromPerson() { 
-  const name = document.getElementById('poemPerson').value; 
-  if (name) document.getElementById('poemName').value = name; 
-}
-
-function changePart(part) {
-  if (!lastPoemData) return;
-  const data = lastPoemData;
-
-  if (part === 'start') {
-    const newStartOptions = data.isKerst ? [
-      `De Kerstman zat lang te peinzen,\nwat hij ${data.name} dit jaar zou schenken.\nHij bladerde door zijn dikke boek,\nen zocht naar ${data.name} in elke hoek.`,
-      `De slee kwam aan in de nacht,\nDe Kerstman had aan ${data.name} gedacht.\nHij stapte uit met een grote zak,\nvol cadeaus, want dat is zijn vak.`,
-      `De kerstboom glinstert, de kaarsjes branden,\nDe Kerstman heeft vol verwachting aan ${data.name} gedacht.\nHij klom door de schoorsteen, zwart van het roet,\nEn zei: "${data.name}, jij bent een kanjer, dat is goed!"`
-    ] : [
-      `Sinterklaas zat lang te peinzen,\nwat hij ${data.name} dit jaar zou schenken.\nHij bladerde door zijn dikke boek,\nen zocht naar ${data.name} in elke hoek.`,
-      `De stoomboot kwam aan in de nacht,\nDe Sint had aan ${data.name} gedacht.\nHij stapte van boord met een grote zak,\nvol cadeaus, want dat is zijn vak.`,
-      `Sinterklaas zat op zijn paard,\nEn heeft aan ${data.name} een brief gestuurd, zo apart.\nHij zei: "Dit jaar wordt het echt heel fijn,\nwant ${data.name} zal er altijd zijn."`
-    ];
-    data.currentStart = newStartOptions[Math.floor(Math.random() * newStartOptions.length)];
-    showToast('Opening aangepast!');
-  } 
-  else if (part === 'hobby') {
-    const newHobbyOptions = data.isKerst ? [
-      `Of ${data.name} nu bezig is met ${data.hobby}, groot of klein,\nDe elfen zagen het en zeiden: "Wat fijn!"\nGeen uitdaging is te groot of te zwaar,\nWant ${data.name} is een kanjer, dat is waar.`,
-      `Als ${data.name} bezig is met ${data.hobby}, keer op keer,\nDan straalt ${data.hv} en geniet ${data.hv} ervan, keer op keer.\nDe Kerstman knikt en glimlacht fijn,\n"Met ${data.hobby} zal ${data.name} altijd de beste zijn!"`,
-      `Met ${data.hobby} in de weer, dat is ${data.hvd} lust en leven,\nDaar kan niemand om heen, dat is gebleven.\n${data.Hv} doet het met zoveel plezier,\nZelfs de rendieren dansen hier!`
-    ] : [
-      `Of ${data.name} nu bezig is met ${data.hobby}, groot of klein,\n${data.Hv} zal er altijd wel de beste in zijn.\nGeen uitdaging is te groot of te zwaar,\nWant ${data.name} is een kanjer, dat is waar.`,
-      `Als ${data.name} bezig is met ${data.hobby}, keer op keer,\nDan straalt ${data.hv} en geniet ${data.hv} ervan, keer op keer.\nHet is een passie, een ware kunst,\nEn dat verdient wel een applaus, met volume en gunst.`,
-      `De Pieten keken toe, vol bewondering en pracht,\nHoe ${data.name} met ${data.hobby} de tijd doorbracht.\n"Wat een talent!" zei de Sint vol plezier,\n"Voor ${data.hv} maak ik een speciaal vertier!"`
-    ];
-    data.currentHobby = newHobbyOptions[Math.floor(Math.random() * newHobbyOptions.length)];
-    showToast('Hobby-couplet aangepast!');
-  } 
-  else if (part === 'trait') {
-    const newTraitOptions = data.isKerst ? [
-      `${data.name} is zo ${data.trait}, dat is bekend,\n${data.Hv} is een prachtig mens, die men nooit vergeet.\n${data.Hvd} hart is puur, ${data.hvd} geest is vrij,\nZelfs de Kerstman staat paraat voor ${data.hv}.`,
-      `Zo ${data.trait} als ${data.name} is, zo echt en fijn,\n${data.Hv} laat iedereen altijd blij zijn.\nOf het nu sneeuwt, vriest of hagelt,\n${data.name} is er voor jou, dat is geweldig!`,
-      `Je bent zo ${data.trait}, zo puur en goed,\nDe Kerstman die neemt ${data.hvd} pet er nog eens voor af, met spoed.\n${data.Hv} is een bijzonder mens, zo fijn,\nDaarom mag ${data.hv} er vandaag zijn.`
-    ] : [
-      `${data.name} is zo ${data.trait}, dat is bekend,\n${data.Hv} is een prachtig mens, die men nooit vergeet.\n${data.Hvd} hart is puur, ${data.hvd} geest is vrij,\nDaarom is ${data.hv} er altijd bij.`,
-      `Zo ${data.trait} als ${data.name} is, zo echt en fijn,\n${data.Hv} laat iedereen altijd blij zijn.\nOf het nu regent, stormt of sneeuwt,\n${data.name} is er voor jou, dat gelooft.`,
-      `Je bent zo ${data.trait}, zo puur en goed,\nDe Sint die neemt ${data.hvd} pet er nog eens voor af, met spoed.\n${data.Hv} is een bijzonder mens, zo fijn,\nDaarom mag ${data.hv} er vandaag zijn.`
-    ];
-    data.currentTrait = newTraitOptions[Math.floor(Math.random() * newTraitOptions.length)];
-    showToast('Eigenschap-couplet aangepast!');
-  } 
-  else if (part === 'joke' && data.joke) {
-    const newJokeOptions = [
-      `En dan is er nog het verhaal over ${data.joke}, dat is waar,\nDat maakte de familie dit jaar extra bizar.\nWe praten erover, keer op keer,\n${data.name} is onze ster, dat weten we wel.`,
-      `We mogen ook het verhaal over ${data.joke} niet vergeten,\nDat is iets wat we heel goed weten.\nHet maakt ${data.name} uniek en bijzonder,\nEen verhaal dat we koesteren, zonder wonder.`
-    ];
-    data.currentJoke = newJokeOptions[Math.floor(Math.random() * newJokeOptions.length)];
-    showToast('Weetje-couplet aangepast!');
-  } 
-  else if (part === 'slot') {
-    const newSlotOptions = data.isKerst ? [
-      `De rendieren hinniken, de slee gaat vooruit,\nDe zak gaat open, alle twijfels wijken.\n"Voor ${data.name}!" roept de Kerstman heel blij,\n"Dit is van mij, speciaal voor jou, van mij!"`,
-      `Pak je cadeau nu maar uit,\nMet een lach, een lach zo luid.\nVan de Kerstman en alle elfen,\nDie jou, ${data.name}, nooit konden verliezen!`,
-      `Dus zoekt de Kerstman met zorg en vlijt,\nEen cadeau dat ${data.name} echt verblijdt.\nHij vond het! En zegt nu blij:\n"Vrolijk Kerstfeest, ${data.name}, dit is voor jou van mij!"`
-    ] : [
-      `Het paard hinnikt, de Pieten juichen,\nDe zak gaat open, alle twijfels wijken.\n"Voor ${data.name}!" roept de Sint heel blij,\n"Dit is van mij, speciaal voor jou, van mij!"`,
-      `Pak je cadeau nu maar uit,\nMet een lach, een lach zo luid.\nVan Sinterklaas en alle Pieten,\nDie jou, ${data.name}, nooit konden verliezen!`,
-      `Dus zoekt de Sint met zorg en vlijt,\nEen cadeau dat ${data.name} echt verblijdt.\nHij vond het! En zegt nu blij:\n"Veel plezier, ${data.name}, dit is voor jou van mij!"`
-    ];
-    data.currentSlot = newSlotOptions[Math.floor(Math.random() * newSlotOptions.length)];
-    showToast('Afsluiter aangepast!');
-  }
-
-  let newPoem = `[Couplet 1: Opening]\n${data.currentStart}\n\n[Couplet 2: Hobby]\n${data.currentHobby}\n\n[Couplet 3: Eigenschap]\n${data.currentTrait}\n\n${data.currentJoke ? '[Couplet 4: Weetje]\n' + data.currentJoke + '\n\n' : ''}[${data.currentJoke ? 'Couplet 5' : 'Couplet 4'}: Afsluiter]\n${data.currentSlot}`;
-  
-  document.getElementById('poemText').value = newPoem;
-}
-
-function generatePoem(randomStyle = false) {
-  const name = document.getElementById('poemName').value.trim();
-  if (!name) { showToast('Vul een naam in'); return; }
-  
-  const gender = document.getElementById('poemGender').value;
-  const event = document.getElementById('poemEvent').value;
-  const hobby = document.getElementById('poemHobby').value.trim() || 'iets leuks doen';
-  const trait = document.getElementById('poemTrait').value.trim() || 'een topper';
-  const joke = document.getElementById('poemJoke').value.trim();
-
-  let hv = gender === 'vrouw' ? 'zij' : 'hij';
-  let hvd = gender === 'vrouw' ? 'haar' : 'zijn';
-  let Hv = hv.charAt(0).toUpperCase() + hv.slice(1);
-  let Hvd = hvd.charAt(0).toUpperCase() + hvd.slice(1);
-
-  let style = selectedStyle;
-  if (randomStyle) { 
-    const styles = STYLES.map(s => s.id).filter(id => id !== 'random'); 
-    style = styles[Math.floor(Math.random() * styles.length)]; 
-  }
-
-  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-  const isKerst = event === 'kerst';
-
-  const startOptions = isKerst ? [
-    `Lieve ${name}, luister naar dit verhaal,\nDe Kerstman is weer hier, allemaal.\nHij heeft het hele jaar goed opgelet,\nEn heeft over ${name} een versje gezet.`,
-    `De Kerstman zat lang te peinzen,\nwat hij ${name} dit jaar zou schenken.\nHij bladerde door zijn dikke boek,\nen zocht naar ${name} in elke hoek.`,
-    `De slee kwam aan in de nacht,\nDe Kerstman had aan ${name} gedacht.\nHij stapte uit met een grote zak,\nvol cadeaus, want dat is zijn vak.`
-  ] : [
-    `Lieve ${name}, luister naar dit verhaal,\nDe Sint is weer in het land, allemaal.\nHij heeft het hele jaar goed opgelet,\nEn heeft over ${name} een versje gezet.`,
-    `Sinterklaas zat lang te peinzen,\nwat hij ${name} dit jaar zou schenken.\nHij bladerde door zijn dikke boek,\nen zocht naar ${name} in elke hoek.`,
-    `De stoomboot kwam aan in de nacht,\nDe Sint had aan ${name} gedacht.\nHij stapte van boord met een grote zak,\nvol cadeaus, want dat is zijn vak.`
-  ];
-
-  const hobbyOptions = isKerst ? [
-    `Of ${name} nu bezig is met ${hobby}, groot of klein,\nDe elfen zagen het en zeiden: "Wat fijn!"\nGeen uitdaging is te groot of te zwaar,\nWant ${name} is een kanjer, dat is waar.`,
-    `Als ${name} bezig is met ${hobby}, keer op keer,\nDan straalt ${hv} en geniet ${hv} ervan, keer op keer.\nDe Kerstman knikt en glimlacht fijn,\n"Met ${hobby} zal ${name} altijd de beste zijn!"`,
-    `Met ${hobby} in de weer, dat is ${hvd} lust en leven,\nDaar kan niemand om heen, dat is gebleven.\n${Hv} doet het met zoveel plezier,\nZelfs de rendieren dansen hier!`
-  ] : [
-    `Of ${name} nu bezig is met ${hobby}, groot of klein,\n${Hv} zal er altijd wel de beste in zijn.\nGeen uitdaging is te groot of te zwaar,\nWant ${name} is een kanjer, dat is waar.`,
-    `Als ${name} bezig is met ${hobby}, keer op keer,\nDan straalt ${hv} en geniet ${hv} ervan, keer op keer.\nHet is een passie, een ware kunst,\nEn dat verdient wel een applaus, met volume en gunst.`,
-    `De Pieten keken toe, vol bewondering en pracht,\nHoe ${name} met ${hobby} de tijd doorbracht.\n"Wat een talent!" zei de Sint vol plezier,\n"Voor ${hv} maak ik een speciaal vertier!"`
-  ];
-
-  const traitOptions = isKerst ? [
-    `${name} is zo ${trait}, dat is bekend,\n${Hv} is een prachtig mens, die men nooit vergeet.\n${Hvd} hart is puur, ${hvd} geest is vrij,\nZelfs de Kerstman staat paraat voor ${hv}.`,
-    `Zo ${trait} als ${name} is, zo echt en fijn,\n${Hv} laat iedereen altijd blij zijn.\nOf het nu sneeuwt, vriest of hagelt,\n${name} is er voor jou, dat is geweldig!`,
-    `Je bent zo ${trait}, zo puur en goed,\nDe Kerstman die neemt ${hvd} pet er nog eens voor af, met spoed.\n${Hv} is een bijzonder mens, zo fijn,\nDaarom mag ${hv} er vandaag zijn.`
-  ] : [
-    `${name} is zo ${trait}, dat is bekend,\n${Hv} is een prachtig mens, die men nooit vergeet.\n${Hvd} hart is puur, ${hvd} geest is vrij,\nDaarom is ${hv} er altijd bij.`,
-    `Zo ${trait} als ${name} is, zo echt en fijn,\n${Hv} laat iedereen altijd blij zijn.\nOf het nu regent, stormt of sneeuwt,\n${name} is er voor jou, dat gelooft.`,
-    `Je bent zo ${trait}, zo puur en goed,\nDe Sint die neemt ${hvd} pet er nog eens voor af, met spoed.\n${Hv} is een bijzonder mens, zo fijn,\nDaarom mag ${hv} er vandaag zijn.`
-  ];
-
-  const jokeOptions = joke ? [
-    `En dan is er nog het verhaal over ${joke}, dat is waar,\nDat maakte de familie dit jaar extra bizar.\nWe praten erover, keer op keer,\n${name} is onze ster, dat weten we wel.`,
-    `We mogen ook het verhaal over ${joke} niet vergeten,\nDat is iets wat we heel goed weten.\nHet maakt ${name} uniek en bijzonder,\nEen verhaal dat we koesteren, zonder wonder.`
-  ] : [];
-
-  const slotOptions = isKerst ? [
-    `Dus zoekt de Kerstman met zorg en vlijt,\nEen cadeau dat ${name} echt verblijdt.\nHij vond het! En zegt nu blij:\n"Vrolijk Kerstfeest, ${name}, dit is voor jou van mij!"`,
-    `De rendieren hinniken, de slee gaat vooruit,\nDe zak gaat open, alle twijfels wijken.\n"Voor ${name}!" roept de Kerstman heel blij,\n"Dit is van mij, speciaal voor jou, van mij!"`,
-    `Pak je cadeau nu maar uit,\nMet een lach, een lach zo luid.\nVan de Kerstman en alle elfen,\nDie jou, ${name}, nooit konden verliezen!`
-  ] : [
-    `Dus zoekt de Sint met zorg en vlijt,\nEen cadeau dat ${name} echt verblijdt.\nHij vond het! En zegt nu blij:\n"Veel plezier, ${name}, dit is voor jou van mij!"`,
-    `Het paard hinnikt, de Pieten juichen,\nDe zak gaat open, alle twijfels wijken.\n"Voor ${name}!" roept de Sint heel blij,\n"Dit is van mij, speciaal voor jou, van mij!"`,
-    `Pak je cadeau nu maar uit,\nMet een lach, een lach zo luid.\nVan Sinterklaas en alle Pieten,\nDie jou, ${name}, nooit konden verliezen!`
-  ];
-
-  lastPoemData = {
-    name, hobby, trait, joke, hv, hvd, Hv, Hvd, isKerst,
-    currentStart: pick(startOptions),
-    currentHobby: pick(hobbyOptions),
-    currentTrait: pick(traitOptions),
-    currentJoke: joke ? pick(jokeOptions) : '',
-    currentSlot: pick(slotOptions)
-  };
-
-  let poem = `[Couplet 1: Opening]\n${lastPoemData.currentStart}\n\n[Couplet 2: Hobby]\n${lastPoemData.currentHobby}\n\n[Couplet 3: Eigenschap]\n${lastPoemData.currentTrait}\n\n${lastPoemData.currentJoke ? '[Couplet 4: Weetje]\n' + lastPoemData.currentJoke + '\n\n' : ''}[${lastPoemData.currentJoke ? 'Couplet 5' : 'Couplet 4'}: Afsluiter]\n${lastPoemData.currentSlot}`;
-
-  document.getElementById('poemText').value = poem;
-  document.getElementById('poemOutput').style.display = 'block';
-
-  document.getElementById('jokeFeedbackBtn').style.display = joke ? 'block' : 'none';
-}
-
-function copyPoem() { 
-  const text = document.getElementById('poemText').value;
-  if (!text) return; 
-  navigator.clipboard.writeText(text).then(() => showToast('📋 Gekopieerd!')); 
-}
-
-function sharePoem() { 
-  const text = document.getElementById('poemText').value;
-  if (!text) return; 
-  if (navigator.share) {
-    navigator.share({ title: 'Gedicht', text: text }); 
-  } else {
-    copyPoem();
-  }
-}
-
-// --- FOTO INLADEN EN VERKLEINEN ---
-function processGiftImage(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const img = new Image();
-    img.onload = function() {
-      // We maken een canvas om de foto vierkant en klein te maken (max 150x150)
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d');
-      const size = 150;
-      canvas.width = size;
-      canvas.height = size;
-
-      // Bereken hoe we de afbeelding kunnen vullen (crop in het midden)
-      const minSize = Math.min(img.width, img.height);
-      const startX = (img.width - minSize) / 2;
-      const startY = (img.height - minSize) / 2;
-
-      ctx.drawImage(img, startX, startY, minSize, minSize, 0, 0, size, size);
-      
-      // Sla de foto op als data-url
-      currentGiftImage = canvas.toDataURL('image/jpeg', 0.7); // 0.7 is de kwaliteit (kleiner bestand)
-      
-      // Toon een preview
-      document.getElementById('giftImgPreviewImg').src = currentGiftImage;
-      document.getElementById('giftImgPreview').style.display = 'block';
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
-}
-
-function renderGiftDropdown() {
-  const sel = document.getElementById('giftFor'); sel.innerHTML = '<option value="">— Voor wie? —</option>';
-  members.forEach(m => { sel.innerHTML += `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`; });
-}
-
-function addGift() {
-  const name = document.getElementById('giftName').value.trim();
-  const storeName = document.getElementById('giftStore').value.trim();
-  const forWhom = document.getElementById('giftFor').value;
-  if (!name) { showToast('Vul een cadeau in'); return; }
-  
-  gifts.push({ 
-    id: Date.now(), 
-    name, 
-    store: storeName,
-    image: currentGiftImage, // Sla de foto op
-    for: forWhom || 'Algemeen', 
-    price: parseFloat(document.getElementById('giftPrice').value) || 0, 
-    occasion: document.getElementById('giftOccasion').value, 
-    done: false 
-  });
-  
-  store.set('gifts', gifts);
-  
-  // Reset het formulier
-  document.getElementById('giftName').value = ''; 
-  document.getElementById('giftPrice').value = '';
-  document.getElementById('giftStore').value = '';
-  document.getElementById('giftImgInput').value = '';
-  currentGiftImage = null;
-  document.getElementById('giftImgPreview').style.display = 'none';
-  
-  showToast('➕ Toegevoegd'); 
-  renderGifts();
-}
-
-function toggleGift(id) { gifts = gifts.map(g => g.id === id ? { ...g, done: !g.done } : g); store.set('gifts', gifts); renderGifts(); }
-function deleteGift(id) { if (!confirm('Verwijderen?')) return; gifts = gifts.filter(g => g.id !== id); store.set('gifts', gifts); renderGifts(); }
-
-function renderGifts() {
-  const list = document.getElementById('giftList'); list.innerHTML = '';
-  if (gifts.length === 0) { list.innerHTML = '<p style="opacity:0.5; text-align:center;">Nog geen cadeaus.</p>'; return; }
-  
-  const groups = {};
-  gifts.forEach(g => { 
-    if (!groups[g.for]) groups[g.for] = []; 
-    groups[g.for].push(g); 
-  });
-
-  Object.keys(groups).sort().forEach(person => {
-    let personTotal = 0;
-    const groupDiv = document.createElement('div');
-    groupDiv.className = 'gift-group';
-    
-    const header = document.createElement('h4');
-    header.innerHTML = `👤 ${escapeHtml(person)}`;
-    groupDiv.appendChild(header);
-
-    groups[person].forEach(g => {
-      personTotal += g.price;
-      const div = document.createElement('div'); 
-      div.className = 'gift-item' + (g.done ? ' done' : '');
-      
-      let metaText = `${g.occasion === 'sint' ? '🎁 Sint' : '🎄 Kerst'}`;
-      if (g.store) metaText += ` • 🏪 ${escapeHtml(g.store)}`;
-      if (g.price) metaText += ` • €${g.price.toFixed(2)}`;
-
-      // Foto weergeven (of een standaard icoon als er geen foto is)
-      let imgHtml = g.image 
-        ? `<img src="${g.image}" class="gift-img">` 
-        : `<div class="gift-img">🎁</div>`;
-
-      div.innerHTML = `
-        <button class="gift-check ${g.done ? 'checked' : ''}" onclick="toggleGift(${g.id})">${g.done ? '✓' : ''}</button>
-        ${imgHtml}
-        <div class="gift-info">
-          <div class="gift-name">${escapeHtml(g.name)}</div>
-          <div class="gift-meta">${metaText}</div>
-        </div>
-        <button class="gift-del" onclick="deleteGift(${g.id})">✕</button>`;
-      groupDiv.appendChild(div);
-    });
-
-    if (personTotal > 0) {
-      const totalDiv = document.createElement('div');
-      totalDiv.className = 'gift-total';
-      totalDiv.textContent = `Subtotaal: €${personTotal.toFixed(2)}`;
-      groupDiv.appendChild(totalDiv);
-    }
-
-    list.appendChild(groupDiv);
-  });
-}
-
-function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
-
-function renderAll() {
-  renderMembers(); renderCalendar(); renderLootjes(); renderGifts(); renderGiftDropdown(); renderStyleGrid();
-  const sel = document.getElementById('poemPerson'); sel.innerHTML = '<option value="">— Kies een lid —</option>';
-  members.forEach(m => sel.innerHTML += `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`);
-}
-renderAll();
-</script>
-</body>
-</html>
+  Object.entries(lootjes).forEach(([giver, receiver]) => { html += `<div class="loot-item"><span><strong>${escapeHtml(giver)}</strong></span><span class="arrow">→</span><span>${escapeHtml(receiver)}</span></div>`; });
