@@ -115,6 +115,7 @@
   .door .door-num { position: absolute; top: 4px; left: 8px; font-size: 0.5em; opacity: 0.7; color: var(--goud); }
   .door .door-icon { font-size: 1.5em; text-shadow: 0 2px 5px rgba(0,0,0,0.5); }
 
+  /* De bewerkbare textarea */
   .poem-container {
     margin-top: 16px;
     border-radius: 12px;
@@ -125,9 +126,10 @@
     overflow: hidden;
   }
   .poem-textarea { 
-    width: 100%; padding: 24px; border: none; background: transparent;
-    white-space: pre-wrap; line-height: 1.8; font-style: italic; font-size: 1.05em;
-    resize: vertical; min-height: 350px; color: #fff; margin: 0;
+    width: 100%; padding: 20px; border: none; background: transparent;
+    white-space: pre-wrap; line-height: 1.8; font-style: italic; font-size: 1em;
+    resize: vertical; min-height: 400px; color: #fff; margin: 0;
+    font-family: inherit;
   }
   .poem-textarea:focus { box-shadow: none; outline: none; }
   
@@ -275,8 +277,8 @@
       <button class="primary" onclick="generatePoem()">✨ Genereer</button>
       
       <div id="poemOutput" style="display:none;">
-        <!-- Hier is de wijziging: een textarea in plaats van een div, zodat je kunt typen -->
         <div class="poem-container">
+          <!-- De textarea waar je direct in kunt typen -->
           <textarea id="poemText" class="poem-textarea" spellcheck="false"></textarea>
         </div>
         
@@ -549,8 +551,9 @@ function changePart(part) {
     showToast('Afsluiter aangepast!');
   }
 
-  // Update het gedicht in de textarea
-  let newPoem = `${data.currentStart}\n\n${data.currentHobby}\n\n${data.currentTrait}\n\n${data.currentJoke ? data.currentJoke + '\n\n' : ''}${data.currentSlot}`;
+  // Update het gedicht in de textarea MET de couplet-labels
+  let newPoem = `[Couplet 1: Opening]\n${data.currentStart}\n\n[Couplet 2: Hobby]\n${data.currentHobby}\n\n[Couplet 3: Eigenschap]\n${data.currentTrait}\n\n${data.currentJoke ? '[Couplet 4: Weetje]\n' + data.currentJoke + '\n\n' : ''}[${data.currentJoke ? 'Couplet 5' : 'Couplet 4'}: Afsluiter]\n${data.currentSlot}`;
+  
   document.getElementById('poemText').value = newPoem;
 }
 
@@ -578,7 +581,6 @@ function generatePoem(randomStyle = false) {
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const isKerst = event === 'kerst';
 
-  // Start coupletten
   const startOptions = isKerst ? [
     `Lieve ${name}, luister naar dit verhaal,\nDe Kerstman is weer hier, allemaal.\nHij heeft het hele jaar goed opgelet,\nEn heeft over ${name} een versje gezet.`,
     `De Kerstman zat lang te peinzen,\nwat hij ${name} dit jaar zou schenken.\nHij bladerde door zijn dikke boek,\nen zocht naar ${name} in elke hoek.`,
@@ -589,7 +591,6 @@ function generatePoem(randomStyle = false) {
     `De stoomboot kwam aan in de nacht,\nDe Sint had aan ${name} gedacht.\nHij stapte van boord met een grote zak,\nvol cadeaus, want dat is zijn vak.`
   ];
 
-  // Hobby coupletten (Perfect rijmend)
   const hobbyOptions = isKerst ? [
     `Of ${name} nu bezig is met ${hobby}, groot of klein,\nDe elfen zagen het en zeiden: "Wat fijn!"\nGeen uitdaging is te groot of te zwaar,\nWant ${name} is een kanjer, dat is waar.`,
     `Als ${name} bezig is met ${hobby}, keer op keer,\nDan straalt ${hv} en geniet ${hv} ervan, keer op keer.\nDe Kerstman knikt en glimlacht fijn,\n"Met ${hobby} zal ${name} altijd de beste zijn!"`,
@@ -600,7 +601,6 @@ function generatePoem(randomStyle = false) {
     `De Pieten keken toe, vol bewondering en pracht,\nHoe ${name} met ${hobby} de tijd doorbracht.\n"Wat een talent!" zei de Sint vol plezier,\n"Voor ${hv} maak ik een speciaal vertier!"`
   ];
 
-  // Eigenschap coupletten
   const traitOptions = isKerst ? [
     `${name} is zo ${trait}, dat is bekend,\n${Hv} is een prachtig mens, die men nooit vergeet.\n${Hvd} hart is puur, ${hvd} geest is vrij,\nZelfs de Kerstman staat paraat voor ${hv}.`,
     `Zo ${trait} als ${name} is, zo echt en fijn,\n${Hv} laat iedereen altijd blij zijn.\nOf het nu sneeuwt, vriest of hagelt,\n${name} is er voor jou, dat is geweldig!`,
@@ -611,13 +611,11 @@ function generatePoem(randomStyle = false) {
     `Je bent zo ${trait}, zo puur en goed,\nDe Sint die neemt ${hvd} pet er nog eens voor af, met spoed.\n${Hv} is een bijzonder mens, zo fijn,\nDaarom mag ${hv} er vandaag zijn.`
   ];
 
-  // Weetje coupletten
   const jokeOptions = joke ? [
     `En dan is er nog het verhaal over ${joke}, dat is waar,\nDat maakte de familie dit jaar extra bizar.\nWe praten erover, keer op keer,\n${name} is onze ster, dat weten we wel.`,
     `We mogen ook het verhaal over ${joke} niet vergeten,\nDat is iets wat we heel goed weten.\nHet maakt ${name} uniek en bijzonder,\nEen verhaal dat we koesteren, zonder wonder.`
   ] : [];
 
-  // Afsluiter coupletten
   const slotOptions = isKerst ? [
     `Dus zoekt de Kerstman met zorg en vlijt,\nEen cadeau dat ${name} echt verblijdt.\nHij vond het! En zegt nu blij:\n"Vrolijk Kerstfeest, ${name}, dit is voor jou van mij!"`,
     `De rendieren hinniken, de slee gaat vooruit,\nDe zak gaat open, alle twijfels wijken.\n"Voor ${name}!" roept de Kerstman heel blij,\n"Dit is van mij, speciaal voor jou, van mij!"`,
@@ -628,7 +626,6 @@ function generatePoem(randomStyle = false) {
     `Pak je cadeau nu maar uit,\nMet een lach, een lach zo luid.\nVan Sinterklaas en alle Pieten,\nDie jou, ${name}, nooit konden verliezen!`
   ];
 
-  // Sla de data op voor het geval de gebruiker een specifiek couplet wil aanpassen
   lastPoemData = {
     name, hobby, trait, joke, hv, hvd, Hv, Hvd, isKerst,
     currentStart: pick(startOptions),
@@ -638,13 +635,12 @@ function generatePoem(randomStyle = false) {
     currentSlot: pick(slotOptions)
   };
 
-  let poem = `${lastPoemData.currentStart}\n\n${lastPoemData.currentHobby}\n\n${lastPoemData.currentTrait}\n\n${lastPoemData.currentJoke ? lastPoemData.currentJoke + '\n\n' : ''}${lastPoemData.currentSlot}`;
+  // Bouw het gedicht op MET de couplet-labels
+  let poem = `[Couplet 1: Opening]\n${lastPoemData.currentStart}\n\n[Couplet 2: Hobby]\n${lastPoemData.currentHobby}\n\n[Couplet 3: Eigenschap]\n${lastPoemData.currentTrait}\n\n${lastPoemData.currentJoke ? '[Couplet 4: Weetje]\n' + lastPoemData.currentJoke + '\n\n' : ''}[${lastPoemData.currentJoke ? 'Couplet 5' : 'Couplet 4'}: Afsluiter]\n${lastPoemData.currentSlot}`;
 
-  // Zet de tekst in de bewerkbare textarea
   document.getElementById('poemText').value = poem;
   document.getElementById('poemOutput').style.display = 'block';
 
-  // Toon/verberg de feedback-knop voor het weetje
   document.getElementById('jokeFeedbackBtn').style.display = joke ? 'block' : 'none';
 }
 
@@ -664,7 +660,6 @@ function sharePoem() {
   }
 }
 
-// Cadeaulijst logica
 function renderGiftDropdown() {
   const sel = document.getElementById('giftFor'); sel.innerHTML = '<option value="">— Voor wie? —</option>';
   members.forEach(m => { sel.innerHTML += `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`; });
