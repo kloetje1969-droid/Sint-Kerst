@@ -152,6 +152,7 @@
 
 <div class="toast" id="toast"></div>
 <div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()"><div class="modal" id="modalContent"></div></div>
+
 <script>
 const store = {
   get: (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } },
@@ -303,29 +304,46 @@ function generatePoem(randomStyle = false) {
   if (randomStyle) { const styles = STYLES.map(s => s.id).filter(id => id !== 'random'); style = styles[Math.floor(Math.random() * styles.length)]; }
 
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-  const R = { naam: ['naam','faam','kwaam'], goed: ['goed','moed','gemoed'], blij: ['blij','erbij','vrij'], jaar: ['jaar','klaar','maar'], tijd: ['tijd','altijd','bereid'], dag: ['dag','lach','zag','vlag'], thuis: ['thuis','muis','kruis'], doen: ['doen','schoen','groen'] };
+  
+  // Slimme rijm-woordenboeken
+  const rijmDag = ['dag', 'lach', 'zag', 'vlag', 'mag'];
+  const rijmTijd = ['tijd', 'spijt', 'bereid', 'verblijd', 'altijd'];
+  const rijmJaar = ['jaar', 'klaar', 'maar', 'gebaar', 'openbaar'];
+  const rijmGoed = ['goed', 'moed', 'vloed', 'gemoed'];
+  const rijmBlij = ['blij', 'erbij', 'vrij', 'rij'];
+
   let poem = '';
+
   if (style === 'classic') {
-    poem = `Sinterklaas zat lang te peinzen,\nwat hij ${name} dit jaar zou schenken.\nWant ${name} houdt van ${hobby}, dat is bekend,\nen is ook nog eens heel ${trait}, zoals men ${pick(R.dag)}.\n\nDe Sint zocht een cadeau dat echt bij ${name} past,\neen ding dat goed bij ${pick(R.naam)} past.\nHij vond het! En zegt nu met een lach:\n"Dit is voor jou, ${name}, pak het maar ${pick(R.dag)}!"`;
-  } else if (style === 'funny') {
-    poem = `Lieve ${name}, luister goed,\nwat de Sint vandaag voor je doet.\nJe bent zo ${trait}, dat weet de hele ${pick(R.dag)},\nen met ${hobby} ben je echt een held van formaat.\n\nDe Pieten zaten hard te ${pick(R.dag)},\ntoen ze aan jou en je ${trait} ${pick(R.dag)}.\nHier is je cadeau, speciaal voor jou,\nwant de Sint houdt van jou, dat weet je nou!`;
-  } else if (style === 'sweet') {
-    poem = `Voor jou, lieve ${name},\nis dit kleine gedicht.\nOmdat je zo ${trait} bent,\nen altijd vol plezier.\n\nJe ${hobby} maakt je blij,\ndat zien we aan jou.\nDaarom dit cadeau,\nvan de Sint, uit liefde en ${pick(R.tijd)}.`;
-  } else if (style === 'short') {
+    poem = `Sinterklaas zat lang te peinzen,\nwat hij ${name} dit jaar zou schenken.\nWant ${name} houdt van ${hobby}, dat is bekend,\nen is ook nog eens heel ${trait}, zoals men ${pick(rijmDag)}.\n\nDe Sint zocht een cadeau dat echt bij ${name} past,\neen ding dat perfect bij ${name} past.\nHij vond het! En zegt nu met een lach:\n"Dit is voor jou, ${name}, pak het maar ${pick(rijmDag)}!"`;
+  } 
+  else if (style === 'funny') {
+    poem = `Lieve ${name}, luister goed,\nwat de Sint vandaag voor je doet.\nJe bent zo ${trait}, dat weet de hele ${pick(rijmDag)},\nen met ${hobby} ben je echt een held van formaat.\n\nDe Pieten zaten hard te ${pick(rijmDag)},\ntoen ze aan jou en je ${trait} ${pick(rijmDag)}.\nHier is je cadeau, speciaal voor jou,\nwant de Sint houdt van jou, dat weet je nou!`;
+  } 
+  else if (style === 'sweet') {
+    poem = `Voor jou, lieve ${name},\nis dit kleine gedicht.\nOmdat je zo ${trait} bent,\nen altijd vol plezier.\n\nJe ${hobby} maakt je blij,\ndat zien we aan jou.\nDaarom dit cadeau,\nvan de Sint, uit liefde en ${pick(rijmTijd)}.`;
+  } 
+  else if (style === 'short') {
     poem = `${name} houdt van ${hobby},\nis altijd ${trait} en blij.\nDaarom dit cadeau van mij,\nvan Sinterklaas, speciaal voor jou!`;
-  } else if (style === 'family') {
-    poem = `In ons huis, met z'n allen bijeen,\nis ${name} er altijd, nooit alleen.\nMet ${hobby} vult ${name} de ${pick(R.dag)},\nen is ${trait} zonder klagen.\n\nDe Sint keek naar ons gezin,\nen vond voor ${name} een cadeau, daar ${pick(R.blij)}.\nPak het uit, wees er blij,\nwij houden van jou, dat is de ${pick(R.tijd)}!`;
-  } else if (style === 'roast') {
-    poem = `Beste ${name}, kom eens hier,\nde Sint heeft nieuws, en niet gering.\nHij heeft gekeken, heel goed gekeken,\nen moet eerlijk zijn: je bent een beetje ${trait}, dat is waar.\n\nMaar ${name}, met je ${hobby} ben je echt een fenomeen,\nen dat maakt veel goed, dat weet de hele ${pick(R.dag)}.\nDe Sint zegt: "Doe het ietsjes minder,\ndan ben je nog meer een held, mijn vriend."`;
-  } else if (style === 'epic') {
-    poem = `Hoor de dichters en de zangers,\nzingen over ${name}'s ${pick(R.jaar)}.\nOver hoe ${name} met ${hobby} streed,\nen menige overwinning behaalde, hoe het ook ${pick(R.goed)}.\n\nZo ${trait} als een leeuw, zo sterk en groot,\nzelfs de Pieten werden er een beetje ${pick(R.blij)}.\nVoor deze held, deze kampioen,\nligt hier een schat, een echt festoen.`;
-  } else {
+  } 
+  else if (style === 'family') {
+    poem = `In ons huis, met z'n allen bijeen,\nis ${name} er altijd, nooit alleen.\nMet ${hobby} vult ${name} de ${pick(rijmDag)},\nen is ${trait} zonder klagen.\n\nDe Sint keek naar ons gezin,\nen vond voor ${name} een cadeau, daar ${pick(rijmBlij)}.\nPak het uit, wees er blij,\nwij houden van jou, dat is de ${pick(rijmTijd)}!`;
+  } 
+  else if (style === 'roast') {
+    poem = `Beste ${name}, kom eens hier,\nde Sint heeft nieuws, en niet gering.\nHij heeft gekeken, heel goed gekeken,\nen moet eerlijk zijn: je bent een beetje ${trait}, dat is waar.\n\nMaar ${name}, met je ${hobby} ben je echt een fenomeen,\nen dat maakt veel goed, dat weet de hele ${pick(rijmDag)}.\nDe Sint zegt: "Doe het ietsjes minder,\ndan ben je nog meer een held, mijn vriend."`;
+  } 
+  else if (style === 'epic') {
+    poem = `Hoor de dichters en de zangers,\nzingen over ${name}'s ${pick(rijmJaar)}.\nOver hoe ${name} met ${hobby} streed,\nen menige overwinning behaalde, hoe het ook ${pick(rijmGoed)}.\n\nZo ${trait} als een leeuw, zo sterk en groot,\nzelfs de Pieten werden er een beetje ${pick(rijmBlij)}.\nVoor deze held, deze kampioen,\nligt hier een schat, een echt festoen.`;
+  } 
+  else {
     poem = `Sinterklaas zat te denken,\nwat hij ${name} dit jaar zou schenken.\n${name} houdt van ${hobby}, dat is bekend,\nen is ook nog eens heel ${trait}.\n\nDus zocht de Sint heel aandachtig,\neen cadeau dat echt bij ${name} past.\nHij vond het! En zegt nu blij:\n"Veel plezier, ${name}, dit is voor jou van mij!"`;
   }
+
   document.getElementById('poemText').textContent = poem;
   document.getElementById('poemOutput').style.display = 'block';
   window._lastPoem = poem;
 }
+
 function copyPoem() { if (!window._lastPoem) return; navigator.clipboard.writeText(window._lastPoem).then(() => showToast('📋 Gekopieerd!')); }
 function sharePoem() { if (!window._lastPoem) return; if (navigator.share) navigator.share({ title: 'Gedicht', text: window._lastPoem }); else copyPoem(); }
 
