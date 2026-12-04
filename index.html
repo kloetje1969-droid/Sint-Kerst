@@ -68,12 +68,12 @@
     border-bottom: 1px solid rgba(255, 215, 0, 0.2); padding-bottom: 8px;
   }
 
-  input, select, textarea { 
+  input, select { 
     width: 100%; padding: 14px; margin: 6px 0; border-radius: 10px; 
     border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.5); 
     color: #fff; font-size: 1em; transition: all 0.3s; font-family: inherit;
   }
-  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--goud); box-shadow: 0 0 8px rgba(255, 215, 0, 0.3); }
+  input:focus, select:focus { outline: none; border-color: var(--goud); box-shadow: 0 0 8px rgba(255, 215, 0, 0.3); }
   select option { background: #222; }
   .row { display: flex; gap: 8px; }
   .row > * { flex: 1; }
@@ -87,7 +87,7 @@
   button.primary:active { transform: scale(0.97); }
   button.secondary { 
     background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); 
-    padding: 12px 16px; border-radius: 10px; cursor: pointer; font-size: 0.9em; 
+    padding: 10px 12px; border-radius: 10px; cursor: pointer; font-size: 0.85em; 
     font-weight: 600; transition: all 0.2s;
   }
   button.secondary:hover { background: rgba(255,255,255,0.2); }
@@ -178,9 +178,18 @@
   .modal h3 { margin-bottom: 16px; color: var(--goud); font-size: 1.3em; text-align: center; }
   .modal p { margin-bottom: 16px; font-size: 1em; text-align: center; line-height: 1.6; }
 
-  .feedback-box { margin-top: 16px; background: rgba(255,255,255,0.05); padding: 12px; border-radius: 10px; border: 1px dashed rgba(255, 215, 0, 0.4); }
-  .feedback-box label { font-size: 0.85em; color: #ccc; display: block; margin-bottom: 6px; }
-  .feedback-box textarea { background: rgba(0,0,0,0.3); resize: vertical; min-height: 60px; margin-bottom: 8px; }
+  .feedback-box { 
+    margin-top: 16px; background: rgba(255,255,255,0.05); padding: 12px; 
+    border-radius: 10px; border: 1px dashed rgba(255, 215, 0, 0.4);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .feedback-box button {
+    padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(0,0,0,0.4); color: #fff; cursor: pointer; font-size: 0.85em;
+    transition: all 0.2s;
+  }
+  .feedback-box button:hover { background: rgba(255,255,255,0.1); border-color: var(--goud); }
+  .feedback-box .full-width { grid-column: span 2; }
 </style>
 </head>
 <body>
@@ -260,13 +269,15 @@
         <div class="poem-actions">
           <button onclick="copyPoem()">📋 Kopieer</button>
           <button onclick="sharePoem()">📤 Deel</button>
-          <button onclick="generatePoem()">🎲 Opnieuw</button>
         </div>
         
         <div class="feedback-box">
-          <label>Iets niet goed aan dit gedicht?</label>
-          <textarea id="poemFeedback" placeholder="Bijv: 'Het stukje over de trap klopt niet' of 'Maak de hobby grappiger'"></textarea>
-          <button class="secondary" style="width:100%; margin-top:8px;" onclick="regenerateWithFeedback()">🔄 Pas aan</button>
+          <div class="full-width" style="font-size:0.85em; color:#ccc; margin-bottom:4px;">Wat wil je aanpassen?</div>
+          <button onclick="changePart('start')">Couplet 1 (Opening)</button>
+          <button onclick="changePart('hobby')">Couplet 2 (Hobby)</button>
+          <button onclick="changePart('trait')">Couplet 3 (Eigenschap)</button>
+          <button id="jokeFeedbackBtn" onclick="changePart('joke')" style="display:none;">Couplet 4 (Weetje)</button>
+          <button id="slotFeedbackBtn" onclick="changePart('slot')" class="full-width">Afsluiter (Cadeau)</button>
         </div>
       </div>
     </div>
@@ -458,36 +469,65 @@ function fillPoemFromPerson() {
   if (name) document.getElementById('poemName').value = name; 
 }
 
-// Herschrijf specifiek couplet op basis van feedback
-function regenerateWithFeedback() {
+// De functie die één specifiek couplet aanpast
+function changePart(part) {
   if (!lastPoemData) return;
-  const feedback = document.getElementById('poemFeedback').value.toLowerCase();
   const data = lastPoemData;
 
-  if (feedback.includes('trap') || feedback.includes('weetje') || feedback.includes('verhaal')) {
+  if (part === 'start') {
+    const newStartOptions = data.isKerst ? [
+      `De Kerstman zat lang te peinzen,\nwat hij ${data.name} dit jaar zou schenken.\nHij bladerde door zijn dikke boek,\nen zocht naar ${data.name} in elke hoek.`,
+      `De slee kwam aan in de nacht,\nDe Kerstman had aan ${data.name} gedacht.\nHij stapte uit met een grote zak,\nvol cadeaus, want dat is zijn vak.`,
+      `De kerstboom glinstert, de kaarsjes branden,\nDe Kerstman heeft vol verwachting aan ${data.name} gedacht.\nHij klom door de schoorsteen, zwart van het roet,\nEn zei: "${data.name}, jij bent een kanjer, dat is goed!"`
+    ] : [
+      `Sinterklaas zat lang te peinzen,\nwat hij ${data.name} dit jaar zou schenken.\nHij bladerde door zijn dikke boek,\nen zocht naar ${data.name} in elke hoek.`,
+      `De stoomboot kwam aan in de nacht,\nDe Sint had aan ${data.name} gedacht.\nHij stapte van boord met een grote zak,\nvol cadeaus, want dat is zijn vak.`,
+      `Sinterklaas zat op zijn paard,\nEn heeft aan ${data.name} een brief gestuurd, zo apart.\nHij zei: "Dit jaar wordt het echt heel fijn,\nwant ${data.name} zal er altijd zijn."`
+    ];
+    data.currentStart = newStartOptions[Math.floor(Math.random() * newStartOptions.length)];
+    showToast('Opening aangepast!');
+  } 
+  else if (part === 'hobby') {
+    const newHobbyOptions = [
+      `Of ${data.name} nu bezig is met ${data.hobby}, groot of klein,\n${data.Hv} zal er altijd wel de beste in zijn.\nGeen uitdaging is te groot of te zwaar,\nWant ${data.name} is een kanjer, dat is waar.`,
+      `Als ${data.name} bezig is met ${data.hobby}, keer op keer,\nDan straalt ${data.hv} en geniet ${data.hv} ervan, keer op keer.\nHet is een passie, een ware kunst,\nEn dat verdient wel een applaus, met volume en gunst.`,
+      `Met ${data.hobby} in de weer, dat is ${data.hvd} lust en leven,\nDaar kan niemand om heen, dat is gebleven.\n${data.Hv} doet het met zoveel plezier,\nDat is duidelijk, dat ziet een ieder hier.`
+    ];
+    data.currentHobby = newHobbyOptions[Math.floor(Math.random() * newHobbyOptions.length)];
+    showToast('Hobby-couplet aangepast!');
+  } 
+  else if (part === 'trait') {
+    const newTraitOptions = [
+      `${data.name} is zo ${data.trait}, dat is bekend,\n${data.Hv} is een prachtig mens, die men nooit vergeet.\n${data.Hvd} hart is puur, ${data.hvd} geest is vrij,\nDaarom is ${data.hv} er altijd bij.`,
+      `Zo ${data.trait} als ${data.name} is, zo echt en fijn,\n${data.Hv} laat iedereen altijd blij zijn.\nOf het nu regent, stormt of sneeuwt,\n${data.name} is er voor jou, dat gelooft.`,
+      `Je bent zo ${data.trait}, zo puur en goed,\nDe Sint die neemt ${data.hvd} pet er nog eens voor af, met spoed.\n${data.Hv} is een bijzonder mens, zo fijn,\nDaarom mag ${data.hv} er vandaag zijn.`
+    ];
+    data.currentTrait = newTraitOptions[Math.floor(Math.random() * newTraitOptions.length)];
+    showToast('Eigenschap-couplet aangepast!');
+  } 
+  else if (part === 'joke' && data.joke) {
     const newJokeOptions = [
       `En dan is er nog het verhaal over ${data.joke}, dat is waar,\nDat maakte de familie dit jaar extra bizar.\nWe praten erover, keer op keer,\n${data.name} is onze ster, dat weten we wel.`,
       `We mogen ook het verhaal over ${data.joke} niet vergeten,\nDat is iets wat we heel goed weten.\nHet maakt ${data.name} uniek en bijzonder,\nEen verhaal dat we koesteren, zonder wonder.`
     ];
     data.currentJoke = newJokeOptions[Math.floor(Math.random() * newJokeOptions.length)];
-    showToast('Het stukje over het weetje is aangepast!');
-  } else if (feedback.includes('hobby') || feedback.includes('koken') || feedback.includes('poetsen')) {
-    const newHobbyOptions = [
-      `Of ${data.name} nu bezig is met ${data.hobby}, groot of klein,\n${data.Hv} zal er altijd wel de beste in zijn.\nGeen uitdaging is te groot of te zwaar,\nWant ${data.name} is een kanjer, dat is waar.`,
-      `Als ${data.name} bezig is met ${data.hobby}, keer op keer,\nDan straalt ${data.hv} en geniet ${data.hv} ervan, keer op keer.\nHet is een passie, een ware kunst,\nEn dat verdient wel een applaus, met volume en gunst.`
+    showToast('Weetje-couplet aangepast!');
+  } 
+  else if (part === 'slot') {
+    const newSlotOptions = data.isKerst ? [
+      `De rendieren hinniken, de slee gaat vooruit,\nDe zak gaat open, alle twijfels wijken.\n"Voor ${data.name}!" roept de Kerstman heel blij,\n"Dit is van mij, speciaal voor jou, van mij!"`,
+      `Pak je cadeau nu maar uit,\nMet een lach, een lach zo luid.\nVan de Kerstman en alle rendieren,\nDie jou, ${data.name}, nooit konden verliezen!`,
+      `Dus zoekt de Kerstman met zorg en vlijt,\nEen cadeau dat ${data.name} echt verblijdt.\nHij vond het! En zegt nu blij:\n"Vrolijk Kerstfeest, ${data.name}, dit is voor jou van mij!"`
+    ] : [
+      `Het paard hinnikt, de Pieten juichen,\nDe zak gaat open, alle twijfels wijken.\n"Voor ${data.name}!" roept de Sint heel blij,\n"Dit is van mij, speciaal voor jou, van mij!"`,
+      `Pak je cadeau nu maar uit,\nMet een lach, een lach zo luid.\nVan Sinterklaas en alle Pieten,\nDie jou, ${data.name}, nooit konden verliezen!`,
+      `Dus zoekt de Sint met zorg en vlijt,\nEen cadeau dat ${data.name} echt verblijdt.\nHij vond het! En zegt nu blij:\n"Veel plezier, ${data.name}, dit is voor jou van mij!"`
     ];
-    data.currentHobby = newHobbyOptions[Math.floor(Math.random() * newHobbyOptions.length)];
-    showToast('Het stukje over de hobby is aangepast!');
-  } else {
-    const newSlots = [
-      `Dus zoekt de Sint met zorg en vlijt,\nEen cadeau dat ${data.name} echt verblijdt.\nHij vond het! En zegt nu blij:\n"Veel plezier, ${data.name}, dit is voor jou van mij!"`,
-      `Het paard hinnikt, de Pieten juichen,\nDe zak gaat open, alle twijfels wijken.\n"Voor ${data.name}!" roept de Sint heel blij,\n"Dit is van mij, speciaal voor jou, van mij!"`
-    ];
-    data.currentSlot = newSlots[Math.floor(Math.random() * newSlots.length)];
-    showToast('De afsluiter is aangepast!');
+    data.currentSlot = newSlotOptions[Math.floor(Math.random() * newSlotOptions.length)];
+    showToast('Afsluiter aangepast!');
   }
 
-  // Update de weergave met de nieuwe stukjes
+  // Update het gedicht op het scherm
   let newPoem = `${data.currentStart}\n\n${data.currentHobby}\n\n${data.currentTrait}\n\n${data.currentJoke ? data.currentJoke + '\n\n' : ''}${data.currentSlot}`;
   document.getElementById('poemText').textContent = newPoem;
   window._lastPoem = newPoem;
@@ -517,7 +557,6 @@ function generatePoem(randomStyle = false) {
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const isKerst = event === 'kerst';
 
-  // Bepaal de start- en slotcoupletten op basis van Sinterklaas of Kerst
   const startOptions = isKerst ? [
     `Lieve ${name}, luister naar dit verhaal,\nDe Kerstman is weer hier, allemaal.\nHij heeft het hele jaar goed opgelet,\nEn heeft over ${name} een versje gezet.`,
     `De Kerstman zat lang te peinzen,\nwat hij ${name} dit jaar zou schenken.\nHij bladerde door zijn dikke boek,\nen zocht naar ${name} in elke hoek.`,
@@ -539,7 +578,6 @@ function generatePoem(randomStyle = false) {
   ];
 
   const C = {
-    start: startOptions,
     hobby: [
       `Of ${name} nu bezig is met ${hobby}, groot of klein,\n${Hv} zal er altijd wel de beste in zijn.\nGeen uitdaging is te groot of te zwaar,\nWant ${name} is een kanjer, dat is waar.`,
       `Als ${name} bezig is met ${hobby}, keer op keer,\nDan straalt ${hv} en geniet ${hv} ervan, keer op keer.\nHet is een passie, een ware kunst,\nEn dat verdient wel een applaus, met volume en gunst.`,
@@ -553,34 +591,27 @@ function generatePoem(randomStyle = false) {
     joke: joke ? [
       `En dan is er nog het verhaal over ${joke}, dat is waar,\nDat maakte de familie dit jaar extra bizar.\nWe praten erover, keer op keer,\n${name} is onze ster, dat weten we wel.`,
       `We mogen ook het verhaal over ${joke} niet vergeten,\nDat is iets wat we heel goed weten.\nHet maakt ${name} uniek en bijzonder,\nEen verhaal dat we koesteren, zonder wonder.`
-    ] : [],
-    slot: slotOptions
+    ] : []
   };
-
-  let poem = '';
 
   // Opslaan van de huidige data voor de feedback-functie
   lastPoemData = {
-    name, hobby, trait, joke,
-    hv, hvd, Hv, Hvd,
-    currentStart: pick(C.start),
+    name, hobby, trait, joke, hv, hvd, Hv, Hvd, isKerst,
+    currentStart: pick(startOptions),
     currentHobby: pick(C.hobby),
     currentTrait: pick(C.trait),
     currentJoke: joke ? pick(C.joke) : '',
-    currentSlot: pick(C.slot)
+    currentSlot: pick(slotOptions)
   };
 
-  if (style === 'short') {
-    poem = `${lastPoemData.currentStart}\n\n${lastPoemData.currentHobby}\n\n${lastPoemData.currentSlot}`;
-  } else if (style === 'roast') {
-    poem = `Lieve ${name}, kom eens hier,\nDe Sint heeft nieuws, en niet gering.\nHij heeft gekeken, heel goed gekeken,\nEn moet eerlijk zijn: je bent ${trait}, dat is waar.\n\n${lastPoemData.currentHobby}\n\n${lastPoemData.currentTrait}\n\nMaar goed, de Sint is niet gemeen,\nHij geeft je dit cadeau, om erom heen.\nPak het aan, en lach maar fijn,\nVolgend jaar zal het beter zijn!`;
-  } else {
-    poem = `${lastPoemData.currentStart}\n\n${lastPoemData.currentHobby}\n\n${lastPoemData.currentTrait}\n\n${lastPoemData.currentJoke ? lastPoemData.currentJoke + '\n\n' : ''}${lastPoemData.currentSlot}`;
-  }
+  let poem = `${lastPoemData.currentStart}\n\n${lastPoemData.currentHobby}\n\n${lastPoemData.currentTrait}\n\n${lastPoemData.currentJoke ? lastPoemData.currentJoke + '\n\n' : ''}${lastPoemData.currentSlot}`;
 
   document.getElementById('poemText').textContent = poem;
   document.getElementById('poemOutput').style.display = 'block';
   window._lastPoem = poem;
+
+  // Toon/verberg de feedback-knop voor het weetje
+  document.getElementById('jokeFeedbackBtn').style.display = joke ? 'block' : 'none';
 }
 
 function copyPoem() { if (!window._lastPoem) return; navigator.clipboard.writeText(window._lastPoem).then(() => showToast('📋 Gekopieerd!')); }
