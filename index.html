@@ -103,7 +103,7 @@
       <h3>🎲 Lootjes trekken</h3>
       <div id="lootStatus"></div>
       <button class="primary" onclick="drawLootjes()" id="drawBtn">🎲 Trek lootjes</button>
-      <button class="secondary" style="width:100%; margin-top:10px; display:none;" onclick="resetLootjes()" id="resetLootBtn">🔄 Opnieuw</button>
+      <button class="secondary" style="width:100%; margin-top:10px; display:none;" onclick="wisLootjes()" id="resetLootBtn">🗑️ Lootjes wissen</button>
       <div id="lootResult"></div>
     </div>
   </div>
@@ -262,7 +262,16 @@ function drawLootjes() {
   if (names.some(n => result[n] === n)) { result = {}; names.forEach((n, i) => result[n] = names[(i + 1) % names.length]); }
   lootjes = result; store.set('lootjes', lootjes); showToast('🎲 Getrokken!'); renderLootjes();
 }
-function resetLootjes() { if (!confirm('Opnieuw?')) return; lootjes = {}; store.set('lootjes', lootjes); renderLootjes(); }
+
+// Functie om lootjes te wissen
+function wisLootjes() { 
+  if (!confirm('Weet je zeker dat je de lootjes wilt wissen?')) return; 
+  lootjes = {}; 
+  store.set('lootjes', lootjes); 
+  showToast('🗑️ Lootjes gewist');
+  renderLootjes(); 
+}
+
 function renderLootjes() {
   const status = document.getElementById('lootStatus'), result = document.getElementById('lootResult');
   const drawBtn = document.getElementById('drawBtn'), resetBtn = document.getElementById('resetLootBtn');
@@ -308,7 +317,6 @@ function generatePoem(randomStyle = false) {
 
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   
-  // Slimme, kant-en-klare rijmparen (geen foute grammatica meer)
   const R = {
     hobby: [
       { zin1: `Met ${hobby} is ${name} altijd in zijn sas,`, zin2: `dat is echt het beste wat er was.` },
@@ -381,7 +389,6 @@ function addGift() {
 function toggleGift(id) { gifts = gifts.map(g => g.id === id ? { ...g, done: !g.done } : g); store.set('gifts', gifts); renderGifts(); }
 function deleteGift(id) { if (!confirm('Verwijderen?')) return; gifts = gifts.filter(g => g.id !== id); store.set('gifts', gifts); renderGifts(); }
 
-// Dit zorgt voor de strikte scheiding per persoon in de lijst
 function renderGifts() {
   const list = document.getElementById('giftList'); list.innerHTML = '';
   if (gifts.length === 0) { list.innerHTML = '<p style="opacity:0.5; text-align:center;">Nog geen cadeaus.</p>'; return; }
