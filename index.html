@@ -56,7 +56,7 @@
   .door .door-num { position: absolute; top: 4px; left: 8px; font-size: 0.5em; opacity: 0.7; color: var(--goud); }
   .door .door-icon { font-size: 1.5em; text-shadow: 0 2px 5px rgba(0,0,0,0.5); }
   .poem-container { margin-top: 16px; border-radius: 12px; border: 1px solid rgba(255, 215, 0, 0.3); border-left: 4px solid var(--goud); box-shadow: inset 0 0 20px rgba(0,0,0,0.5); background: rgba(0,0,0,0.6); overflow: hidden; }
-  .poem-textarea { width: 100%; padding: 20px; border: none; background: transparent; white-space: pre-wrap; line-height: 1.8; font-style: italic; font-size: 1em; resize: vertical; min-height: 400px; color: #fff; margin: 0; font-family: inherit; }
+  .poem-textarea { width: 100%; padding: 20px; border: none; background: transparent; white-space: pre-wrap; line-height: 1.8; font-style: italic; font-size: 1em; resize: vertical; min-height: 360px; color: #fff; margin: 0; font-family: inherit; }
   .poem-textarea:focus { box-shadow: none; outline: none; }
   .poem-actions { display: flex; gap: 8px; margin-top: 16px; }
   .poem-actions button { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid rgba(255, 215, 0, 0.3); background: rgba(255, 215, 0, 0.1); color: var(--goud); cursor: pointer; font-weight: bold; transition: all 0.2s; }
@@ -70,7 +70,7 @@
   .gift-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px dashed rgba(255,255,255,0.1); }
   .gift-item:last-child { border-bottom: none; }
   .gift-item.done { opacity: 0.4; text-decoration: line-through; }
-  .gift-img { width: 50px; height: 50px; border-radius: 8px; object-fit: cover; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 1.5em; }
+  .gift-img { width: 50px; height: 50px; border-radius: 8px; object-fit: cover; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 1.5em; cursor: pointer; }
   .gift-info { flex: 1; min-width: 0; }
   .gift-name { font-weight: 600; font-size: 1em; }
   .gift-meta { font-size: 0.8em; opacity: 0.7; margin-top: 2px; }
@@ -208,7 +208,7 @@
       <input id="giftStore" placeholder="Winkel (bijv. Bol.com)">
       
       <div class="row">
-        <input id="giftPrice" type="number" placeholder="€ Prijs">
+        <input id="giftPrice" type="number" step="0.01" placeholder="€ Prijs">
         <select id="giftOccasion">
           <option value="sint">🎁 Sint</option>
           <option value="kerst">🎄 Kerst</option>
@@ -228,7 +228,7 @@
 
 <script>
 // ==========================================
-// VERVANG DIT BLOK MET JOUW FIREBASE CONFIG
+// FIREBASE CONFIGURATIE
 // ==========================================
 const firebaseConfig = {
   apiKey: "AIzaSyAMwDlTS9OxgLRPGUufBiChwbxVMDL6ya8",
@@ -307,13 +307,25 @@ function showToast(msg) {
 function showModal(html) { document.getElementById('modalContent').innerHTML = html; document.getElementById('modalBg').classList.add('show'); }
 function closeModal() { document.getElementById('modalBg').classList.remove('show'); }
 
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+// --- GEZINSLEDEN ---
 function addMember() {
   const name = document.getElementById('memberName').value.trim();
   const age = parseInt(document.getElementById('memberAge').value) || null;
   if (!name) { showToast('Vul een naam in'); return; }
   members.push({ id: Date.now(), name, age });
   saveToFirebase();
-  document.getElementById('memberName').value = ''; document.getElementById('memberAge').value = '';
+  document.getElementById('memberName').value = '';
+  document.getElementById('memberAge').value = '';
   showToast(`👋 ${name} toegevoegd`);
 }
 
@@ -331,11 +343,27 @@ function renderMembers() {
   members.forEach(m => {
     const chip = document.createElement('div');
     chip.className = 'chip';
-    chip.innerHTML = `👤 ${escapeHtml(m.name)} <button onclick="removeMember(${m.id})">✕</button>`;
+    const ageLabel = m.age ? ` (${m.age})` : '';
+    chip.innerHTML = `👤 ${escapeHtml(m.name)}${ageLabel} <button onclick="removeMember(${m.id})">✕</button>`;
     chips.appendChild(chip);
   });
+
+  // Update dropdowns in Gedicht & Cadeaus
+  const poemPerson = document.getElementById('poemPerson');
+  const giftFor = document.getElementById('giftFor');
+  const curPoem = poemPerson.value;
+  const curGift = giftFor.value;
+
+  poemPerson.innerHTML = '<option value="">— Kies een lid —</option>' +
+    members.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
+  giftFor.innerHTML = '<option value="">— Voor wie? —</option>' +
+    members.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`).join('');
+
+  if (curPoem) poemPerson.value = curPoem;
+  if (curGift) giftFor.value = curGift;
 }
 
+// --- ADVENTSKALENDER ---
 const today = new Date();
 const currentDay = today.getMonth() === 11 ? today.getDate() : 0;
 const DOOR_ICONS = ['🎅','🍪','🎁','⭐','🦌','🧦','🍫','⛄','🔔','🎶','🕯️','🌰','🍭','❄️','🎉','📖','🧸','🍊','🎈','💝','🌟','🎵','🥳','🎄'];
@@ -364,16 +392,17 @@ function renderCalendar() {
   }
 }
 function openDoor(day) {
-  if (!openedDoors.includes(day)) { 
-    openedDoors.push(day); 
-    saveToFirebase(); 
-    showDoorMessage(day); 
+  if (!openedDoors.includes(day)) {
+    openedDoors.push(day);
+    saveToFirebase();
+    showDoorMessage(day);
   }
 }
 function showDoorMessage(day) {
   showModal(`<h3>${DOOR_ICONS[day-1]} ${day} december</h3><p style="font-size:1.1em; margin:16px 0;">${DOOR_MSGS[day-1]}</p><button class="primary" onclick="closeModal()">Sluiten</button>`);
 }
 
+// --- LOOTJES TREKKEN ---
 function drawLootjes() {
   if (members.length < 2) { showToast('Minimaal 2 leden nodig'); return; }
   const names = members.map(m => m.name);
@@ -388,131 +417,369 @@ function drawLootjes() {
     shuffled.forEach((name, i) => result[names[i]] = name);
     attempts++;
   } while (names.some(n => result[n] === n) && attempts < 100);
-  if (names.some(n => result[n] === n)) { result = {}; names.forEach((n, i) =>
-    <script>
-// VERVANG DIT BLOK MET JOUW FIREBASE CONFIG
-const firebaseConfig = {
-  apiKey: "JOUW_API_KEY",
-  authDomain: "JOUW_PROJECT_ID.firebaseapp.com",
-  projectId: "JOUW_PROJECT_ID",
-  storageBucket: "JOUW_PROJECT_ID.appspot.com",
-  messagingSenderId: "JOUW_SENDER_ID",
-  appId: "JOUW_APP_ID"
-};
-// ==========================================
-
-firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
-
-const snowContainer = document.getElementById('snow-container');
-for (let i = 0; i < 40; i++) {
-  const snowflake = document.createElement('div'); snowflake.className = 'snowflake'; snowflake.innerHTML = '❄';
-  snowflake.style.left = Math.random() * 100 + 'vw'; snowflake.style.animationDuration = Math.random() * 3 + 2 + 's';
-  snowflake.style.opacity = Math.random() * 0.5 + 0.3; snowflake.style.fontSize = Math.random() * 10 + 10 + 'px';
-  snowContainer.appendChild(snowflake);
+  if (names.some(n => result[n] === n)) {
+    result = {};
+    names.forEach((n, i) => result[n] = names[(i + 1) % names.length]);
+  }
+  lootjes = result;
+  saveToFirebase();
+  showToast('🎲 Getrokken!');
 }
 
-let members = []; let openedDoors = []; let gifts = []; let lootjes = {};
-let selectedStyle = 'classic'; let lastPoemData = null; let currentGiftImage = null;
-
-db.collection("appState").doc("data").onSnapshot((doc) => {
-  if (doc.exists) {
-    const data = doc.data();
-    members = data.members || []; openedDoors = data.openedDoors || []; gifts = data.gifts || []; lootjes = data.lootjes || {};
-    renderAll();
-  } else { db.collection("appState").doc("data").set({ members: [], openedDoors: [], gifts: [], lootjes: {} }); }
-});
-
-function saveToFirebase() {
-  db.collection("appState").doc("data").set({ members: members, openedDoors: openedDoors, gifts: gifts, lootjes: lootjes })
-  .catch((error) => { showToast('Fout bij opslaan: ' + error.message); });
+function wisLootjes() {
+  if (!confirm('Weet je zeker dat je de lootjes wilt wissen?')) return;
+  lootjes = {};
+  saveToFirebase();
+  showToast('🗑️ Lootjes gewist');
 }
 
-document.querySelectorAll('.tab').forEach(tab => {
-  tab.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    tab.classList.add('active'); document.getElementById(tab.dataset.panel).classList.add('active');
+function renderLootjes() {
+  const status = document.getElementById('lootStatus');
+  const result = document.getElementById('lootResult');
+  const drawBtn = document.getElementById('drawBtn');
+  const resetBtn = document.getElementById('resetLootBtn');
+
+  if (Object.keys(lootjes).length === 0) {
+    status.innerHTML = `<p style="opacity:0.7;">${members.length} deelnemers</p>`;
+    result.innerHTML = '';
+    drawBtn.style.display = 'block';
+    resetBtn.style.display = 'none';
+    return;
+  }
+
+  drawBtn.style.display = 'none';
+  resetBtn.style.display = 'block';
+  status.innerHTML = '';
+
+  let html = '<div class="loot-result"><h3>🎁 Resultaat</h3>';
+  Object.entries(lootjes).forEach(([giver, receiver]) => {
+    html += `<div class="loot-item">
+      <span><strong>${escapeHtml(giver)}</strong></span>
+      <span class="arrow">→</span>
+      <span><button class="secondary" style="padding:4px 10px;" onclick="revealLootje('${escapeHtml(giver)}', '${escapeHtml(receiver)}')">👁️ Bekijk</button></span>
+    </div>`;
   });
-});
-
-function showToast(msg) {
-  const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 2500);
-}
-function showModal(html) { document.getElementById('modalContent').innerHTML = html; document.getElementById('modalBg').classList.add('show'); }
-function closeModal() { document.getElementById('modalBg').classList.remove('show'); }
-
-function addMember() {
-  const name = document.getElementById('memberName').value.trim();
-  const age = parseInt(document.getElementById('memberAge').value) || null;
-  if (!name) { showToast('Vul een naam in'); return; }
-  members.push({ id: Date.now(), name, age }); saveToFirebase();
-  document.getElementById('memberName').value = ''; document.getElementById('memberAge').value = '';
-  showToast(`👋 ${name} toegevoegd`);
+  html += '</div>';
+  result.innerHTML = html;
 }
 
-function removeMember(id) {
-  if (!confirm('Verwijderen?')) return;
+function revealLootje(giver, receiver) {
+  showModal(`<h3>🎲 Lootje van ${giver}</h3><p style="font-size:1.2em; margin:20px 0;">Jij hebt getrokken:<br><strong style="color:var(--goud); font-size:1.5em;">🎁 ${receiver}</strong></p><button class="primary" onclick="closeModal()">Sluiten</button>`);
+}
+
+// --- GEDICHT GENERATOR ---
+const POEM_STYLES = [
+  { id: 'classic', label: 'Klassiek', em: '📜' },
+  { id: 'funny', label: 'Grappig', em: '😂' },
+  { id: 'warm', label: 'Warm & Lief', em: '❤️' },
+  { id: 'short', label: 'Kort & Krachtig', em: '⚡' }
+];
+
+function initStyleGrid() {
+  const grid = document.getElementById('styleGrid');
+  grid.innerHTML = POEM_STYLES.map(s => `
+    <button type="button" class="style-btn ${s.id === selectedStyle ? 'active' : ''}" onclick="selectStyle('${s.id}')">
+      <span class="em">${s.em}</span>
+      <span>${s.label}</span>
+    </button>
+  `).join('');
+}
+
+function selectStyle(id) {
+  selectedStyle = id;
+  initStyleGrid();
+}
+
+function fillPoemFromPerson() {
+  const id = parseInt(document.getElementById('poemPerson').value);
   const m = members.find(x => x.id === id);
-  members = members.filter(x => x.id !== id);
-  if (m) gifts = gifts.filter(g => g.for !== m.name);
+  if (m) document.getElementById('poemName').value = m.name;
+}
+
+function pickRandom(arr, current) {
+  if (arr.length <= 1) return arr[0];
+  let choice;
+  do {
+    choice = arr[Math.floor(Math.random() * arr.length)];
+  } while (choice === current);
+  return choice;
+}
+
+function buildCoupletOptions(type, d) {
+  const { name, subj, poss, event, hobby, trait, joke, style } = d;
+  const isSint = event === 'sint';
+  const sender = isSint ? 'Sint en Piet' : 'de Kerstman';
+  const occasion = isSint ? 'pakjesavond' : 'de kerstdagen';
+
+  if (type === 'start') {
+    if (style === 'funny') {
+      return [
+        `Beste ${name}, ga maar even rustig zitten,\nwant ${sender} zaten over jou te pitten.\nGelukkig werden we op tijd weer wakker,\nvoor jou, onze favoriete feestmakker!`,
+        `Hoor eens ${name}, spits je oren,\n${sender} lieten van zich horen.\nIn het grote boek stond jouw naam vet gedrukt,\nen daarmee is dit gedicht nu al gelukt!`,
+        `Lieve ${name}, daar zijn we dan weer,\nhet is weer tijd voor die gezellige sfeer.\nMet pepernoten of een kerstbal in de boom,\nkomt dit cadeau rechtstreeks uit een droom.`
+      ];
+    }
+    if (style === 'warm') {
+      return [
+        `Lieve ${name}, wat is het fijn,\ndat we met ${occasion} weer samen zijn.\nSpeciaal voor jou een moment van aandacht,\nmet een cadeautje dat op je wacht.`,
+        `Voor onze ${name}, met heel veel plezier,\nliggen de pakjes en lichtjes weer hier.\nEen klein gebaar om jou te laten weten,\ndat ${sender} jou zeker niet vergeten.`
+      ];
+    }
+    return [
+      `Beste ${name}, het is weer zo ver,\nde feestmaand straalt als een heldere ster.\n${sender} gingen voor jou op pad,\nen vonden precies wat jij nog niet had.`,
+      `Lieve ${name}, luister goed,\nnaar wat ${sender} jou zeggen moet.\nHet hele jaar werd er goed opgelet,\nen daarom is dit pakje hier neergezet.`,
+      `Daar zit je dan, beste ${name},\nhet is weer tijd voor ${occasion} samen.\nIn het grote boek werd jouw naam gevonden,\nen daarom is dit rijm naar jou gezonden.`
+    ];
+  }
+
+  if (type === 'hobby') {
+    const h = hobby || 'gezelligheid';
+    if (style === 'funny') {
+      return [
+        `Als het gaat om ${h}, ben jij niet te stoppen,\ndaar kan echt niemand in het gezin aan tippen.\nUrenlang ben ${subj} ermee in de weer,\nhet verveelt jou werkelijk geen enkele keer!`,
+        `In het grote boek stond groot geschreven,\ndat ${h} de zin is van jouw leven.\n${sender} moesten er stiekem om lachen,\nen gingen direct op zoek naar passende zaken.`
+      ];
+    }
+    return [
+      `Want iedereen weet hoe dol ${subj} bent,\nop ${h}, waar men jou meteen aan herkent.\nZodra ${subj} even vrije tijd kunt vinden,\nis dat waar ${subj} zich mee wilt verbinden.`,
+      `Met veel plezier en volle overgave,\nis ${h} voor jou een prachtige gave.\nDat viel ook ${sender} direct op,\nwant wat ${subj} doet, dat is altijd top!`
+    ];
+  }
+
+  if (type === 'trait') {
+    const t = trait || 'gezellig';
+    return [
+      `Daarnaast ben ${subj} ook nog eens ontzettend ${t},\ndat maakt het samen zijn met jou zo fijn en uniek.\nAltijd klaar voor een praatje of een lach,\ndat waardeert iedereen elke dag.`,
+      `Wat jou zo bijzonder maakt is dat ${subj} zo ${t} bent,\neen eigenschap waar iedereen jou meteen aan herkent.\nVoor het hele gezin sta ${subj} altijd klaar,\ndat maakt jou goud waard, het hele jaar!`
+    ];
+  }
+
+  if (type === 'joke') {
+    return [
+      `En dan nog even over ${joke},\ndaar werd achter de schermen flink om gelachen, oké?\nZelfs ${sender} konden het bijna niet geloven,\ndat zoiets gebeurt, hier beneden of boven!`,
+      `We kunnen het natuurlijk niet laten gaan,\nzonder even stil te staan bij ${joke}, heel spontaan.\nEen mooi verhaal voor aan de feesttafel vanavond,\nwaar ${poss} naam nog lang mee wordt gekroond!`
+    ];
+  }
+
+  if (type === 'slot') {
+    if (style === 'short') {
+      return [
+        `Genoeg gepraat, scheur het papier er maar af,\nveel plezier met dit cadeau, dat is wat ${sender} jou gaf!`,
+        `Maak het pakje nu maar snel open,\nwe hopen dat je er heel blij mee zult lopen!`
+      ];
+    }
+    return [
+      `Genoeg gerijmd, het is tijd voor het echte werk,\nscheur het papier eraf, al ben je nog zo sterk.\nVeel plezier met wat erin zit verstopt,\nen maak er een feest van dat nergens op stopt!\n\nGroeten van ${sender}`,
+      `Nu is het moment daar om uit te pakken,\nzonder langer nog over woorden te hakken.\nGeniet van ${occasion} met iedereen om je heen,\nen veel plezier met dit cadeau, dat wensen wij meteen!\n\nLiefs van ${sender}`
+    ];
+  }
+  return [];
+}
+
+function generatePoem() {
+  const name = document.getElementById('poemName').value.trim();
+  if (!name) { showToast('Vul eerst een naam in'); return; }
+
+  const gender = document.getElementById('poemGender').value;
+  const event = document.getElementById('poemEvent').value;
+  const hobby = document.getElementById('poemHobby').value.trim();
+  const trait = document.getElementById('poemTrait').value.trim();
+  const joke = document.getElementById('poemJoke').value.trim();
+
+  lastPoemData = {
+    name,
+    subj: gender === 'man' ? 'hij' : 'zij',
+    poss: gender === 'man' ? 'zijn' : 'haar',
+    event,
+    hobby,
+    trait,
+    joke,
+    style: selectedStyle,
+    parts: {}
+  };
+
+  lastPoemData.parts.start = pickRandom(buildCoupletOptions('start', lastPoemData));
+  lastPoemData.parts.hobby = pickRandom(buildCoupletOptions('hobby', lastPoemData));
+  lastPoemData.parts.trait = pickRandom(buildCoupletOptions('trait', lastPoemData));
+  lastPoemData.parts.joke = joke ? pickRandom(buildCoupletOptions('joke', lastPoemData)) : '';
+  lastPoemData.parts.slot = pickRandom(buildCoupletOptions('slot', lastPoemData));
+
+  renderPoem();
+  document.getElementById('poemOutput').style.display = 'block';
+  document.getElementById('jokeFeedbackBtn').style.display = joke ? 'block' : 'none';
+  document.getElementById('slotFeedbackBtn').textContent = joke ? 'Couplet 5 (Afsluiter)' : 'Couplet 4 (Afsluiter)';
+  showToast('✨ Gedicht gegenereerd!');
+}
+
+function changePart(partKey) {
+  if (!lastPoemData) return;
+  const options = buildCoupletOptions(partKey, lastPoemData);
+  lastPoemData.parts[partKey] = pickRandom(options, lastPoemData.parts[partKey]);
+  renderPoem();
+  showToast('🔄 Couplet aangepast!');
+}
+
+function renderPoem() {
+  if (!lastPoemData) return;
+  const { start, hobby, trait, joke, slot } = lastPoemData.parts;
+  const couplets = selectedStyle === 'short'
+    ? [start, hobby, slot]
+    : [start, hobby, trait, joke, slot].filter(Boolean);
+  document.getElementById('poemText').value = couplets.join('\n\n');
+}
+
+function copyPoem() {
+  const text = document.getElementById('poemText').value;
+  if (!text) return;
+  navigator.clipboard.writeText(text).then(() => showToast('📋 Gekopieerd naar klembord!'));
+}
+
+function sharePoem() {
+  const text = document.getElementById('poemText').value;
+  if (!text) return;
+  if (navigator.share) {
+    navigator.share({ title: 'Feestgedicht', text }).catch(() => {});
+  } else {
+    copyPoem();
+  }
+}
+
+// --- CADEAUS ---
+function processGiftImage(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      // Verklein afbeelding zodat hij veilig in Firestore past
+      const canvas = document.createElement('canvas');
+      const MAX_SIZE = 300;
+      let width = img.width;
+      let height = img.height;
+      if (width > height) {
+        if (width > MAX_SIZE) { height *= MAX_SIZE / width; width = MAX_SIZE; }
+      } else {
+        if (height > MAX_SIZE) { width *= MAX_SIZE / height; height = MAX_SIZE; }
+      }
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, width, height);
+      currentGiftImage = canvas.toDataURL('image/jpeg', 0.75);
+      document.getElementById('giftImgPreviewImg').src = currentGiftImage;
+      document.getElementById('giftImgPreview').style.display = 'block';
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function addGift() {
+  const forPerson = document.getElementById('giftFor').value;
+  const name = document.getElementById('giftName').value.trim();
+  const store = document.getElementById('giftStore').value.trim();
+  const price = parseFloat(document.getElementById('giftPrice').value) || 0;
+  const occasion = document.getElementById('giftOccasion').value;
+
+  if (!forPerson) { showToast('Kies eerst voor wie het cadeau is'); return; }
+  if (!name) { showToast('Vul een cadeaunaam in'); return; }
+
+  gifts.push({
+    id: Date.now(),
+    for: forPerson,
+    name,
+    store,
+    price,
+    occasion,
+    image: currentGiftImage || null,
+    done: false
+  });
+
+  saveToFirebase();
+
+  document.getElementById('giftName').value = '';
+  document.getElementById('giftStore').value = '';
+  document.getElementById('giftPrice').value = '';
+  document.getElementById('giftImgInput').value = '';
+  document.getElementById('giftImgPreview').style.display = 'none';
+  currentGiftImage = null;
+  showToast('🎁 Cadeau toegevoegd!');
+}
+
+function toggleGift(id) {
+  const g = gifts.find(x => x.id === id);
+  if (g) {
+    g.done = !g.done;
+    saveToFirebase();
+  }
+}
+
+function deleteGift(id) {
+  if (!confirm('Cadeau verwijderen?')) return;
+  gifts = gifts.filter(x => x.id !== id);
   saveToFirebase();
 }
 
-function renderMembers() {
-  const chips = document.getElementById('memberChips');
-  chips.innerHTML = members.length === 0 ? '<p style="opacity:0.5;">Nog geen leden.</p>' : '';
-  members.forEach(m => {
-    const chip = document.createElement('div'); chip.className = 'chip';
-    chip.innerHTML = `👤 ${escapeHtml(m.name)} <button onclick="removeMember(${m.id})">✕</button>`;
-    chips.appendChild(chip);
+function previewGiftPhoto(src) {
+  showModal(`<img src="${src}" style="width:100%; border-radius:12px; margin-bottom:14px;"><button class="primary" onclick="closeModal()">Sluiten</button>`);
+}
+
+function renderGifts() {
+  const list = document.getElementById('giftList');
+  if (gifts.length === 0) {
+    list.innerHTML = '<p style="opacity:0.5;">Nog geen cadeaus toegevoegd.</p>';
+    return;
+  }
+
+  const grouped = {};
+  gifts.forEach(g => {
+    if (!grouped[g.for]) grouped[g.for] = [];
+    grouped[g.for].push(g);
   });
-}
 
-const today = new Date(); const currentDay = today.getMonth() === 11 ? today.getDate() : 0;
-const DOOR_ICONS = ['🎅','🍪','🎁','⭐','🦌','🧦','🍫','⛄','🔔','🎶','🕯️','🌰','🍭','❄️','🎉','📖','🧸','🍊','🎈','💝','🌟','🎵','🥳','🎄'];
-const DOOR_MSGS = ['Welkom!','Pepernoten!','Sint is er!','Schoen zetten!','Amerigo!','Warme wanten','Chocoladeletter','Sneeuw!','Belletjes','Zing een lied','Kaarsje aan','Kastanjes','Snoep','Winterjas','Feest!','Verhaaltje','Knuffel','Mandarijn','Ballonnen','Liefde','Sterren','Muziek','Bijna!','Fijne dagen!'];
+  let html = '';
+  Object.entries(grouped).forEach(([person, items]) => {
+    const total = items.reduce((sum, item) => sum + (item.price || 0), 0);
+    html += `<div class="gift-group"><h4>👤 ${escapeHtml(person)}</h4>`;
+    items.forEach(g => {
+      const occasionBadge = g.occasion === 'kerst' ? '🎄 Kerst' : '🎁 Sint';
+      const metaParts = [occasionBadge];
+      if (g.store) metaParts.push(escapeHtml(g.store));
+      if (g.price > 0) metaParts.push(`€ ${g.price.toFixed(2).replace('.', ',')}`);
 
-function renderCalendar() {
-  const grid = document.getElementById('calendarGrid'); const info = document.getElementById('calInfo'); grid.innerHTML = '';
-  info.textContent = currentDay === 0 ? 'Begint op 1 december.' : `${currentDay} december • ${openedDoors.length} geopend`;
-  for (let day = 1; day <= 24; day++) {
-    const btn = document.createElement('button'); btn.className = 'door';
-    if (openedDoors.includes(day)) {
-      btn.classList.add('opened'); btn.innerHTML = `<span class="door-num">${day}</span><span class="door-icon">${DOOR_ICONS[day-1]}</span>`; btn.onclick = () => showDoorMessage(day);
-    } else if (day <= currentDay) {
-      btn.innerHTML = `<span class="door-num">${day}</span>`; btn.onclick = () => openDoor(day);
-    } else {
-      btn.classList.add('locked'); btn.innerHTML = `<span class="door-num">${day}</span><span class="door-icon">🔒</span>`;
+      const imgHtml = g.image
+        ? `<img src="${g.image}" class="gift-img" onclick="previewGiftPhoto('${g.image}')">`
+        : `<div class="gift-img">${g.occasion === 'kerst' ? '🎄' : '🎁'}</div>`;
+
+      html += `<div class="gift-item ${g.done ? 'done' : ''}">
+        <button class="gift-check ${g.done ? 'checked' : ''}" onclick="toggleGift(${g.id})">${g.done ? '✓' : ''}</button>
+        ${imgHtml}
+        <div class="gift-info">
+          <div class="gift-name">${escapeHtml(g.name)}</div>
+          <div class="gift-meta">${metaParts.join(' • ')}</div>
+        </div>
+        <button class="gift-del" onclick="deleteGift(${g.id})">✕</button>
+      </div>`;
+    });
+    if (total > 0) {
+      html += `<div class="gift-total">Totaal: € ${total.toFixed(2).replace('.', ',')}</div>`;
     }
-    grid.appendChild(btn);
-  }
-}
-function openDoor(day) { if (!openedDoors.includes(day)) { openedDoors.push(day); saveToFirebase(); showDoorMessage(day); } }
-function showDoorMessage(day) { showModal(`<h3>${DOOR_ICONS[day-1]} ${day} december</h3><p style="font-size:1.1em; margin:16px 0;">${DOOR_MSGS[day-1]}</p><button class="primary" onclick="closeModal()">Sluiten</button>`); }
+    html += `</div>`;
+  });
 
-function drawLootjes() {
-  if (members.length < 2) { showToast('Minimaal 2 leden nodig'); return; }
-  const names = members.map(m => m.name);
-  let attempts = 0, result;
-  do {
-    const shuffled = [...names];
-    for (let i = shuffled.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1)); [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-    }
-    result = {}; shuffled.forEach((name, i) => result[names[i]] = name); attempts++;
-  } while (names.some(n => result[n] === n) && attempts < 100);
-  if (names.some(n => result[n] === n)) { result = {}; names.forEach((n, i) => result[n] = names[(i + 1) % names.length]); }
-  lootjes = result; saveToFirebase(); showToast('🎲 Getrokken!');
+  list.innerHTML = html;
 }
-function wisLootjes() { if (!confirm('Weet je zeker dat je de lootjes wilt wissen?')) return; lootjes = {}; saveToFirebase(); showToast('🗑️ Lootjes gewist'); }
-function renderLootjes() {
-  const status = document.getElementById('lootStatus'), result = document.getElementById('lootResult');
-  const drawBtn = document.getElementById('drawBtn'), resetBtn = document.getElementById('resetLootBtn');
-  if (Object.keys(lootjes).length === 0) {
-    status.innerHTML = `<p style="opacity:0.7;">${members.length} deelnemers</p>`; result.innerHTML = ''; drawBtn.style.display = 'block'; resetBtn.style.display = 'none'; return;
-  }
-  drawBtn.style.display = 'none'; resetBtn.style.display = 'block'; status.innerHTML = '';
-  let html = '<div class="loot-result"><h3>🎁 Resultaat</h3>';
-  Object.entries(lootjes).forEach(([giver, receiver]) => { html += `<div class="loot-item"><span><strong>${escapeHtml(giver)}</strong></span><span class="arrow">→</span><span>${escapeHtml(receiver)}</span></div>`; });
+
+function renderAll() {
+  renderMembers();
+  renderCalendar();
+  renderLootjes();
+  renderGifts();
+}
+
+initStyleGrid();
+renderAll();
+</script>
+</body>
+</html>
