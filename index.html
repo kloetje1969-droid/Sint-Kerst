@@ -79,7 +79,7 @@
   .gift-del { background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 1.3em; flex-shrink: 0; }
   .gift-total { text-align: right; padding: 12px 0 0 0; font-weight: bold; font-size: 0.9em; color: var(--goud); border-top: 1px solid rgba(255,255,255,0.1); margin-top: 8px; }
   .loot-result { background: rgba(255, 215, 0, 0.05); border: 2px solid var(--goud); border-radius: 14px; padding: 16px; margin-top: 14px; box-shadow: 0 0 15px rgba(255,215,0,0.1); }
-  .loot-item { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .loot-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
   .loot-item:last-child { border-bottom: none; }
   .loot-item .arrow { color: var(--goud); margin: 0 10px; font-weight: bold; }
   .toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%) translateY(20px); background: linear-gradient(135deg, var(--groen), #112217); color: var(--goud); padding: 14px 28px; border-radius: 30px; opacity: 0; transition: all 0.3s; pointer-events: none; z-index: 100; font-weight: 600; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid var(--goud); }
@@ -102,11 +102,11 @@
 <div class="container">
   <header><h1>🎄 Familie Feest App</h1></header>
   <nav class="tabs">
-    <button class="tab active" data-panel="family"><span class="icon">👨‍👩‍👧‍👦</span>Gezin</button>
-    <button class="tab" data-panel="calendar"><span class="icon">📅</span>Kalender</button>
-    <button class="tab" data-panel="lootjes"><span class="icon">🎲</span>Lootjes</button>
-    <button class="tab" data-panel="poem"><span class="icon">📝</span>Gedicht</button>
-    <button class="tab" data-panel="gifts"><span class="icon">🎁</span>Cadeaus</button>
+    <button type="button" class="tab active" data-panel="family"><span class="icon">👨‍👩‍👧‍👦</span>Gezin</button>
+    <button type="button" class="tab" data-panel="calendar"><span class="icon">📅</span>Kalender</button>
+    <button type="button" class="tab" data-panel="lootjes"><span class="icon">🎲</span>Lootjes</button>
+    <button type="button" class="tab" data-panel="poem"><span class="icon">📝</span>Gedicht</button>
+    <button type="button" class="tab" data-panel="gifts"><span class="icon">🎁</span>Cadeaus</button>
   </nav>
 
   <div id="family" class="panel active">
@@ -116,7 +116,7 @@
         <input id="memberName" placeholder="Naam gezinslid *">
         <input id="memberAge" type="number" placeholder="Leeftijd" style="max-width:100px;">
       </div>
-      <button class="primary" onclick="addMember()">➕ Toevoegen</button>
+      <button type="button" class="primary" onclick="addMember()">➕ Toevoegen</button>
       <div class="person-chips" id="memberChips"></div>
     </div>
   </div>
@@ -133,8 +133,8 @@
     <div class="card">
       <h3>🎲 Lootjes trekken</h3>
       <div id="lootStatus"></div>
-      <button class="primary" onclick="drawLootjes()" id="drawBtn">🎲 Trek lootjes</button>
-      <button class="secondary" style="width:100%; margin-top:10px; display:none;" onclick="wisLootjes()" id="resetLootBtn">🗑️ Lootjes wissen</button>
+      <button type="button" class="primary" onclick="drawLootjes()" id="drawBtn">🎲 Trek lootjes</button>
+      <button type="button" class="secondary" style="width:100%; margin-top:10px; display:none;" onclick="wisLootjes()" id="resetLootBtn">🗑️ Lootjes wissen</button>
       <div id="lootResult"></div>
     </div>
   </div>
@@ -158,14 +158,14 @@
       </div>
       
       <div class="row">
-        <input id="poemHobby" placeholder="Hobby (bijv. koken)">
-        <input id="poemTrait" placeholder="Eigenschap (bijv. lief)">
+        <input id="poemHobby" placeholder="Hobby (bijv. padel, koken)">
+        <input id="poemTrait" placeholder="Eigenschap (bijv. geduldig, lief)">
       </div>
-      <input id="poemJoke" placeholder="Kort weetje (bijv. 'de val van de trap')">
+      <input id="poemJoke" placeholder="Kort weetje (bijv. bal in de boom geslagen)">
       
       <label style="font-size:0.85em; display:block; margin-top:12px; margin-bottom:4px;">Kies een stijl:</label>
       <div class="style-grid" id="styleGrid"></div>
-      <button class="primary" onclick="generatePoem()">✨ Genereer</button>
+      <button type="button" class="primary" onclick="generatePoem()">✨ Genereer</button>
       
       <div id="poemOutput" style="display:none;">
         <div class="poem-container">
@@ -173,17 +173,17 @@
         </div>
         
         <div class="poem-actions">
-          <button onclick="copyPoem()">📋 Kopieer</button>
-          <button onclick="sharePoem()">📤 Deel</button>
+          <button type="button" onclick="copyPoem()">📋 Kopieer</button>
+          <button type="button" onclick="sharePoem()">📤 Deel</button>
         </div>
         
         <div class="feedback-box">
           <div class="full-width" style="font-size:0.85em; color:#ccc; margin-bottom:4px;">Wat wil je aanpassen?</div>
-          <button onclick="changePart('start')">Couplet 1 (Opening)</button>
-          <button onclick="changePart('hobby')">Couplet 2 (Hobby)</button>
-          <button onclick="changePart('trait')">Couplet 3 (Eigenschap)</button>
-          <button id="jokeFeedbackBtn" onclick="changePart('joke')" style="display:none;">Couplet 4 (Weetje)</button>
-          <button id="slotFeedbackBtn" onclick="changePart('slot')" class="full-width">Couplet 5 (Afsluiter)</button>
+          <button type="button" onclick="changePart('start')">Couplet 1 (Opening)</button>
+          <button type="button" onclick="changePart('hobby')">Couplet 2 (Hobby)</button>
+          <button type="button" onclick="changePart('trait')">Couplet 3 (Eigenschap)</button>
+          <button type="button" id="jokeFeedbackBtn" onclick="changePart('joke')" style="display:none;">Couplet 4 (Weetje)</button>
+          <button type="button" id="slotFeedbackBtn" onclick="changePart('slot')" class="full-width">Couplet 5 (Afsluiter)</button>
         </div>
       </div>
     </div>
@@ -214,7 +214,7 @@
           <option value="kerst">🎄 Kerst</option>
         </select>
       </div>
-      <button class="primary" onclick="addGift()">Toevoegen</button>
+      <button type="button" class="primary" onclick="addGift()">Toevoegen</button>
     </div>
     <div class="card">
       <h3>🎁 Cadeaulijst per persoon</h3>
@@ -227,21 +227,16 @@
 <div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()"><div class="modal" id="modalContent"></div></div>
 
 <script>
-// ==========================================
-// FIREBASE CONFIGURATIE
-// ==========================================
-const firebaseConfig = {
-  apiKey: "AIzaSyAMwDlTS9OxgLRPGUufBiChwbxVMDL6ya8",
-  authDomain: "sint-kerst-app.firebaseapp.com",
-  projectId: "sint-kerst-app",
-  storageBucket: "sint-kerst-app.firebasestorage.app",
-  messagingSenderId: "262890621658",
-  appId: "1:262890621658:web:c77e9593bffa4bfa9e33e3"
-};
-// ==========================================
-
-firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
+// --- TABBLADEN DIRECT KOPPELEN (OOK ALS FIREBASE OFFLINE IS) ---
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    const target = document.getElementById(tab.dataset.panel);
+    if (target) target.classList.add('active');
+  });
+});
 
 // --- SNEEUW EFFECT ---
 const snowContainer = document.getElementById('snow-container');
@@ -256,56 +251,92 @@ for (let i = 0; i < 40; i++) {
   snowContainer.appendChild(snowflake);
 }
 
-let members = [];
-let openedDoors = [];
-let gifts = [];
-let lootjes = {};
+// ==========================================
+// FIREBASE CONFIGURATIE (MET LOKALE BACKUP)
+// ==========================================
+const firebaseConfig = {
+  apiKey: "AIzaSyAMwDlTS9OxgLRPGUufBiChwbxVMDL6ya8",
+  authDomain: "sint-kerst-app.firebaseapp.com",
+  projectId: "sint-kerst-app",
+  storageBucket: "sint-kerst-app.firebasestorage.app",
+  messagingSenderId: "262890621658",
+  appId: "1:262890621658:web:c77e9593bffa4bfa9e33e3"
+};
+
+let db = null;
+try {
+  if (typeof firebase !== 'undefined') {
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    db = firebase.firestore();
+  }
+} catch (err) {
+  console.warn('Firebase kon niet starten, lokale opslag actief:', err);
+}
+
+let members = JSON.parse(localStorage.getItem('ffa_members') || '[]');
+let openedDoors = JSON.parse(localStorage.getItem('ffa_doors') || '[]');
+let gifts = JSON.parse(localStorage.getItem('ffa_gifts') || '[]');
+let lootjes = JSON.parse(localStorage.getItem('ffa_lootjes') || '{}');
 let selectedStyle = 'classic';
 let lastPoemData = null;
 let currentGiftImage = null;
 
-// Luister naar wijzigingen in Firebase (Real-time updates)
-db.collection("appState").doc("data").onSnapshot((doc) => {
-  if (doc.exists) {
-    const data = doc.data();
-    members = data.members || [];
-    openedDoors = data.openedDoors || [];
-    gifts = data.gifts || [];
-    lootjes = data.lootjes || {};
-    renderAll();
-  } else {
-    db.collection("appState").doc("data").set({ members: [], openedDoors: [], gifts: [], lootjes: {} });
-  }
-});
+function saveLocalFallback() {
+  localStorage.setItem('ffa_members', JSON.stringify(members));
+  localStorage.setItem('ffa_doors', JSON.stringify(openedDoors));
+  localStorage.setItem('ffa_gifts', JSON.stringify(gifts));
+  localStorage.setItem('ffa_lootjes', JSON.stringify(lootjes));
+}
 
-// Functie om op te slaan naar Firebase
-function saveToFirebase() {
-  db.collection("appState").doc("data").set({
-    members: members,
-    openedDoors: openedDoors,
-    gifts: gifts,
-    lootjes: lootjes
-  }).catch((error) => {
-    showToast('Fout bij opslaan: ' + error.message);
+if (db) {
+  db.collection("appState").doc("data").onSnapshot((doc) => {
+    if (doc.exists) {
+      const data = doc.data();
+      members = data.members || [];
+      openedDoors = data.openedDoors || [];
+      gifts = data.gifts || [];
+      lootjes = data.lootjes || {};
+      saveLocalFallback();
+      renderAll();
+    } else {
+      db.collection("appState").doc("data").set({ members, openedDoors, gifts, lootjes }).catch(() => {});
+    }
+  }, (error) => {
+    console.warn('Firestore luisteren mislukt, lokale modus:', error);
   });
 }
 
-document.querySelectorAll('.tab').forEach(tab => {
-  tab.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    tab.classList.add('active');
-    document.getElementById(tab.dataset.panel).classList.add('active');
-  });
-});
+function saveToFirebase() {
+  saveLocalFallback();
+  renderAll();
+  if (db) {
+    db.collection("appState").doc("data").set({
+      members: members,
+      openedDoors: openedDoors,
+      gifts: gifts,
+      lootjes: lootjes
+    }).catch((error) => {
+      console.warn('Firebase opslaan mislukt, lokaal bewaard:', error);
+    });
+  }
+}
 
 function showToast(msg) {
   const t = document.getElementById('toast');
-  t.textContent = msg; t.classList.add('show');
-  clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 2500);
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2500);
 }
-function showModal(html) { document.getElementById('modalContent').innerHTML = html; document.getElementById('modalBg').classList.add('show'); }
-function closeModal() { document.getElementById('modalBg').classList.remove('show'); }
+function showModal(html) {
+  document.getElementById('modalContent').innerHTML = html;
+  document.getElementById('modalBg').classList.add('show');
+}
+function closeModal() {
+  document.getElementById('modalBg').classList.remove('show');
+}
 
 function escapeHtml(str) {
   if (!str) return '';
@@ -344,11 +375,10 @@ function renderMembers() {
     const chip = document.createElement('div');
     chip.className = 'chip';
     const ageLabel = m.age ? ` (${m.age})` : '';
-    chip.innerHTML = `👤 ${escapeHtml(m.name)}${ageLabel} <button onclick="removeMember(${m.id})">✕</button>`;
+    chip.innerHTML = `👤 ${escapeHtml(m.name)}${ageLabel} <button type="button" onclick="removeMember(${m.id})">✕</button>`;
     chips.appendChild(chip);
   });
 
-  // Update dropdowns in Gedicht & Cadeaus
   const poemPerson = document.getElementById('poemPerson');
   const giftFor = document.getElementById('giftFor');
   const curPoem = poemPerson.value;
@@ -376,6 +406,7 @@ function renderCalendar() {
   info.textContent = currentDay === 0 ? 'Begint op 1 december.' : `${currentDay} december • ${openedDoors.length} geopend`;
   for (let day = 1; day <= 24; day++) {
     const btn = document.createElement('button');
+    btn.type = 'button';
     btn.className = 'door';
     if (openedDoors.includes(day)) {
       btn.classList.add('opened');
@@ -399,7 +430,7 @@ function openDoor(day) {
   }
 }
 function showDoorMessage(day) {
-  showModal(`<h3>${DOOR_ICONS[day-1]} ${day} december</h3><p style="font-size:1.1em; margin:16px 0;">${DOOR_MSGS[day-1]}</p><button class="primary" onclick="closeModal()">Sluiten</button>`);
+  showModal(`<h3>${DOOR_ICONS[day-1]} ${day} december</h3><p style="font-size:1.1em; margin:16px 0;">${DOOR_MSGS[day-1]}</p><button type="button" class="primary" onclick="closeModal()">Sluiten</button>`);
 }
 
 // --- LOOTJES TREKKEN ---
@@ -456,7 +487,7 @@ function renderLootjes() {
     html += `<div class="loot-item">
       <span><strong>${escapeHtml(giver)}</strong></span>
       <span class="arrow">→</span>
-      <span><button class="secondary" style="padding:4px 10px;" onclick="revealLootje('${escapeHtml(giver)}', '${escapeHtml(receiver)}')">👁️ Bekijk</button></span>
+      <span><button type="button" class="secondary" style="padding:4px 10px;" onclick="revealLootje('${escapeHtml(giver)}', '${escapeHtml(receiver)}')">👁️ Bekijk</button></span>
     </div>`;
   });
   html += '</div>';
@@ -464,13 +495,14 @@ function renderLootjes() {
 }
 
 function revealLootje(giver, receiver) {
-  showModal(`<h3>🎲 Lootje van ${giver}</h3><p style="font-size:1.2em; margin:20px 0;">Jij hebt getrokken:<br><strong style="color:var(--goud); font-size:1.5em;">🎁 ${receiver}</strong></p><button class="primary" onclick="closeModal()">Sluiten</button>`);
+  showModal(`<h3>🎲 Lootje van ${giver}</h3><p style="font-size:1.2em; margin:20px 0;">Jij hebt getrokken:<br><strong style="color:var(--goud); font-size:1.5em;">🎁 ${receiver}</strong></p><button type="button" class="primary" onclick="closeModal()">Sluiten</button>`);
 }
 
-// --- GEDICHT GENERATOR ---
+// --- VERBETERDE GEDICHT GENERATOR ---
 const POEM_STYLES = [
   { id: 'classic', label: 'Klassiek', em: '📜' },
   { id: 'funny', label: 'Grappig', em: '😂' },
+  { id: 'witty', label: 'Scherp & Geestig', em: '😏' },
   { id: 'warm', label: 'Warm & Lief', em: '❤️' },
   { id: 'short', label: 'Kort & Krachtig', em: '⚡' }
 ];
@@ -488,6 +520,15 @@ function initStyleGrid() {
 function selectStyle(id) {
   selectedStyle = id;
   initStyleGrid();
+  if (lastPoemData) {
+    lastPoemData.style = id;
+    lastPoemData.parts.start = pickRandom(buildCoupletOptions('start', lastPoemData), lastPoemData.parts.start);
+    lastPoemData.parts.hobby = pickRandom(buildCoupletOptions('hobby', lastPoemData), lastPoemData.parts.hobby);
+    lastPoemData.parts.trait = pickRandom(buildCoupletOptions('trait', lastPoemData), lastPoemData.parts.trait);
+    lastPoemData.parts.joke = lastPoemData.joke ? pickRandom(buildCoupletOptions('joke', lastPoemData), lastPoemData.parts.joke) : '';
+    lastPoemData.parts.slot = pickRandom(buildCoupletOptions('slot', lastPoemData), lastPoemData.parts.slot);
+    renderPoem();
+  }
 }
 
 function fillPoemFromPerson() {
@@ -497,81 +538,281 @@ function fillPoemFromPerson() {
 }
 
 function pickRandom(arr, current) {
-  if (arr.length <= 1) return arr[0];
+  if (!arr || arr.length === 0) return '';
+  if (arr.length === 1) return arr[0];
   let choice;
+  let guard = 0;
   do {
     choice = arr[Math.floor(Math.random() * arr.length)];
-  } while (choice === current);
+    guard++;
+  } while (choice === current && guard < 20);
   return choice;
 }
 
 function buildCoupletOptions(type, d) {
-  const { name, subj, poss, event, hobby, trait, joke, style } = d;
+  const { name, subj, poss, obj, isMale, event, hobby, trait, joke, style } = d;
   const isSint = event === 'sint';
   const sender = isSint ? 'Sint en Piet' : 'de Kerstman';
   const occasion = isSint ? 'pakjesavond' : 'de kerstdagen';
+  const isFunnyOrWitty = style === 'funny' || style === 'witty';
+
+  const vFind = isMale ? 'vindt' : 'vindt';
+  const vWant = isMale ? 'wil' : 'wil';
+  const vBe = isMale ? 'is' : 'is';
+  const vHave = isMale ? 'heeft' : 'heeft';
+  const vGo = isMale ? 'gaat' : 'gaat';
+  const vMake = isMale ? 'maakt' : 'maakt';
+  const vStand = isMale ? 'staat' : 'staat';
 
   if (type === 'start') {
-    if (style === 'funny') {
-      return [
-        `Beste ${name}, ga maar even rustig zitten,\nwant ${sender} zaten over jou te pitten.\nGelukkig werden we op tijd weer wakker,\nvoor jou, onze favoriete feestmakker!`,
-        `Hoor eens ${name}, spits je oren,\n${sender} lieten van zich horen.\nIn het grote boek stond jouw naam vet gedrukt,\nen daarmee is dit gedicht nu al gelukt!`,
-        `Lieve ${name}, daar zijn we dan weer,\nhet is weer tijd voor die gezellige sfeer.\nMet pepernoten of een kerstbal in de boom,\nkomt dit cadeau rechtstreeks uit een droom.`
-      ];
+    if (style === 'short') {
+      return isSint
+        ? [
+            `Lieve ${name}, het is weer zo ver,
+Sint en Piet staan voor de deur klaar met een verrassing voor jou!`,
+            `Beste ${name}, geen lange verhalen vandaag,
+Sint en Piet hebben iets moois voor je uitgezocht!`
+          ]
+        : [
+            `Lieve ${name}, de lichtjes branden weer warm,
+onder de kerstboom ligt iets moois voor jou klaar!`,
+            `Beste ${name}, fijne kerstdagen gewenst,
+met een klein pakje speciaal voor jou!`
+          ];
     }
+
+    if (isFunnyOrWitty) {
+      return isSint
+        ? [
+            `Lieve ${name}, ga maar even rustig zitten,
+want Sint en Piet zaten bijna over jou te pitten.
+Gelukkig werden we op tijd weer wakker,
+voor jou, onze favoriete feestmakker!`,
+            `Hoor eens ${name}, zet je schrap voor het grote moment,
+want Sint dacht even dat jij al lang was verwend.
+Toch vonden we nog net een plekje in de zak,
+voor een persoon met een heel eigen pak!`,
+            `Beste ${name}, geen flauwekul of gezeur,
+Sint en Piet staan weer voor je deur.
+Met een knipoog, wat pepernoten en een rijm,
+hopen we dat dit gedicht voor jou is fijn!`
+          ]
+        : [
+            `Lieve ${name}, de kerstboom staat weer te stralen,
+maar de Kerstman kon zijn sleutel bijna niet halen.
+Gelukkig kwam het op het laatste nippertje goed,
+en staat dit pakje voor jou onder de voet!`,
+            `Beste ${name}, tussen alle ballen en lichtjes,
+zetten we even de toon met een paar gedichtjes.
+Geen stress over de kalkoen of het eten,
+want dit cadeautje zul je vast niet vergeten!`
+          ];
+    }
+
     if (style === 'warm') {
-      return [
-        `Lieve ${name}, wat is het fijn,\ndat we met ${occasion} weer samen zijn.\nSpeciaal voor jou een moment van aandacht,\nmet een cadeautje dat op je wacht.`,
-        `Voor onze ${name}, met heel veel plezier,\nliggen de pakjes en lichtjes weer hier.\nEen klein gebaar om jou te laten weten,\ndat ${sender} jou zeker niet vergeten.`
-      ];
+      return isSint
+        ? [
+            `Lieve ${name}, wat is het fijn om samen te zijn,
+met de geur van pepernoten en wat kaarsenschijn.
+Sint en Piet hebben aan jou gedacht,
+met een pakje dat speciaal op jou wacht.`,
+            `Voor lieve ${name}, met een warm gebaar,
+het is weer pakjesavond, het mooiste moment van het jaar.
+Met zorg en aandacht voor jou uitgezocht,
+hebben we dit cadeautje meegebracht.`
+          ]
+        : [
+            `Lieve ${name}, wat is het fijn om samen te zijn,
+met de lichtjes aan en de kerstsfeer zo klein en fijn.
+Juist in deze dagen vol warmte en aandacht,
+ligt dit cadeautje voor jou te wachten.`,
+            `Lieve ${name}, de dagen worden korter en kouder,
+maar samen voelt de warmte alleen maar trouwer.
+Met een glimlach en een kerstgroet erbij,
+staat dit pakje nu klaar voor jou, heel blij.`
+          ];
     }
-    return [
-      `Beste ${name}, het is weer zo ver,\nde feestmaand straalt als een heldere ster.\n${sender} gingen voor jou op pad,\nen vonden precies wat jij nog niet had.`,
-      `Lieve ${name}, luister goed,\nnaar wat ${sender} jou zeggen moet.\nHet hele jaar werd er goed opgelet,\nen daarom is dit pakje hier neergezet.`,
-      `Daar zit je dan, beste ${name},\nhet is weer tijd voor ${occasion} samen.\nIn het grote boek werd jouw naam gevonden,\nen daarom is dit rijm naar jou gezonden.`
-    ];
+
+    return isSint
+      ? [
+          `Lieve ${name}, het is weer zo ver,
+de lichtjes fonkelen als een ster.
+Sint en Piet zijn weer op pad,
+met een zak vol moois voor wat je nog niet had.`,
+          `Beste ${name}, luister goed,
+naar wat Sint en Piet jou zeggen moet.
+Het hele jaar is er op jou gelet,
+en daarom is dit pakje hier neergezet.`,
+          `Lieve ${name}, daar zijn we dan weer,
+het is tijd voor pakjesavond en een gezellige sfeer.
+In het grote boek stond jouw naam vet gedrukt,
+en daarom is dit gedicht nu al gelukt!`
+        ]
+      : [
+          `Lieve ${name}, het is weer kerstmis in huis,
+de kaarsjes branden en het is gezellig thuis.
+Onder de boom met glanzende ballen,
+ligt iets moois dat hopelijk goed zal vallen.`,
+          `Beste ${name}, de winter is aangebroken,
+en de kerstgedachte wordt weer uitgesproken.
+Met een warm gevoel voor wie we zijn,
+ligt dit cadeautje klaar, zo mooi en fijn.`
+        ];
   }
 
   if (type === 'hobby') {
-    const h = hobby || 'gezelligheid';
-    if (style === 'funny') {
+    const h = hobby || (isSint ? 'gezelligheid' : 'de feestdagen');
+    if (isFunnyOrWitty) {
       return [
-        `Als het gaat om ${h}, ben jij niet te stoppen,\ndaar kan echt niemand in het gezin aan tippen.\nUrenlang ben ${subj} ermee in de weer,\nhet verveelt jou werkelijk geen enkele keer!`,
-        `In het grote boek stond groot geschreven,\ndat ${h} de zin is van jouw leven.\n${sender} moesten er stiekem om lachen,\nen gingen direct op zoek naar passende zaken.`
+        `Zodra het over ${h} gaat, vergeet ${subj} de tijd,
+en raakt de rest van het huis soms een beetje kwijt.
+Geen nood, we snappen het helemaal goed,
+zolang het maar leuk blijft en niet uit de hand moet!`,
+        `Als het op ${h} aankomt, is ${name} niet te stoppen,
+daar kan zomaar niemand hier aan tippen.
+Urenlang is ${subj} ermee in de weer,
+en het verveelt ${obj} werkelijk geen enkele keer!`,
+        `Als ${h} op het programma staat,
+weet iedereen hier al hoe laat.
+Vol enthousiasme duikt ${subj} er meteen in,
+en dat maakt het feest alleen maar meer win-win!`
       ];
     }
+
     return [
-      `Want iedereen weet hoe dol ${subj} bent,\nop ${h}, waar men jou meteen aan herkent.\nZodra ${subj} even vrije tijd kunt vinden,\nis dat waar ${subj} zich mee wilt verbinden.`,
-      `Met veel plezier en volle overgave,\nis ${h} voor jou een prachtige gave.\nDat viel ook ${sender} direct op,\nwant wat ${subj} doet, dat is altijd top!`
+      `Want iedereen weet hoe dol ${subj} ${vBe},
+op ${h}, waar men ${obj} meteen aan herkent.
+Zodra ${subj} even een vrij moment ${vFind},
+is dat waar ${subj} zich graag mee ${vGo} verbinden.`,
+      `Met veel plezier en volle overgave,
+is ${h} voor ${obj} een fijne gave.
+Dat valt ook tijdens deze dagen op,
+want wat ${subj} doet, dat is altijd top!`,
+      `Of het nu druk is of rustig aan,
+met ${h} kan ${subj} altijd vooruitgaan.
+Het geeft ${obj} energie, plezier en kracht,
+precies zoals dat hoort in de feestnacht.`
     ];
   }
 
   if (type === 'trait') {
     const t = trait || 'gezellig';
+    if (isFunnyOrWitty) {
+      return [
+        `Dat ${subj} zo ${t} ${vBe}, valt natuurlijk direct op,
+meestal hartstikke fijn, en soms ook best top.
+Want zonder dat trekje was het hier wat stiller,
+nu is het tenminste een stuk levendiger en wilder!`,
+        `En laten we eerlijk zijn over dat ${t} zijn,
+dat maakt het gezelschap met ${obj} extra fijn.
+Soms met een knipoog, soms met een lach,
+zo zie je ${obj} graag elke dag!`
+      ];
+    }
+
     return [
-      `Daarnaast ben ${subj} ook nog eens ontzettend ${t},\ndat maakt het samen zijn met jou zo fijn en uniek.\nAltijd klaar voor een praatje of een lach,\ndat waardeert iedereen elke dag.`,
-      `Wat jou zo bijzonder maakt is dat ${subj} zo ${t} bent,\neen eigenschap waar iedereen jou meteen aan herkent.\nVoor het hele gezin sta ${subj} altijd klaar,\ndat maakt jou goud waard, het hele jaar!`
+      `Daarnaast is ${name} ontzettend ${t},
+dat maakt het samen zijn zo prettig en echt.
+Altijd klaar voor een praatje of een lach,
+dat waardeert iedereen elke dag.`,
+      `Wat ${obj} zo bijzonder maakt is dat ${subj} zo ${t} ${vBe},
+een eigenschap waar iedereen ${obj} meteen aan herkent.
+Voor elkaar ${vStand} ${subj} altijd klaar,
+dat maakt ${obj} goud waard, het hele jaar!`
     ];
   }
 
   if (type === 'joke') {
     return [
-      `En dan nog even over ${joke},\ndaar werd achter de schermen flink om gelachen, oké?\nZelfs ${sender} konden het bijna niet geloven,\ndat zoiets gebeurt, hier beneden of boven!`,
-      `We kunnen het natuurlijk niet laten gaan,\nzonder even stil te staan bij ${joke}, heel spontaan.\nEen mooi verhaal voor aan de feesttafel vanavond,\nwaar ${poss} naam nog lang mee wordt gekroond!`
+      `En dan nog even over ${joke},
+daar wordt hier nog steeds flink om gelachen, oké?
+Zelfs wij konden het bijna niet geloven,
+dat zoiets gebeurt, hier beneden of boven!`,
+      `We kunnen het natuurlijk niet laten gaan,
+zonder even stil te staan bij ${joke}, heel spontaan.
+Een mooi verhaal voor aan de tafel vanavond,
+waar ${poss} naam nog lang mee wordt gekroond!`,
+      `En laten we eerlijk zijn over ${joke},
+dat blijft nog jarenlang een legende, oké?
+Het zit nu voorgoed in ons collectieve geheugen,
+met een glimlach en een knipoog op het verheugen!`
     ];
   }
 
   if (type === 'slot') {
     if (style === 'short') {
-      return [
-        `Genoeg gepraat, scheur het papier er maar af,\nveel plezier met dit cadeau, dat is wat ${sender} jou gaf!`,
-        `Maak het pakje nu maar snel open,\nwe hopen dat je er heel blij mee zult lopen!`
-      ];
+      return isSint
+        ? [
+            `Scheur het papier er nu maar af,
+veel plezier met dit cadeau dat Sint en Piet je gaf!`,
+            `Pak het snel uit, we zijn benieuwd naar je gezicht,
+veel plezier ermee, tot zover dit gedicht!`
+          ]
+        : [
+            `Pak het cadeautje nu maar snel open,
+we hopen dat je er heel blij mee zult lopen!`,
+            `Fijne kerstdagen en veel plezier met dit pakje,
+onder de boom vandaan, recht uit het zakje!`
+          ];
     }
-    return [
-      `Genoeg gerijmd, het is tijd voor het echte werk,\nscheur het papier eraf, al ben je nog zo sterk.\nVeel plezier met wat erin zit verstopt,\nen maak er een feest van dat nergens op stopt!\n\nGroeten van ${sender}`,
-      `Nu is het moment daar om uit te pakken,\nzonder langer nog over woorden te hakken.\nGeniet van ${occasion} met iedereen om je heen,\nen veel plezier met dit cadeau, dat wensen wij meteen!\n\nLiefs van ${sender}`
-    ];
+
+    if (isFunnyOrWitty) {
+      return isSint
+        ? [
+            `Genoeg gerijmd, het is tijd voor het echte werk,
+scheur het papier eraf, al ben je nog zo sterk.
+Pak het uit voor iemand anders het inpikt,
+want Sint en Piet hebben dit speciaal voor jou gestrikt!
+
+Groeten van Sint en Piet`,
+            `Nu is het moment daar om uit te pakken,
+zonder langer nog over woorden te hakken.
+Veel plezier met wat erin zit verstopt,
+en maak er een avond van die nergens op stopt!
+
+Liefs van Sint en Piet`
+          ]
+        : [
+            `Pak het nu uit voor de kerstkransjes op zijn,
+want met dit cadeautje wordt het pas echt fijn.
+Geniet van de gezelligheid en het lekkere eten,
+we hopen dat je dit moment nooit zult vergeten!
+
+Fijne kerstdagen gewenst`,
+            `Genoeg gepraat, tijd om het lintje los te maken,
+want deze kerst kan zomaar nog mooier raken.
+Veel plezier met dit cadeau, groot of klein,
+het allerbeste voor het nieuwe jaar mag er zijn!`
+          ];
+    }
+
+    return isSint
+      ? [
+          `Genoeg gerijmd, het is tijd voor het echte werk,
+scheur het papier eraf, al ben je nog zo sterk.
+Veel plezier met wat erin zit verstopt,
+en maak er een feest van dat nergens op stopt!
+
+Groeten van Sint en Piet`,
+          `Nu is het moment daar om uit te pakken,
+zonder langer nog over woorden te hakken.
+Geniet van pakjesavond met iedereen om je heen,
+en veel plezier met dit cadeau, dat wensen wij meteen!
+
+Liefs van Sint en Piet`
+        ]
+      : [
+          `Onder de fonkelende lichtjes mag het nu open,
+we hopen dat je er heel blij mee zult lopen.
+Fijne kerstdagen samen en een goed nieuwjaar,
+met veel warmte en geluk voor elkaar!
+
+Warme kerstgroet`,
+          `Nu is het moment om dit pakje open te doen,
+terwijl de kerstmuziek zachtjes klinkt in de kamer en toon.
+Geniet van de feestdagen met iedereen om je heen,
+veel plezier met dit cadeau, dat wensen wij meteen!`
+        ];
   }
   return [];
 }
@@ -585,11 +826,14 @@ function generatePoem() {
   const hobby = document.getElementById('poemHobby').value.trim();
   const trait = document.getElementById('poemTrait').value.trim();
   const joke = document.getElementById('poemJoke').value.trim();
+  const isMale = gender === 'man';
 
   lastPoemData = {
     name,
-    subj: gender === 'man' ? 'hij' : 'zij',
-    poss: gender === 'man' ? 'zijn' : 'haar',
+    isMale,
+    subj: isMale ? 'hij' : 'zij',
+    poss: isMale ? 'zijn' : 'haar',
+    obj: isMale ? 'hem' : 'haar',
     event,
     hobby,
     trait,
@@ -622,10 +866,12 @@ function changePart(partKey) {
 function renderPoem() {
   if (!lastPoemData) return;
   const { start, hobby, trait, joke, slot } = lastPoemData.parts;
-  const couplets = selectedStyle === 'short'
-    ? [start, hobby, slot]
+  const couplets = lastPoemData.style === 'short'
+    ? [start, hobby, slot].filter(Boolean)
     : [start, hobby, trait, joke, slot].filter(Boolean);
-  document.getElementById('poemText').value = couplets.join('\n\n');
+  document.getElementById('poemText').value = couplets.join('
+
+');
 }
 
 function copyPoem() {
@@ -652,7 +898,6 @@ function processGiftImage(event) {
   reader.onload = function(e) {
     const img = new Image();
     img.onload = function() {
-      // Verklein afbeelding zodat hij veilig in Firestore past
       const canvas = document.createElement('canvas');
       const MAX_SIZE = 300;
       let width = img.width;
@@ -722,7 +967,7 @@ function deleteGift(id) {
 }
 
 function previewGiftPhoto(src) {
-  showModal(`<img src="${src}" style="width:100%; border-radius:12px; margin-bottom:14px;"><button class="primary" onclick="closeModal()">Sluiten</button>`);
+  showModal(`<img src="${src}" style="width:100%; border-radius:12px; margin-bottom:14px;"><button type="button" class="primary" onclick="closeModal()">Sluiten</button>`);
 }
 
 function renderGifts() {
@@ -753,13 +998,13 @@ function renderGifts() {
         : `<div class="gift-img">${g.occasion === 'kerst' ? '🎄' : '🎁'}</div>`;
 
       html += `<div class="gift-item ${g.done ? 'done' : ''}">
-        <button class="gift-check ${g.done ? 'checked' : ''}" onclick="toggleGift(${g.id})">${g.done ? '✓' : ''}</button>
+        <button type="button" class="gift-check ${g.done ? 'checked' : ''}" onclick="toggleGift(${g.id})">${g.done ? '✓' : ''}</button>
         ${imgHtml}
         <div class="gift-info">
           <div class="gift-name">${escapeHtml(g.name)}</div>
           <div class="gift-meta">${metaParts.join(' • ')}</div>
         </div>
-        <button class="gift-del" onclick="deleteGift(${g.id})">✕</button>
+        <button type="button" class="gift-del" onclick="deleteGift(${g.id})">✕</button>
       </div>`;
     });
     if (total > 0) {
