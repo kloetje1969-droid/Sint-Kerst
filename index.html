@@ -768,3 +768,226 @@ renderAll();
 </script>
 </body>
 </html>
+<script>
+const store = {
+  get: (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } },
+  set: (k, v) => localStorage.setItem(k, JSON.stringify(v))
+};
+
+let members = store.get('members', []);
+let openedDoors = store.get('openedDoors', []);
+let gifts = store.get('gifts', []);
+let lootjes = store.get('lootjes', {});
+let selectedStyle = 'classic';
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(tab.dataset.panel).classList.add('active');
+  });
+});
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+function showModal(html) { document.getElementById('modalContent').innerHTML = html; document.getElementById('modalBg').classList.add('show'); }
+function closeModal() { document.getElementById('modalBg').classList.remove('show'); }
+
+function addMember() {
+  const name = document.getElementById('memberName').value.trim();
+  const age = parseInt(document.getElementById('memberAge').value) || null;
+  if (!name) { showToast('Vul een naam in'); return; }
+  members.push({ id: Date.now(), name, age });
+  store.set('members', members);
+  document.getElementById('memberName').value = ''; document.getElementById('memberAge').value = '';
+  showToast(`👋 ${name} toegevoegd`); renderAll();
+}
+
+function removeMember(id) {
+  if (!confirm('Verwijderen?')) return;
+  members = members.filter(x => x.id !== id);
+  store.set('members', members); renderAll();
+}
+
+function renderMembers() {
+  const chips = document.getElementById('memberChips');
+  chips.innerHTML = members.length === 0 ? '<p style="opacity:0.5;">Nog geen leden.</p>' : '';
+  members.forEach(m => {
+    const chip = document.createElement('div');
+    chip.className = 'chip';
+    chip.innerHTML = `👤 ${escapeHtml(m.name)} <button onclick="removeMember(${m.id})">✕</button>`;
+    chips.appendChild(chip);
+  });
+}
+
+const today = new Date();
+const currentDay = today.getMonth() === 11 ? today.getDate() : 0;
+const DOOR_ICONS = ['🎅','🍪','🎁','⭐','🦌','🧦','🍫','⛄','🔔','🎶','🕯️','🌰','🍭','❄️','🎉','📖','🧸','🍊','🎈','💝','🌟','🎵','🥳','🎄'];
+const DOOR_MSGS = ['Welkom!','Pepernoten!','Sint is er!','Schoen zetten!','Amerigo!','Warme wanten','Chocoladeletter','Sneeuw!','Belletjes','Zing een lied','Kaarsje aan','Kastanjes','Snoep','Winterjas','Feest!','Verhaaltje','Knuffel','Mandarijn','Ballonnen','Liefde','Sterren','Muziek','Bijna!','Fijne dagen!'];
+
+function renderCalendar() {
+  const grid = document.getElementById('calendarGrid');
+  const info = document.getElementById('calInfo');
+  grid.innerHTML = '';
+  info.textContent = currentDay === 0 ? 'Begint op 1 december.' : `${currentDay} december • ${openedDoors.length} geopend`;
+  for (let day = 1; day <= 24; day++) {
+    const btn = document.createElement('button');
+    btn.className = 'door';
+    if (openedDoors.includes(day)) {
+      btn.classList.add('opened');
+      btn.innerHTML = `<span class="door-num">${day}</span><span class="door-icon">${DOOR_ICONS[day-1]}</span>`;
+      btn.onclick = () => showDoorMessage(day);
+    } else if (day <= currentDay) {
+      btn.innerHTML = `<span class="door-num">${day}</span>`;
+      btn.onclick = () => openDoor(day);
+    } else {
+      btn.classList.add('locked');
+      btn.innerHTML = `<span class="door-num">${day}</span><span class="door-icon">🔒</span>`;
+    }
+    grid.appendChild(btn);
+  }
+}
+function openDoor(day) {
+  if (!openedDoors.includes(day)) { openedDoors.push(day); store.set('openedDoors', openedDoors); showDoorMessage(day); renderCalendar(); }
+}
+function showDoorMessage(day) {
+  showModal(`<h3>${DOOR_ICONS[day-1]} ${day} december</h3><p style="font-size:1.1em; margin:16px 0;">${DOOR_MSGS[day-1]}</p><button class="primary" onclick="closeModal()">Sluiten</button>`);
+}
+
+function drawLootjes() {
+  if (members.length < 2) { showToast('Minimaal 2 leden nodig'); return; }
+  const names = members.map(m => m.name);
+  let attempts = 0, result;
+  do {
+    const shuffled = [...names];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    result = {};
+    shuffled.forEach((name, i) => result[names[i]] = name);
+    attempts++;
+  } while (names.some(n => result[n] === n) && attempts < 100);
+  if (names.some(n => result[n] === n)) { result = {}; names.forEach((n, i) => result[n] = names[(i + 1) % names.length]); }
+  lootjes = result; store.set('lootjes', lootjes); showToast('🎲 Getrokken!'); renderLootjes();
+}
+function resetLootjes() { if (!confirm('Opnieuw?')) return; lootjes = {}; store.set('lootjes', lootjes); renderLootjes(); }
+function renderLootjes() {
+  const status = document.getElementById('lootStatus'), result = document.getElementById('lootResult');
+  const drawBtn = document.getElementById('drawBtn'), resetBtn = document.getElementById('resetLootBtn');
+  if (Object.keys(lootjes).length === 0) {
+    status.innerHTML = `<p style="opacity:0.7;">${members.length} deelnemers</p>`;
+    result.innerHTML = ''; drawBtn.style.display = 'block'; resetBtn.style.display = 'none'; return;
+  }
+  drawBtn.style.display = 'none'; resetBtn.style.display = 'block'; status.innerHTML = '';
+  let html = '<div class="loot-result"><h3>🎁 Resultaat</h3>';
+  Object.entries(lootjes).forEach(([giver, receiver]) => {
+    html += `<div class="loot-item"><span><strong>${escapeHtml(giver)}</strong></span><span class="arrow">→</span><span>${escapeHtml(receiver)}</span></div>`;
+  });
+  html += '</div>'; result.innerHTML = html;
+}
+
+const STYLES = [
+  { id: 'classic', em: '🎩', name: 'Klassiek' }, { id: 'funny', em: '😂', name: 'Grappig' },
+  { id: 'sweet', em: '💝', name: 'Lief' }, { id: 'short', em: '⚡', name: 'Kort' },
+  { id: 'family', em: '👨‍👩‍👧‍👦', name: 'Familie' }, { id: 'roast', em: '🔥', name: 'Plaagvers' },
+  { id: 'epic', em: '🏆', name: 'Episch' }, { id: 'random', em: '🎲', name: 'Verrassing' }
+];
+
+function renderStyleGrid() {
+  const grid = document.getElementById('styleGrid'); grid.innerHTML = '';
+  STYLES.forEach(s => {
+    const btn = document.createElement('button');
+    btn.className = 'style-btn' + (selectedStyle === s.id ? ' active' : '');
+    btn.innerHTML = `<span class="em">${s.em}</span><span>${s.name}</span>`;
+    btn.onclick = () => { selectedStyle = s.id; renderStyleGrid(); };
+    grid.appendChild(btn);
+  });
+}
+function fillPoemFromPerson() { const name = document.getElementById('poemPerson').value; if (name) document.getElementById('poemName').value = name; }
+
+function generatePoem(randomStyle = false) {
+  const name = document.getElementById('poemName').value.trim();
+  if (!name) { showToast('Vul een naam in'); return; }
+  const hobby = document.getElementById('poemHobby').value.trim() || 'plezier maken';
+  const trait = document.getElementById('poemTrait').value.trim() || 'aardig';
+  let style = selectedStyle;
+  if (randomStyle) { const styles = STYLES.map(s => s.id).filter(id => id !== 'random'); style = styles[Math.floor(Math.random() * styles.length)]; }
+
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const R = { naam: ['naam','faam','kwaam'], goed: ['goed','moed','gemoed'], blij: ['blij','erbij','vrij'], jaar: ['jaar','klaar','maar'], tijd: ['tijd','altijd','bereid'], dag: ['dag','lach','zag','vlag'], thuis: ['thuis','muis','kruis'], doen: ['doen','schoen','groen'] };
+  let poem = '';
+  if (style === 'classic') {
+    poem = `Sinterklaas zat lang te peinzen,\nwat hij ${name} dit jaar zou schenken.\nWant ${name} houdt van ${hobby}, dat is bekend,\nen is ook nog eens heel ${trait}, zoals men ${pick(R.dag)}.\n\nDe Sint zocht een cadeau dat echt bij ${name} past,\neen ding dat goed bij ${pick(R.naam)} past.\nHij vond het! En zegt nu met een lach:\n"Dit is voor jou, ${name}, pak het maar ${pick(R.dag)}!"`;
+  } else if (style === 'funny') {
+    poem = `Lieve ${name}, luister goed,\nwat de Sint vandaag voor je doet.\nJe bent zo ${trait}, dat weet de hele ${pick(R.dag)},\nen met ${hobby} ben je echt een held van formaat.\n\nDe Pieten zaten hard te ${pick(R.dag)},\ntoen ze aan jou en je ${trait} ${pick(R.dag)}.\nHier is je cadeau, speciaal voor jou,\nwant de Sint houdt van jou, dat weet je nou!`;
+  } else if (style === 'sweet') {
+    poem = `Voor jou, lieve ${name},\nis dit kleine gedicht.\nOmdat je zo ${trait} bent,\nen altijd vol plezier.\n\nJe ${hobby} maakt je blij,\ndat zien we aan jou.\nDaarom dit cadeau,\nvan de Sint, uit liefde en ${pick(R.tijd)}.`;
+  } else if (style === 'short') {
+    poem = `${name} houdt van ${hobby},\nis altijd ${trait} en blij.\nDaarom dit cadeau van mij,\nvan Sinterklaas, speciaal voor jou!`;
+  } else if (style === 'family') {
+    poem = `In ons huis, met z'n allen bijeen,\nis ${name} er altijd, nooit alleen.\nMet ${hobby} vult ${name} de ${pick(R.dag)},\nen is ${trait} zonder klagen.\n\nDe Sint keek naar ons gezin,\nen vond voor ${name} een cadeau, daar ${pick(R.blij)}.\nPak het uit, wees er blij,\nwij houden van jou, dat is de ${pick(R.tijd)}!`;
+  } else if (style === 'roast') {
+    poem = `Beste ${name}, kom eens hier,\nde Sint heeft nieuws, en niet gering.\nHij heeft gekeken, heel goed gekeken,\nen moet eerlijk zijn: je bent een beetje ${trait}, dat is waar.\n\nMaar ${name}, met je ${hobby} ben je echt een fenomeen,\nen dat maakt veel goed, dat weet de hele ${pick(R.dag)}.\nDe Sint zegt: "Doe het ietsjes minder,\ndan ben je nog meer een held, mijn vriend."`;
+  } else if (style === 'epic') {
+    poem = `Hoor de dichters en de zangers,\nzingen over ${name}'s ${pick(R.jaar)}.\nOver hoe ${name} met ${hobby} streed,\nen menige overwinning behaalde, hoe het ook ${pick(R.goed)}.\n\nZo ${trait} als een leeuw, zo sterk en groot,\nzelfs de Pieten werden er een beetje ${pick(R.blij)}.\nVoor deze held, deze kampioen,\nligt hier een schat, een echt festoen.`;
+  } else {
+    poem = `Sinterklaas zat te denken,\nwat hij ${name} dit jaar zou schenken.\n${name} houdt van ${hobby}, dat is bekend,\nen is ook nog eens heel ${trait}.\n\nDus zocht de Sint heel aandachtig,\neen cadeau dat echt bij ${name} past.\nHij vond het! En zegt nu blij:\n"Veel plezier, ${name}, dit is voor jou van mij!"`;
+  }
+  document.getElementById('poemText').textContent = poem;
+  document.getElementById('poemOutput').style.display = 'block';
+  window._lastPoem = poem;
+}
+function copyPoem() { if (!window._lastPoem) return; navigator.clipboard.writeText(window._lastPoem).then(() => showToast('📋 Gekopieerd!')); }
+function sharePoem() { if (!window._lastPoem) return; if (navigator.share) navigator.share({ title: 'Gedicht', text: window._lastPoem }); else copyPoem(); }
+
+function renderGiftDropdown() {
+  const sel = document.getElementById('giftFor'); sel.innerHTML = '<option value="">— Voor wie? —</option>';
+  members.forEach(m => { sel.innerHTML += `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`; });
+}
+function addGift() {
+  const name = document.getElementById('giftName').value.trim();
+  const forWhom = document.getElementById('giftFor').value;
+  if (!name) { showToast('Vul een cadeau in'); return; }
+  gifts.push({ id: Date.now(), name, for: forWhom || 'Algemeen', price: parseFloat(document.getElementById('giftPrice').value) || 0, occasion: document.getElementById('giftOccasion').value, done: false });
+  store.set('gifts', gifts);
+  document.getElementById('giftName').value = ''; document.getElementById('giftPrice').value = '';
+  showToast('➕ Toegevoegd'); renderGifts();
+}
+function toggleGift(id) { gifts = gifts.map(g => g.id === id ? { ...g, done: !g.done } : g); store.set('gifts', gifts); renderGifts(); }
+function deleteGift(id) { if (!confirm('Verwijderen?')) return; gifts = gifts.filter(g => g.id !== id); store.set('gifts', gifts); renderGifts(); }
+function renderGifts() {
+  const list = document.getElementById('giftList'); list.innerHTML = '';
+  if (gifts.length === 0) { list.innerHTML = '<p style="opacity:0.5; text-align:center;">Nog geen cadeaus.</p>'; return; }
+  let total = 0;
+  const groups = {};
+  gifts.forEach(g => { if (!groups[g.for]) groups[g.for] = []; groups[g.for].push(g); });
+  Object.keys(groups).sort().forEach(person => {
+    const h4 = document.createElement('h4'); h4.textContent = `👤 ${person}`; h4.style.marginTop = '10px'; h4.style.color = '#ffd700'; list.appendChild(h4);
+    groups[person].forEach(g => {
+      total += g.price;
+      const div = document.createElement('div'); div.className = 'gift-item' + (g.done ? ' done' : '');
+      div.innerHTML = `<button class="gift-check ${g.done ? 'checked' : ''}" onclick="toggleGift(${g.id})">${g.done ? '✓' : ''}</button>
+        <div class="gift-info"><div class="gift-name">${escapeHtml(g.name)}</div><div class="gift-meta">${g.occasion === 'sint' ? '🎅' : g.occasion === 'kerst' ? '🎄' : '🎂'} ${g.price ? '€' + g.price.toFixed(2) : ''}</div></div>
+        <button class="gift-del" onclick="deleteGift(${g.id})">✕</button>`;
+      list.appendChild(div);
+    });
+  });
+  list.innerHTML += `<div class="gift-total">Totaal: €${total.toFixed(2)}</div>`;
+}
+
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+
+function renderAll() {
+  renderMembers(); renderCalendar(); renderLootjes(); renderGifts(); renderGiftDropdown(); renderStyleGrid();
+  const sel = document.getElementById('poemPerson'); sel.innerHTML = '<option value="">— Kies een lid —</option>';
+  members.forEach(m => sel.innerHTML += `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`);
+}
+renderAll();
+</script>
+</body>
+</html>
