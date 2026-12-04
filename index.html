@@ -98,7 +98,7 @@
   <div id="family" class="panel active">
     <div class="card">
       <h3>👨‍👩‍👧‍👦 Gezinsleden</h3>
-      <p style="font-size:0.85em; opacity:0.7; margin-bottom:12px;">Voeg alle gezinsleden toe. Zij verschijnen in de lootjes-trekker, gedichten-generator en cadeaulijst.</p>
+      <p style="font-size:0.85em; opacity:0.7; margin-bottom:12px;">Voeg alle gezinsleden toe.</p>
       <div class="row">
         <input id="memberName" placeholder="Naam gezinslid *" onkeypress="if(event.key==='Enter')addMember()">
         <input id="memberAge" type="number" placeholder="Leeftijd" min="0" max="120" style="max-width:110px;">
@@ -108,7 +108,6 @@
     </div>
     <div class="card">
       <h3>💾 Gegevens beheren</h3>
-      <p style="font-size:0.85em; opacity:0.7; margin-bottom:12px;">Alles wordt lokaal op dit apparaat opgeslagen. Maak een back-up of herstel gegevens.</p>
       <div class="row">
         <button class="secondary" onclick="exportData()">📤 Exporteer</button>
         <button class="secondary" onclick="document.getElementById('importFile').click()">📥 Importeer</button>
@@ -123,29 +122,22 @@
       <h3>🎁 Adventskalender</h3>
       <p style="font-size:0.85em; opacity:0.7; margin-bottom:12px;" id="calInfo"></p>
       <div class="calendar" id="calendarGrid"></div>
-      <p style="font-size:0.8em; opacity:0.6; margin-top:12px; text-align:center;">Tik op een geopend deurtje om de boodschap opnieuw te zien</p>
     </div>
   </div>
 
   <div id="lootjes" class="panel">
     <div class="card">
       <h3>🎲 Lootjes trekken</h3>
-      <p style="font-size:0.85em; opacity:0.7; margin-bottom:12px;">Iedereen trekt één lootje. Niemand trekt zichzelf.</p>
       <div id="lootStatus"></div>
       <button class="primary" onclick="drawLootjes()" id="drawBtn">🎲 Trek lootjes</button>
       <button class="secondary" style="width:100%; margin-top:10px; display:none;" onclick="resetLootjes()" id="resetLootBtn">🔄 Opnieuw trekken</button>
       <div id="lootResult"></div>
-    </div>
-    <div class="card">
-      <h3>💡 Hoe werkt het?</h3>
-      <p style="font-size:0.85em; opacity:0.8; line-height:1.6;">• Voeg eerst alle gezinsleden toe bij "Gezin"<br>• Minimaal 2 personen nodig<br>• Het resultaat staat in de lijst hieronder</p>
     </div>
   </div>
 
   <div id="poem" class="panel">
     <div class="card">
       <h3>📝 Gedicht Generator</h3>
-      <p style="font-size:0.85em; opacity:0.7; margin-bottom:8px;">Kies een stijl, vul naam + hobby + eigenschap in en genereer een uniek gedicht.</p>
       <select id="poemPerson" onchange="fillPoemFromPerson()" style="margin-bottom:10px;">
         <option value="">— Kies een gezinslid (optioneel) —</option>
       </select>
@@ -157,7 +149,7 @@
       <label style="font-size:0.85em; opacity:0.75; display:block; margin-top:12px; margin-bottom:4px;">Kies een stijl:</label>
       <div class="style-grid" id="styleGrid"></div>
       <button class="primary" onclick="generatePoem()">✨ Genereer gedicht</button>
-      <button class="secondary" style="width:100%; margin-top:8px;" onclick="generatePoem(true)">🎲 Verras me met een random gedicht</button>
+      <button class="secondary" style="width:100%; margin-top:8px;" onclick="generatePoem(true)">🎲 Verras me</button>
       <div id="poemOutput" style="display:none;">
         <div class="poem" id="poemText"></div>
         <div class="poem-actions">
@@ -235,12 +227,11 @@ function addMember() {
   const name = document.getElementById('memberName').value.trim();
   const age = parseInt(document.getElementById('memberAge').value) || null;
   if (!name) { showToast('Vul een naam in'); return; }
-  if (members.some(m => m.name.toLowerCase() === name.toLowerCase())) { showToast('Deze naam bestaat al'); return; }
+  if (members.some(m => m.name.toLowerCase() === name.toLowerCase())) { showToast('Bestaat al'); return; }
   members.push({ id: Date.now(), name, age });
   store.set('members', members);
   document.getElementById('memberName').value = '';
   document.getElementById('memberAge').value = '';
-  document.getElementById('memberName').focus();
   showToast(`👋 ${name} toegevoegd`);
   renderAll();
 }
@@ -263,14 +254,11 @@ function removeMember(id) {
 function renderMembers() {
   const chips = document.getElementById('memberChips');
   chips.innerHTML = '';
-  if (members.length === 0) {
-    chips.innerHTML = '<p style="opacity:0.5; font-size:0.85em;">Nog geen gezinsleden toegevoegd</p>';
-    return;
-  }
+  if (members.length === 0) { chips.innerHTML = '<p style="opacity:0.5; font-size:0.85em;">Nog geen leden.</p>'; return; }
   members.forEach(m => {
     const chip = document.createElement('div');
     chip.className = 'chip';
-    chip.innerHTML = `👤 ${escapeHtml(m.name)}${m.age ? ` (${m.age})` : ''}<button onclick="removeMember(${m.id})" aria-label="Verwijder">✕</button>`;
+    chip.innerHTML = `👤 ${escapeHtml(m.name)}<button onclick="removeMember(${m.id})">✕</button>`;
     chips.appendChild(chip);
   });
 }
@@ -279,28 +267,25 @@ function renderMembers() {
 const today = new Date();
 const currentDay = today.getMonth() === 11 ? today.getDate() : 0;
 const DOOR_ICONS = ['🎅','🍪','🎁','⭐','🦌','🧦','🍫','⛄','🔔','🎶','🕯️','🌰','🍭','❄️','🎉','📖','🧸','🍊','🎈','💝','🌟','🎵','🥳','🎄'];
-const DOOR_MSGS = ['Welkom december! 🎉','Pepernoten tijd! 🍪','Sint is in het land 🚢','Zet je schoen! 👟','Amerigo hinnikt 🐴','Warme wanten 🧤','Chocoladeletter 🍫','Sneeuwpret ❄️','Belletjes rinkelen 🔔','Zing een liedje 🎵','Kaarsje aan 🕯️','Kastanjes poffen 🌰','Snoepgoed 🍬','Wintervacht 🧥','Feestvreugde 🎊','Verhaaltjestijd 📖','Knuffeldag 🤗','Mandarijntje 🍊','Ballonnenfeest 🎈','Liefdevolle groet 💌','Sterrenhemel ⭐','Muziekavond 🎶','Bijna zover! 🎁','Fijne feestdagen! 🎄'];
+const DOOR_MSGS = ['Welkom!','Pepernoten!','Sint is er!','Schoen zetten!','Amerigo!','Warme wanten','Chocoladeletter','Sneeuw!','Belletjes','Zing een lied','Kaarsje aan','Kastanjes','Snoep','Winterjas','Feest!','Verhaaltje','Knuffel','Mandarijn','Ballonnen','Liefde','Sterren','Muziek','Bijna!','Fijne dagen!'];
 
 function renderCalendar() {
   const grid = document.getElementById('calendarGrid');
   const info = document.getElementById('calInfo');
   grid.innerHTML = '';
   if (currentDay === 0) {
-    const next = new Date(today.getFullYear() + (today.getMonth() === 11 ? 1 : 0), 11, 1);
-    info.textContent = `De kalender begint op 1 december (over ${Math.ceil((next - today) / 86400000)} dagen).`;
+    info.textContent = `De kalender begint op 1 december.`;
   } else {
-    info.textContent = `Vandaag is het ${currentDay} december • ${openedDoors.length} deurtjes geopend`;
+    info.textContent = `${currentDay} december • ${openedDoors.length} geopend`;
   }
   for (let day = 1; day <= 24; day++) {
     const btn = document.createElement('button');
     btn.className = 'door';
-    const isOpened = openedDoors.includes(day);
-    const canOpen = day <= currentDay;
-    if (isOpened) {
+    if (openedDoors.includes(day)) {
       btn.classList.add('opened');
       btn.innerHTML = `<span class="door-num">${day}</span><span class="door-icon">${DOOR_ICONS[day-1]}</span>`;
       btn.onclick = () => showDoorMessage(day);
-    } else if (canOpen) {
+    } else if (day <= currentDay) {
       btn.innerHTML = `<span class="door-num">${day}</span>`;
       btn.onclick = () => openDoor(day);
     } else {
@@ -321,7 +306,7 @@ function showDoorMessage(day) {
 
 // --- LOOTJES ---
 function drawLootjes() {
-  if (members.length < 2) { showToast('Voeg minimaal 2 gezinsleden toe'); return; }
+  if (members.length < 2) { showToast('Minimaal 2 leden nodig'); return; }
   const names = members.map(m => m.name);
   let attempts = 0, result;
   do {
@@ -337,32 +322,28 @@ function drawLootjes() {
   if (names.some(n => result[n] === n)) {
     result = {}; names.forEach((n, i) => result[n] = names[(i + 1) % names.length]);
   }
-  lootjes = result; store.set('lootjes', lootjes); showToast('🎲 Lootjes getrokken!'); renderLootjes();
+  lootjes = result; store.set('lootjes', lootjes); showToast('🎲 Getrokken!'); renderLootjes();
 }
 function resetLootjes() {
-  if (!confirm('Lootjes opnieuw trekken? Huidige resultaat verdwijnt.')) return;
+  if (!confirm('Opnieuw trekken?')) return;
   lootjes = {}; store.set('lootjes', lootjes); renderLootjes();
 }
 function renderLootjes() {
   const status = document.getElementById('lootStatus'), result = document.getElementById('lootResult');
   const drawBtn = document.getElementById('drawBtn'), resetBtn = document.getElementById('resetLootBtn');
   if (Object.keys(lootjes).length === 0) {
-    status.innerHTML = `<p style="opacity:0.7; font-size:0.9em;">Nog niet getrokken • ${members.length} deelnemers</p>`;
+    status.innerHTML = `<p style="opacity:0.7; font-size:0.9em;">${members.length} deelnemers</p>`;
     result.innerHTML = ''; drawBtn.style.display = 'block'; resetBtn.style.display = 'none'; return;
   }
   drawBtn.style.display = 'none'; resetBtn.style.display = 'block'; status.innerHTML = '';
   let html = '<div class="loot-result"><h3 style="margin-bottom:12px;">🎁 Resultaat</h3>';
   Object.entries(lootjes).forEach(([giver, receiver]) => {
-    html += `<div class="loot-item"><span><strong>${escapeHtml(giver)}</strong></span><span class="arrow">→</span><span>${escapeHtml(receiver)}</span>
-      <button class="secondary" style="padding:4px 10px; font-size:0.75em;" onclick="showLootDetail('${escapeHtml(giver).replace(/'/g, "\\'")}', '${escapeHtml(receiver).replace(/'/g, "\\'")}')">👁️</button></div>`;
+    html += `<div class="loot-item"><span><strong>${escapeHtml(giver)}</strong></span><span class="arrow">→</span><span>${escapeHtml(receiver)}</span></div>`;
   });
   html += '</div>'; result.innerHTML = html;
 }
-function showLootDetail(giver, receiver) {
-  showModal(`<h3>🎁 Lootje voor ${escapeHtml(giver)}</h3><p style="font-size:1em; line-height:1.6; margin:16px 0;"><strong>${escapeHtml(giver)}</strong> moet een cadeau kopen voor:<br><br><span style="font-size:1.4em; color:var(--goud); font-weight:bold;">🎁 ${escapeHtml(receiver)}</span></p><button class="primary" onclick="closeModal()">Oké, ik weet het!</button>`);
-}
 
-// --- GEDICHTEN GENERATOR (COMPLEET) ---
+// --- GEDICHTEN ---
 const STYLES = [
   { id: 'classic', em: '🎩', name: 'Klassiek' }, { id: 'funny', em: '😂', name: 'Grappig' },
   { id: 'sweet', em: '💝', name: 'Lief' }, { id: 'short', em: '⚡', name: 'Kort' },
@@ -393,4 +374,32 @@ function generatePoem(randomStyle = false) {
   const hobby = document.getElementById('poemHobby').value.trim() || 'plezier maken';
   const trait = document.getElementById('poemTrait').value.trim() || 'aardig';
   let style = selectedStyle;
-  if (randomStyle
+  if (randomStyle) {
+    const styles = STYLES.map(s => s.id).filter(id => id !== 'random');
+    style = styles[Math.floor(Math.random() * styles.length)];
+  }
+
+  const hL = hobby.toLowerCase(), tL = trait.toLowerCase();
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const R = { naam: ['naam','faam','kwaam'], goed: ['goed','moed','gemoed'], blij: ['blij','erbij','vrij'], jaar: ['jaar','klaar','maar'], tijd: ['tijd','altijd','bereid'], dag: ['dag','lach','zag','vlag'], thuis: ['thuis','muis','kruis'], doen: ['doen','schoen','groen'] };
+  
+  const hRijm = { gamen:['gamen','samen','namen'], koken:['koken','spoken','geroken'], voetbal:['voetbal','bal','stal'], lezen:['lezen','wezen','prezen'], fietsen:['fietsen','tieren','zwieren'], dansen:['dansen','kansen','glanzen'], zingen:['zingen','klingen','springen'], sporten:['sporten','poorten','soorten'], slapen:['slapen','gapen','wapenen'] };
+  const tRijm = { lief:['lief','brief','gerief'], grappig:['grappig','trappig','flappig'], chaotisch:['chaotisch','exotisch','neurotisch'], slim:['slim','klim','trim'], stoer:['stoer','smoer','vervoer'], lui:['lui','bui','rui'], eigenwijs:['eigenwijs','kinderwijs','tegensijs'] };
+  
+  const hR = hRijm[hL] || ['dingen', 'zingen', 'dingen'];
+  const tR = tRijm[tL] || ['echt', 'hecht', 'vecht'];
+
+  let poem = '';
+
+  if (style === 'classic') {
+    poem = `Sinterklaas zat lang te peinzen,\nwat hij ${name} dit jaar zou schenken.\nWant ${name} houdt van ${hobby}, dat is bekend,\nen is ook nog eens heel ${trait}, zoals men ${pick(R.dag)}.\n\nDe Sint zocht een cadeau dat echt bij ${name} past,\neen ding dat goed bij ${pick(R.naam)} past.\nHij vond het! En zegt nu met een lach:\n"Dit is voor jou, ${name}, pak het maar ${pick(R.dag)}!"`;
+  } else if (style === 'funny') {
+    poem = `Lieve ${name}, luister goed,\nwat de Sint vandaag voor je doet.\nJe bent zo ${trait}, dat weet de hele ${pick(R.dag)},\nen met ${hobby} ben je echt een held van formaat.\n\nDe Pieten zaten hard te ${pick(R.dag)},\ntoen ze aan jou en je ${trait} ${pick(R.dag)}.\nHier is je cadeau, speciaal voor jou,\nwant de Sint houdt van jou, dat weet je nou!`;
+  } else if (style === 'sweet') {
+    poem = `Voor jou, lieve ${name},\nis dit kleine gedicht.\nOmdat je zo ${trait} bent,\nen altijd vol plezier.\n\nJe ${hobby} maakt je blij,\ndat zien we aan jou.\nDaarom dit cadeau,\nvan de Sint, uit liefde en ${pick(R.tijd)}.`;
+  } else if (style === 'short') {
+    poem = `${name} houdt van ${hobby},\nis altijd ${trait} en blij.\nDaarom dit cadeau van mij,\nvan Sinterklaas, speciaal voor jou!`;
+  } else if (style === 'family') {
+    poem = `In ons huis, met z'n allen bijeen,\nis ${name} er altijd, nooit alleen.\nMet ${hobby} vult ${name} de ${pick(R.dag)},\nen is ${trait} zonder klagen.\n\nDe Sint keek naar ons gezin,\nen vond voor ${name} een cadeau, daar ${pick(R.blij)}.\nPak het uit, wees er blij,\nwij houden van jou, dat is de ${pick(R.tijd)}!`;
+  } else if (style === 'roast') {
+    poem = `Beste ${name},
