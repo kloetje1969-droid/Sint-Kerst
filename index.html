@@ -115,7 +115,6 @@
   .door .door-num { position: absolute; top: 4px; left: 8px; font-size: 0.5em; opacity: 0.7; color: var(--goud); }
   .door .door-icon { font-size: 1.5em; text-shadow: 0 2px 5px rgba(0,0,0,0.5); }
 
-  /* De bewerkbare textarea */
   .poem-container {
     margin-top: 16px;
     border-radius: 12px;
@@ -278,7 +277,6 @@
       
       <div id="poemOutput" style="display:none;">
         <div class="poem-container">
-          <!-- De textarea waar je direct in kunt typen -->
           <textarea id="poemText" class="poem-textarea" spellcheck="false"></textarea>
         </div>
         
@@ -304,6 +302,10 @@
       <h3>➕ Cadeau toevoegen</h3>
       <select id="giftFor"><option value="">— Voor wie? —</option></select>
       <input id="giftName" placeholder="Cadeau *">
+      
+      <!-- Nieuw veld voor de winkel -->
+      <input id="giftStore" placeholder="Winkel (bijv. Bol.com)">
+      
       <div class="row">
         <input id="giftPrice" type="number" placeholder="€ Prijs">
         <select id="giftOccasion">
@@ -485,7 +487,6 @@ function fillPoemFromPerson() {
   if (name) document.getElementById('poemName').value = name; 
 }
 
-// De functie die één specifiek couplet aanpast
 function changePart(part) {
   if (!lastPoemData) return;
   const data = lastPoemData;
@@ -551,7 +552,6 @@ function changePart(part) {
     showToast('Afsluiter aangepast!');
   }
 
-  // Update het gedicht in de textarea MET de couplet-labels
   let newPoem = `[Couplet 1: Opening]\n${data.currentStart}\n\n[Couplet 2: Hobby]\n${data.currentHobby}\n\n[Couplet 3: Eigenschap]\n${data.currentTrait}\n\n${data.currentJoke ? '[Couplet 4: Weetje]\n' + data.currentJoke + '\n\n' : ''}[${data.currentJoke ? 'Couplet 5' : 'Couplet 4'}: Afsluiter]\n${data.currentSlot}`;
   
   document.getElementById('poemText').value = newPoem;
@@ -635,7 +635,6 @@ function generatePoem(randomStyle = false) {
     currentSlot: pick(slotOptions)
   };
 
-  // Bouw het gedicht op MET de couplet-labels
   let poem = `[Couplet 1: Opening]\n${lastPoemData.currentStart}\n\n[Couplet 2: Hobby]\n${lastPoemData.currentHobby}\n\n[Couplet 3: Eigenschap]\n${lastPoemData.currentTrait}\n\n${lastPoemData.currentJoke ? '[Couplet 4: Weetje]\n' + lastPoemData.currentJoke + '\n\n' : ''}[${lastPoemData.currentJoke ? 'Couplet 5' : 'Couplet 4'}: Afsluiter]\n${lastPoemData.currentSlot}`;
 
   document.getElementById('poemText').value = poem;
@@ -664,15 +663,30 @@ function renderGiftDropdown() {
   const sel = document.getElementById('giftFor'); sel.innerHTML = '<option value="">— Voor wie? —</option>';
   members.forEach(m => { sel.innerHTML += `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`; });
 }
+
 function addGift() {
   const name = document.getElementById('giftName').value.trim();
+  const storeName = document.getElementById('giftStore').value.trim();
   const forWhom = document.getElementById('giftFor').value;
   if (!name) { showToast('Vul een cadeau in'); return; }
-  gifts.push({ id: Date.now(), name, for: forWhom || 'Algemeen', price: parseFloat(document.getElementById('giftPrice').value) || 0, occasion: document.getElementById('giftOccasion').value, done: false });
+  
+  gifts.push({ 
+    id: Date.now(), 
+    name, 
+    store: storeName, // Nieuw veld opgeslagen
+    for: forWhom || 'Algemeen', 
+    price: parseFloat(document.getElementById('giftPrice').value) || 0, 
+    occasion: document.getElementById('giftOccasion').value, 
+    done: false 
+  });
+  
   store.set('gifts', gifts);
-  document.getElementById('giftName').value = ''; document.getElementById('giftPrice').value = '';
+  document.getElementById('giftName').value = ''; 
+  document.getElementById('giftPrice').value = '';
+  document.getElementById('giftStore').value = '';
   showToast('➕ Toegevoegd'); renderGifts();
 }
+
 function toggleGift(id) { gifts = gifts.map(g => g.id === id ? { ...g, done: !g.done } : g); store.set('gifts', gifts); renderGifts(); }
 function deleteGift(id) { if (!confirm('Verwijderen?')) return; gifts = gifts.filter(g => g.id !== id); store.set('gifts', gifts); renderGifts(); }
 
@@ -699,11 +713,17 @@ function renderGifts() {
       personTotal += g.price;
       const div = document.createElement('div'); 
       div.className = 'gift-item' + (g.done ? ' done' : '');
+      
+      // Toon de winkel in de lijst
+      let metaText = `${g.occasion === 'sint' ? '🎁 Sint' : '🎄 Kerst'}`;
+      if (g.store) metaText += ` • 🏪 ${escapeHtml(g.store)}`;
+      if (g.price) metaText += ` • €${g.price.toFixed(2)}`;
+
       div.innerHTML = `
         <button class="gift-check ${g.done ? 'checked' : ''}" onclick="toggleGift(${g.id})">${g.done ? '✓' : ''}</button>
         <div class="gift-info">
           <div class="gift-name">${escapeHtml(g.name)}</div>
-          <div class="gift-meta">${g.occasion === 'sint' ? '🎁 Sint' : '🎄 Kerst'} ${g.price ? '• €' + g.price.toFixed(2) : ''}</div>
+          <div class="gift-meta">${metaText}</div>
         </div>
         <button class="gift-del" onclick="deleteGift(${g.id})">✕</button>`;
       groupDiv.appendChild(div);
