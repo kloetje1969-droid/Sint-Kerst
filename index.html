@@ -68,12 +68,12 @@
     border-bottom: 1px solid rgba(255, 215, 0, 0.2); padding-bottom: 8px;
   }
 
-  input, select { 
+  input, select, textarea { 
     width: 100%; padding: 14px; margin: 6px 0; border-radius: 10px; 
     border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.5); 
     color: #fff; font-size: 1em; transition: all 0.3s; font-family: inherit;
   }
-  input:focus, select:focus { outline: none; border-color: var(--goud); box-shadow: 0 0 8px rgba(255, 215, 0, 0.3); }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--goud); box-shadow: 0 0 8px rgba(255, 215, 0, 0.3); }
   select option { background: #222; }
   .row { display: flex; gap: 8px; }
   .row > * { flex: 1; }
@@ -115,12 +115,22 @@
   .door .door-num { position: absolute; top: 4px; left: 8px; font-size: 0.5em; opacity: 0.7; color: var(--goud); }
   .door .door-icon { font-size: 1.5em; text-shadow: 0 2px 5px rgba(0,0,0,0.5); }
 
-  .poem { 
-    background: rgba(0,0,0,0.6); padding: 24px; border-radius: 12px; margin-top: 16px; 
-    white-space: pre-wrap; line-height: 1.8; font-style: italic; font-size: 1.05em;
-    border: 1px solid rgba(255, 215, 0, 0.3); border-left: 4px solid var(--goud);
+  .poem-container {
+    margin-top: 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 215, 0, 0.3); 
+    border-left: 4px solid var(--goud);
     box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+    background: rgba(0,0,0,0.6);
+    overflow: hidden;
   }
+  .poem-textarea { 
+    width: 100%; padding: 24px; border: none; background: transparent;
+    white-space: pre-wrap; line-height: 1.8; font-style: italic; font-size: 1.05em;
+    resize: vertical; min-height: 350px; color: #fff; margin: 0;
+  }
+  .poem-textarea:focus { box-shadow: none; outline: none; }
+  
   .poem-actions { display: flex; gap: 8px; margin-top: 16px; }
   .poem-actions button { 
     flex: 1; padding: 12px; border-radius: 10px; border: 1px solid rgba(255, 215, 0, 0.3); 
@@ -265,7 +275,11 @@
       <button class="primary" onclick="generatePoem()">✨ Genereer</button>
       
       <div id="poemOutput" style="display:none;">
-        <div class="poem" id="poemText"></div>
+        <!-- Hier is de wijziging: een textarea in plaats van een div, zodat je kunt typen -->
+        <div class="poem-container">
+          <textarea id="poemText" class="poem-textarea" spellcheck="false"></textarea>
+        </div>
+        
         <div class="poem-actions">
           <button onclick="copyPoem()">📋 Kopieer</button>
           <button onclick="sharePoem()">📤 Deel</button>
@@ -535,10 +549,9 @@ function changePart(part) {
     showToast('Afsluiter aangepast!');
   }
 
-  // Update het gedicht op het scherm
+  // Update het gedicht in de textarea
   let newPoem = `${data.currentStart}\n\n${data.currentHobby}\n\n${data.currentTrait}\n\n${data.currentJoke ? data.currentJoke + '\n\n' : ''}${data.currentSlot}`;
-  document.getElementById('poemText').textContent = newPoem;
-  window._lastPoem = newPoem;
+  document.getElementById('poemText').value = newPoem;
 }
 
 function generatePoem(randomStyle = false) {
@@ -565,6 +578,7 @@ function generatePoem(randomStyle = false) {
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const isKerst = event === 'kerst';
 
+  // Start coupletten
   const startOptions = isKerst ? [
     `Lieve ${name}, luister naar dit verhaal,\nDe Kerstman is weer hier, allemaal.\nHij heeft het hele jaar goed opgelet,\nEn heeft over ${name} een versje gezet.`,
     `De Kerstman zat lang te peinzen,\nwat hij ${name} dit jaar zou schenken.\nHij bladerde door zijn dikke boek,\nen zocht naar ${name} in elke hoek.`,
@@ -575,6 +589,35 @@ function generatePoem(randomStyle = false) {
     `De stoomboot kwam aan in de nacht,\nDe Sint had aan ${name} gedacht.\nHij stapte van boord met een grote zak,\nvol cadeaus, want dat is zijn vak.`
   ];
 
+  // Hobby coupletten (Perfect rijmend)
+  const hobbyOptions = isKerst ? [
+    `Of ${name} nu bezig is met ${hobby}, groot of klein,\nDe elfen zagen het en zeiden: "Wat fijn!"\nGeen uitdaging is te groot of te zwaar,\nWant ${name} is een kanjer, dat is waar.`,
+    `Als ${name} bezig is met ${hobby}, keer op keer,\nDan straalt ${hv} en geniet ${hv} ervan, keer op keer.\nDe Kerstman knikt en glimlacht fijn,\n"Met ${hobby} zal ${name} altijd de beste zijn!"`,
+    `Met ${hobby} in de weer, dat is ${hvd} lust en leven,\nDaar kan niemand om heen, dat is gebleven.\n${Hv} doet het met zoveel plezier,\nZelfs de rendieren dansen hier!`
+  ] : [
+    `Of ${name} nu bezig is met ${hobby}, groot of klein,\n${Hv} zal er altijd wel de beste in zijn.\nGeen uitdaging is te groot of te zwaar,\nWant ${name} is een kanjer, dat is waar.`,
+    `Als ${name} bezig is met ${hobby}, keer op keer,\nDan straalt ${hv} en geniet ${hv} ervan, keer op keer.\nHet is een passie, een ware kunst,\nEn dat verdient wel een applaus, met volume en gunst.`,
+    `De Pieten keken toe, vol bewondering en pracht,\nHoe ${name} met ${hobby} de tijd doorbracht.\n"Wat een talent!" zei de Sint vol plezier,\n"Voor ${hv} maak ik een speciaal vertier!"`
+  ];
+
+  // Eigenschap coupletten
+  const traitOptions = isKerst ? [
+    `${name} is zo ${trait}, dat is bekend,\n${Hv} is een prachtig mens, die men nooit vergeet.\n${Hvd} hart is puur, ${hvd} geest is vrij,\nZelfs de Kerstman staat paraat voor ${hv}.`,
+    `Zo ${trait} als ${name} is, zo echt en fijn,\n${Hv} laat iedereen altijd blij zijn.\nOf het nu sneeuwt, vriest of hagelt,\n${name} is er voor jou, dat is geweldig!`,
+    `Je bent zo ${trait}, zo puur en goed,\nDe Kerstman die neemt ${hvd} pet er nog eens voor af, met spoed.\n${Hv} is een bijzonder mens, zo fijn,\nDaarom mag ${hv} er vandaag zijn.`
+  ] : [
+    `${name} is zo ${trait}, dat is bekend,\n${Hv} is een prachtig mens, die men nooit vergeet.\n${Hvd} hart is puur, ${hvd} geest is vrij,\nDaarom is ${hv} er altijd bij.`,
+    `Zo ${trait} als ${name} is, zo echt en fijn,\n${Hv} laat iedereen altijd blij zijn.\nOf het nu regent, stormt of sneeuwt,\n${name} is er voor jou, dat gelooft.`,
+    `Je bent zo ${trait}, zo puur en goed,\nDe Sint die neemt ${hvd} pet er nog eens voor af, met spoed.\n${Hv} is een bijzonder mens, zo fijn,\nDaarom mag ${hv} er vandaag zijn.`
+  ];
+
+  // Weetje coupletten
+  const jokeOptions = joke ? [
+    `En dan is er nog het verhaal over ${joke}, dat is waar,\nDat maakte de familie dit jaar extra bizar.\nWe praten erover, keer op keer,\n${name} is onze ster, dat weten we wel.`,
+    `We mogen ook het verhaal over ${joke} niet vergeten,\nDat is iets wat we heel goed weten.\nHet maakt ${name} uniek en bijzonder,\nEen verhaal dat we koesteren, zonder wonder.`
+  ] : [];
+
+  // Afsluiter coupletten
   const slotOptions = isKerst ? [
     `Dus zoekt de Kerstman met zorg en vlijt,\nEen cadeau dat ${name} echt verblijdt.\nHij vond het! En zegt nu blij:\n"Vrolijk Kerstfeest, ${name}, dit is voor jou van mij!"`,
     `De rendieren hinniken, de slee gaat vooruit,\nDe zak gaat open, alle twijfels wijken.\n"Voor ${name}!" roept de Kerstman heel blij,\n"Dit is van mij, speciaal voor jou, van mij!"`,
@@ -585,54 +628,43 @@ function generatePoem(randomStyle = false) {
     `Pak je cadeau nu maar uit,\nMet een lach, een lach zo luid.\nVan Sinterklaas en alle Pieten,\nDie jou, ${name}, nooit konden verliezen!`
   ];
 
-  const C = {
-    hobby: isKerst ? [
-      `Of ${name} nu bezig is met ${hobby}, groot of klein,\nDe elfen zagen het en zeiden: "Wat fijn!"\nGeen uitdaging is te groot of te zwaar,\nWant ${name} is een kanjer, dat is waar.`,
-      `Als ${name} bezig is met ${hobby}, keer op keer,\nDan straalt ${hv} en geniet ${hv} ervan, keer op keer.\nDe Kerstman knikt en glimlacht fijn,\n"Met ${hobby} zal ${name} altijd de beste zijn!"`,
-      `Met ${hobby} in de weer, dat is ${hvd} lust en leven,\nDaar kan niemand om heen, dat is gebleven.\n${Hv} doet het met zoveel plezier,\nZelfs de rendieren dansen hier!`
-    ] : [
-      `Of ${name} nu bezig is met ${hobby}, groot of klein,\n${Hv} zal er altijd wel de beste in zijn.\nGeen uitdaging is te groot of te zwaar,\nWant ${name} is een kanjer, dat is waar.`,
-      `Als ${name} bezig is met ${hobby}, keer op keer,\nDan straalt ${hv} en geniet ${hv} ervan, keer op keer.\nHet is een passie, een ware kunst,\nEn dat verdient wel een applaus, met volume en gunst.`,
-      `De Pieten keken toe, vol bewondering en pracht,\nHoe ${name} met ${hobby} de tijd doorbracht.\n"Wat een talent!" zei de Sint vol plezier,\n"Voor ${hv} maak ik een speciaal vertier!"`
-    ],
-    trait: isKerst ? [
-      `${name} is zo ${trait}, dat is bekend,\n${Hv} is een prachtig mens, die men nooit vergeet.\n${Hvd} hart is puur, ${hvd} geest is vrij,\nZelfs de Kerstman staat paraat voor ${hv}.`,
-      `Zo ${trait} als ${name} is, zo echt en fijn,\n${Hv} laat iedereen altijd blij zijn.\nOf het nu sneeuwt, vriest of hagelt,\n${name} is er voor jou, dat is geweldig!`,
-      `Je bent zo ${trait}, zo puur en goed,\nDe Kerstman die neemt ${hvd} pet er nog eens voor af, met spoed.\n${Hv} is een bijzonder mens, zo fijn,\nDaarom mag ${hv} er vandaag zijn.`
-    ] : [
-      `${name} is zo ${trait}, dat is bekend,\n${Hv} is een prachtig mens, die men nooit vergeet.\n${Hvd} hart is puur, ${hvd} geest is vrij,\nDaarom is ${hv} er altijd bij.`,
-      `Zo ${trait} als ${name} is, zo echt en fijn,\n${Hv} laat iedereen altijd blij zijn.\nOf het nu regent, stormt of sneeuwt,\n${name} is er voor jou, dat gelooft.`,
-      `Je bent zo ${trait}, zo puur en goed,\nDe Sint die neemt ${hvd} pet er nog eens voor af, met spoed.\n${Hv} is een bijzonder mens, zo fijn,\nDaarom mag ${hv} er vandaag zijn.`
-    ],
-    joke: joke ? [
-      `En dan is er nog het verhaal over ${joke}, dat is waar,\nDat maakte de familie dit jaar extra bizar.\nWe praten erover, keer op keer,\n${name} is onze ster, dat weten we wel.`,
-      `We mogen ook het verhaal over ${joke} niet vergeten,\nDat is iets wat we heel goed weten.\nHet maakt ${name} uniek en bijzonder,\nEen verhaal dat we koesteren, zonder wonder.`
-    ] : []
-  };
-
-  // Opslaan van de huidige data voor de feedback-functie
+  // Sla de data op voor het geval de gebruiker een specifiek couplet wil aanpassen
   lastPoemData = {
     name, hobby, trait, joke, hv, hvd, Hv, Hvd, isKerst,
     currentStart: pick(startOptions),
-    currentHobby: pick(C.hobby),
-    currentTrait: pick(C.trait),
-    currentJoke: joke ? pick(C.joke) : '',
+    currentHobby: pick(hobbyOptions),
+    currentTrait: pick(traitOptions),
+    currentJoke: joke ? pick(jokeOptions) : '',
     currentSlot: pick(slotOptions)
   };
 
   let poem = `${lastPoemData.currentStart}\n\n${lastPoemData.currentHobby}\n\n${lastPoemData.currentTrait}\n\n${lastPoemData.currentJoke ? lastPoemData.currentJoke + '\n\n' : ''}${lastPoemData.currentSlot}`;
 
-  document.getElementById('poemText').textContent = poem;
+  // Zet de tekst in de bewerkbare textarea
+  document.getElementById('poemText').value = poem;
   document.getElementById('poemOutput').style.display = 'block';
-  window._lastPoem = poem;
 
   // Toon/verberg de feedback-knop voor het weetje
   document.getElementById('jokeFeedbackBtn').style.display = joke ? 'block' : 'none';
 }
 
-function copyPoem() { if (!window._lastPoem) return; navigator.clipboard.writeText(window._lastPoem).then(() => showToast('📋 Gekopieerd!')); }
-function sharePoem() { if (!window._lastPoem) return; if (navigator.share) navigator.share({ title: 'Gedicht', text: window._lastPoem }); else copyPoem(); }
+function copyPoem() { 
+  const text = document.getElementById('poemText').value;
+  if (!text) return; 
+  navigator.clipboard.writeText(text).then(() => showToast('📋 Gekopieerd!')); 
+}
 
+function sharePoem() { 
+  const text = document.getElementById('poemText').value;
+  if (!text) return; 
+  if (navigator.share) {
+    navigator.share({ title: 'Gedicht', text: text }); 
+  } else {
+    copyPoem();
+  }
+}
+
+// Cadeaulijst logica
 function renderGiftDropdown() {
   const sel = document.getElementById('giftFor'); sel.innerHTML = '<option value="">— Voor wie? —</option>';
   members.forEach(m => { sel.innerHTML += `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`; });
