@@ -41,15 +41,18 @@
   .style-btn { padding: 12px 8px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #fff; cursor: pointer; font-size: 0.82em; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 4px; }
   .style-btn .em { font-size: 1.4em; }
   .style-btn.active { background: var(--rood); border-color: var(--rood); }
-  .gift-item { display: flex; align-items: center; gap: 10px; padding: 12px; background: rgba(255,255,255,0.07); border-radius: 10px; margin-bottom: 6px; }
+  .gift-group { margin-bottom: 15px; background: rgba(0,0,0,0.15); border-radius: 12px; padding: 10px; }
+  .gift-group h4 { font-size: 1em; color: var(--goud); margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 6px; }
+  .gift-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px dashed rgba(255,255,255,0.1); }
+  .gift-item:last-child { border-bottom: none; }
   .gift-item.done { opacity: 0.45; text-decoration: line-through; }
   .gift-info { flex: 1; min-width: 0; }
-  .gift-name { font-weight: 600; }
+  .gift-name { font-weight: 600; font-size: 0.95em; }
   .gift-meta { font-size: 0.75em; opacity: 0.7; }
   .gift-check { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--goud); background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--goud); font-weight: bold; }
   .gift-check.checked { background: var(--goud); color: #000; }
   .gift-del { background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 1.2em; }
-  .gift-total { text-align: right; padding: 12px; font-weight: bold; border-top: 1px solid rgba(255,255,255,0.15); margin-top: 12px; }
+  .gift-total { text-align: right; padding: 10px 0 0 0; font-weight: bold; font-size: 0.85em; color: #aaa; border-top: 1px solid rgba(255,255,255,0.1); margin-top: 6px; }
   .loot-result { background: rgba(255,215,0,0.1); border: 2px solid var(--goud); border-radius: 14px; padding: 16px; margin-top: 14px; }
   .loot-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
   .loot-item:last-child { border-bottom: none; }
@@ -143,7 +146,7 @@
       <button class="primary" onclick="addGift()">Toevoegen</button>
     </div>
     <div class="card">
-      <h3>🎁 Cadeaulijst</h3>
+      <h3>🎁 Cadeaulijst per persoon</h3>
       <div id="giftList"></div>
     </div>
   </div>
@@ -297,44 +300,61 @@ function fillPoemFromPerson() { const name = document.getElementById('poemPerson
 function generatePoem(randomStyle = false) {
   const name = document.getElementById('poemName').value.trim();
   if (!name) { showToast('Vul een naam in'); return; }
-  const hobby = document.getElementById('poemHobby').value.trim() || 'plezier maken';
-  const trait = document.getElementById('poemTrait').value.trim() || 'aardig';
+  const hobby = document.getElementById('poemHobby').value.trim() || 'iets leuks doen';
+  const trait = document.getElementById('poemTrait').value.trim() || 'een topper';
+  
   let style = selectedStyle;
   if (randomStyle) { const styles = STYLES.map(s => s.id).filter(id => id !== 'random'); style = styles[Math.floor(Math.random() * styles.length)]; }
 
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   
-  const rijmDag = ['dag', 'lach', 'zag', 'vlag', 'mag'];
-  const rijmTijd = ['tijd', 'spijt', 'bereid', 'verblijd', 'altijd'];
-  const rijmJaar = ['jaar', 'klaar', 'maar', 'gebaar', 'openbaar'];
-  const rijmGoed = ['goed', 'moed', 'vloed', 'gemoed'];
-  const rijmBlij = ['blij', 'erbij', 'vrij', 'rij'];
+  // Slimme, kant-en-klare rijmparen (geen foute grammatica meer)
+  const R = {
+    hobby: [
+      { zin1: `Met ${hobby} is ${name} altijd in zijn sas,`, zin2: `dat is echt het beste wat er was.` },
+      { zin1: `Of het nu gaat om ${hobby}, groot of klein,`, zin2: `${name} zal er altijd de beste in zijn.` },
+      { zin1: `Als ${name} bezig is met ${hobby}, keer op keer,`, zin2: `dan straalt ${name} en geniet ervan, keer op keer.` }
+    ],
+    trait: [
+      { zin1: `${name} is zo ${trait}, dat is bekend,`, zin2: `de hele familie heeft het al erkend.` },
+      { zin1: `Je bent zo ${trait}, zo echt en fijn,`, zin2: `daarom wil de Sint er vandaag bij zijn.` },
+      { zin1: `Zo ${trait} als ${name} is, zo puur en goed,`, zin2: `de Sint die neemt zijn pet er nog eens voor af, met spoed.` }
+    ],
+    dag: [
+      { zin1: `En nu is het dan eindelijk de grote dag,`, zin2: `de zak gaat open, met een lach.` },
+      { zin1: `De Pieten keken op een koude dag,`, zin2: `en zagen iets dat niemand zag.` }
+    ]
+  };
+
+  const h = pick(R.hobby);
+  const t = pick(R.trait);
+  const d = pick(R.dag);
 
   let poem = '';
 
   if (style === 'classic') {
-    poem = `Sinterklaas zat lang te peinzen,\nwat hij ${name} dit jaar zou schenken.\nWant ${name} houdt van ${hobby}, dat is bekend,\nen is ook nog eens heel ${trait}, zoals men ${pick(rijmDag)}.\n\nDe Sint zocht een cadeau dat echt bij ${name} past,\neen ding dat perfect bij ${name} past.\nHij vond het! En zegt nu met een lach:\n"Dit is voor jou, ${name}, pak het maar ${pick(rijmDag)}!"`;
+    poem = `Sinterklaas zat lang te peinzen,\nwat hij ${name} dit jaar zou schenken.\n\n${h.zin1}\n${h.zin2}\n\n${t.zin1}\n${t.zin2}\n\n${d.zin1}\n${d.zin2}\n\n"Dit is voor jou, ${name}, kijk maar snel,\nvan Sinterklaas, die houdt van je wel!"`;
   } 
   else if (style === 'funny') {
-    poem = `Lieve ${name}, luister goed,\nwat de Sint vandaag voor je doet.\nJe bent zo ${trait}, dat weet de hele ${pick(rijmDag)},\nen met ${hobby} ben je echt een held van formaat.\n\nDe Pieten zaten hard te ${pick(rijmDag)},\ntoen ze aan jou en je ${trait} ${pick(rijmDag)}.\nHier is je cadeau, speciaal voor jou,\nwant de Sint houdt van jou, dat weet je nou!`;
+    poem = `Lieve ${name}, luister goed,\nwat de Sint vandaag voor je doet.\n\n${t.zin1}\n${t.zin2}\n\n${h.zin1}\n${h.zin2}\n\nDe Pieten zaten in de zak,\nen vonden daar een leuk kado, wat een mak! \n\n"Hier is je cadeau, speciaal voor jou,\nwant de Sint houdt van jou, dat weet je nou!"`;
   } 
   else if (style === 'sweet') {
-    poem = `Voor jou, lieve ${name},\nis dit kleine gedicht.\nOmdat je zo ${trait} bent,\nen altijd vol plezier.\n\nJe ${hobby} maakt je blij,\ndat zien we aan jou.\nDaarom dit cadeau,\nvan de Sint, uit liefde en ${pick(rijmTijd)}.`;
+    poem = `Voor jou, lieve ${name},\nis dit kleine gedicht.\n\n${t.zin1}\n${t.zin2}\n\n${h.zin1}\n${h.zin2}\n\nDaarom dit cadeau,\nvan de Sint, uit liefde en trouw.`;
   } 
   else if (style === 'short') {
-    poem = `${name} houdt van ${hobby},\nis altijd ${trait} en blij.\nDaarom dit cadeau van mij,\nvan Sinterklaas, speciaal voor jou!`;
+    poem = `${name}, met ${hobby} ben je een held,\n${trait} en blij, dat is wat telt.\nHier is je cadeau, speciaal voor jou,\nvan Sinterklaas, die houdt van jou!`;
   } 
   else if (style === 'family') {
-    poem = `In ons huis, met z'n allen bijeen,\nis ${name} er altijd, nooit alleen.\nMet ${hobby} vult ${name} de ${pick(rijmDag)},\nen is ${trait} zonder klagen.\n\nDe Sint keek naar ons gezin,\nen vond voor ${name} een cadeau, daar ${pick(rijmBlij)}.\nPak het uit, wees er blij,\nwij houden van jou, dat is de ${pick(rijmTijd)}!`;
+    poem = `In ons huis, met z'n allen bijeen,\nis ${name} er altijd, nooit alleen.\n\n${h.zin1}\n${h.zin2}\n\n${t.zin1}\n${t.zin2}\n\nPak het uit, wees er blij,\nwij houden van jou, jij bent erbij!`;
   } 
   else if (style === 'roast') {
-    poem = `Beste ${name}, kom eens hier,\nde Sint heeft nieuws, en niet gering.\nHij heeft gekeken, heel goed gekeken,\nen moet eerlijk zijn: je bent een beetje ${trait}, dat is waar.\n\nMaar ${name}, met je ${hobby} ben je echt een fenomeen,\nen dat maakt veel goed, dat weet de hele ${pick(rijmDag)}.\nDe Sint zegt: "Doe het ietsjes minder,\ndan ben je nog meer een held, mijn vriend."`;
+    poem = `Beste ${name}, kom eens hier,\nde Sint heeft nieuws, en niet gering.\n\n${t.zin1}\n${t.zin2}\n\n${h.zin1}\n${h.zin2}\n\nDe Sint zegt: "Doe het ietsjes minder,\ndan ben je nog meer een held, mijn vriend."`;
   } 
   else if (style === 'epic') {
-    poem = `Hoor de dichters en de zangers,\nzingen over ${name}'s ${pick(rijmJaar)}.\nOver hoe ${name} met ${hobby} streed,\nen menige overwinning behaalde, hoe het ook ${pick(rijmGoed)}.\n\nZo ${trait} als een leeuw, zo sterk en groot,\nzelfs de Pieten werden er een beetje ${pick(rijmBlij)}.\nVoor deze held, deze kampioen,\nligt hier een schat, een echt festoen.`;
+    poem = `Hoor de dichters en de zangers,\nzingen over ${name}'s heldenjaren.\n\n${h.zin1}\n${h.zin2}\n\n${t.zin1}\n${t.zin2}\n\nVoor deze held, deze kampioen,\nligt hier een schat, een echt festoen.`;
   } 
   else {
-    poem = `Sinterklaas zat te denken,\nwat hij ${name} dit jaar zou schenken.\n${name} houdt van ${hobby}, dat is bekend,\nen is ook nog eens heel ${trait}.\n\nDus zocht de Sint heel aandachtig,\neen cadeau dat echt bij ${name} past.\nHij vond het! En zegt nu blij:\n"Veel plezier, ${name}, dit is voor jou van mij!"`;
+    poem = `Sinterklaas zat te denken,\nwat hij ${name} dit jaar zou schenken.\n\n${h.zin1}\n${h.zin2}\n\n${t.zin1}\n${t.zin2}\n\nHij vond het! En zegt nu blij:\n"Veel plezier, ${name}, dit is voor jou van mij!"`;
   }
 
   document.getElementById('poemText').textContent = poem;
@@ -360,24 +380,50 @@ function addGift() {
 }
 function toggleGift(id) { gifts = gifts.map(g => g.id === id ? { ...g, done: !g.done } : g); store.set('gifts', gifts); renderGifts(); }
 function deleteGift(id) { if (!confirm('Verwijderen?')) return; gifts = gifts.filter(g => g.id !== id); store.set('gifts', gifts); renderGifts(); }
+
+// Dit zorgt voor de strikte scheiding per persoon in de lijst
 function renderGifts() {
   const list = document.getElementById('giftList'); list.innerHTML = '';
   if (gifts.length === 0) { list.innerHTML = '<p style="opacity:0.5; text-align:center;">Nog geen cadeaus.</p>'; return; }
-  let total = 0;
+  
   const groups = {};
-  gifts.forEach(g => { if (!groups[g.for]) groups[g.for] = []; groups[g.for].push(g); });
-  Object.keys(groups).sort().forEach(person => {
-    const h4 = document.createElement('h4'); h4.textContent = `👤 ${person}`; h4.style.marginTop = '10px'; h4.style.color = '#ffd700'; list.appendChild(h4);
-    groups[person].forEach(g => {
-      total += g.price;
-      const div = document.createElement('div'); div.className = 'gift-item' + (g.done ? ' done' : '');
-      div.innerHTML = `<button class="gift-check ${g.done ? 'checked' : ''}" onclick="toggleGift(${g.id})">${g.done ? '✓' : ''}</button>
-        <div class="gift-info"><div class="gift-name">${escapeHtml(g.name)}</div><div class="gift-meta">${g.occasion === 'sint' ? '🎁' : '🎄'} ${g.price ? '€' + g.price.toFixed(2) : ''}</div></div>
-        <button class="gift-del" onclick="deleteGift(${g.id})">✕</button>`;
-      list.appendChild(div);
-    });
+  gifts.forEach(g => { 
+    if (!groups[g.for]) groups[g.for] = []; 
+    groups[g.for].push(g); 
   });
-  list.innerHTML += `<div class="gift-total">Totaal: €${total.toFixed(2)}</div>`;
+
+  Object.keys(groups).sort().forEach(person => {
+    let personTotal = 0;
+    const groupDiv = document.createElement('div');
+    groupDiv.className = 'gift-group';
+    
+    const header = document.createElement('h4');
+    header.innerHTML = `👤 ${escapeHtml(person)}`;
+    groupDiv.appendChild(header);
+
+    groups[person].forEach(g => {
+      personTotal += g.price;
+      const div = document.createElement('div'); 
+      div.className = 'gift-item' + (g.done ? ' done' : '');
+      div.innerHTML = `
+        <button class="gift-check ${g.done ? 'checked' : ''}" onclick="toggleGift(${g.id})">${g.done ? '✓' : ''}</button>
+        <div class="gift-info">
+          <div class="gift-name">${escapeHtml(g.name)}</div>
+          <div class="gift-meta">${g.occasion === 'sint' ? '🎁 Sint' : '🎄 Kerst'} ${g.price ? '• €' + g.price.toFixed(2) : ''}</div>
+        </div>
+        <button class="gift-del" onclick="deleteGift(${g.id})">✕</button>`;
+      groupDiv.appendChild(div);
+    });
+
+    if (personTotal > 0) {
+      const totalDiv = document.createElement('div');
+      totalDiv.className = 'gift-total';
+      totalDiv.textContent = `Subtotaal: €${personTotal.toFixed(2)}`;
+      groupDiv.appendChild(totalDiv);
+    }
+
+    list.appendChild(groupDiv);
+  });
 }
 
 function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
@@ -388,6 +434,4 @@ function renderAll() {
   members.forEach(m => sel.innerHTML += `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`);
 }
 renderAll();
-</script>
-</body>
-</html>
+</
