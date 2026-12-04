@@ -116,19 +116,14 @@
   .door .door-icon { font-size: 1.5em; text-shadow: 0 2px 5px rgba(0,0,0,0.5); }
 
   .poem-container {
-    margin-top: 16px;
-    border-radius: 12px;
-    border: 1px solid rgba(255, 215, 0, 0.3); 
-    border-left: 4px solid var(--goud);
-    box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
-    background: rgba(0,0,0,0.6);
-    overflow: hidden;
+    margin-top: 16px; border-radius: 12px;
+    border: 1px solid rgba(255, 215, 0, 0.3); border-left: 4px solid var(--goud);
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.5); background: rgba(0,0,0,0.6); overflow: hidden;
   }
   .poem-textarea { 
     width: 100%; padding: 20px; border: none; background: transparent;
     white-space: pre-wrap; line-height: 1.8; font-style: italic; font-size: 1em;
-    resize: vertical; min-height: 400px; color: #fff; margin: 0;
-    font-family: inherit;
+    resize: vertical; min-height: 400px; color: #fff; margin: 0; font-family: inherit;
   }
   .poem-textarea:focus { box-shadow: none; outline: none; }
   
@@ -148,21 +143,29 @@
   .style-btn .em { font-size: 1.5em; }
   .style-btn.active { background: rgba(200, 16, 46, 0.2); border-color: var(--rood); color: #fff; box-shadow: 0 0 10px rgba(200, 16, 46, 0.3); }
 
+  /* Cadeaulijst met foto's */
   .gift-group { margin-bottom: 20px; background: rgba(0,0,0,0.3); border-radius: 12px; padding: 12px; border: 1px solid rgba(255,255,255,0.05); }
   .gift-group h4 { font-size: 1.05em; color: var(--goud); margin-bottom: 10px; border-bottom: 1px solid rgba(255, 215, 0, 0.2); padding-bottom: 6px; }
   .gift-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px dashed rgba(255,255,255,0.1); }
   .gift-item:last-child { border-bottom: none; }
   .gift-item.done { opacity: 0.4; text-decoration: line-through; }
+  
+  .gift-img { 
+    width: 50px; height: 50px; border-radius: 8px; object-fit: cover; 
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 1.5em;
+  }
+  
   .gift-info { flex: 1; min-width: 0; }
   .gift-name { font-weight: 600; font-size: 1em; }
   .gift-meta { font-size: 0.8em; opacity: 0.7; margin-top: 2px; }
   .gift-check { 
     width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--goud); 
     background: transparent; cursor: pointer; display: flex; align-items: center; 
-    justify-content: center; color: var(--goud); font-weight: bold; transition: all 0.2s;
+    justify-content: center; color: var(--goud); font-weight: bold; transition: all 0.2s; flex-shrink: 0;
   }
   .gift-check.checked { background: var(--goud); color: #000; }
-  .gift-del { background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 1.3em; }
+  .gift-del { background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 1.3em; flex-shrink: 0; }
   .gift-total { text-align: right; padding: 12px 0 0 0; font-weight: bold; font-size: 0.9em; color: var(--goud); border-top: 1px solid rgba(255,255,255,0.1); margin-top: 8px; }
 
   .loot-result { background: rgba(255, 215, 0, 0.05); border: 2px solid var(--goud); border-radius: 14px; padding: 16px; margin-top: 14px; box-shadow: 0 0 15px rgba(255,215,0,0.1); }
@@ -196,8 +199,7 @@
   }
   .feedback-box button {
     padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2);
-    background: rgba(0,0,0,0.4); color: #fff; cursor: pointer; font-size: 0.85em;
-    transition: all 0.2s;
+    background: rgba(0,0,0,0.4); color: #fff; cursor: pointer; font-size: 0.85em; transition: all 0.2s;
   }
   .feedback-box button:hover { background: rgba(255,255,255,0.1); border-color: var(--goud); }
   .feedback-box .full-width { grid-column: span 2; }
@@ -303,7 +305,18 @@
       <select id="giftFor"><option value="">— Voor wie? —</option></select>
       <input id="giftName" placeholder="Cadeau *">
       
-      <!-- Nieuw veld voor de winkel -->
+      <!-- Nieuwe foto-upload knop -->
+      <div class="row" style="margin-top: 6px;">
+        <label for="giftImgInput" class="secondary" style="text-align:center; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; width: 100%;">
+          📷 Foto toevoegen
+        </label>
+        <input type="file" id="giftImgInput" accept="image/*" style="display:none;" onchange="processGiftImage(event)">
+        <!-- Preview van de foto -->
+        <div id="giftImgPreview" style="display:none; flex: 0 0 48px;">
+          <img id="giftImgPreviewImg" src="" style="width:48px; height:48px; border-radius:8px; object-fit:cover; border:1px solid var(--goud);">
+        </div>
+      </div>
+
       <input id="giftStore" placeholder="Winkel (bijv. Bol.com)">
       
       <div class="row">
@@ -350,6 +363,7 @@ let gifts = store.get('gifts', []);
 let lootjes = store.get('lootjes', {});
 let selectedStyle = 'classic';
 let lastPoemData = null;
+let currentGiftImage = null; // Onthoudt de foto voor het nieuwe cadeau
 
 document.querySelectorAll('.tab').forEach(tab => {
   tab.addEventListener('click', () => {
@@ -659,6 +673,41 @@ function sharePoem() {
   }
 }
 
+// --- FOTO INLADEN EN VERKLEINEN ---
+function processGiftImage(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      // We maken een canvas om de foto vierkant en klein te maken (max 150x150)
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const size = 150;
+      canvas.width = size;
+      canvas.height = size;
+
+      // Bereken hoe we de afbeelding kunnen vullen (crop in het midden)
+      const minSize = Math.min(img.width, img.height);
+      const startX = (img.width - minSize) / 2;
+      const startY = (img.height - minSize) / 2;
+
+      ctx.drawImage(img, startX, startY, minSize, minSize, 0, 0, size, size);
+      
+      // Sla de foto op als data-url
+      currentGiftImage = canvas.toDataURL('image/jpeg', 0.7); // 0.7 is de kwaliteit (kleiner bestand)
+      
+      // Toon een preview
+      document.getElementById('giftImgPreviewImg').src = currentGiftImage;
+      document.getElementById('giftImgPreview').style.display = 'block';
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
 function renderGiftDropdown() {
   const sel = document.getElementById('giftFor'); sel.innerHTML = '<option value="">— Voor wie? —</option>';
   members.forEach(m => { sel.innerHTML += `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`; });
@@ -673,7 +722,8 @@ function addGift() {
   gifts.push({ 
     id: Date.now(), 
     name, 
-    store: storeName, // Nieuw veld opgeslagen
+    store: storeName,
+    image: currentGiftImage, // Sla de foto op
     for: forWhom || 'Algemeen', 
     price: parseFloat(document.getElementById('giftPrice').value) || 0, 
     occasion: document.getElementById('giftOccasion').value, 
@@ -681,10 +731,17 @@ function addGift() {
   });
   
   store.set('gifts', gifts);
+  
+  // Reset het formulier
   document.getElementById('giftName').value = ''; 
   document.getElementById('giftPrice').value = '';
   document.getElementById('giftStore').value = '';
-  showToast('➕ Toegevoegd'); renderGifts();
+  document.getElementById('giftImgInput').value = '';
+  currentGiftImage = null;
+  document.getElementById('giftImgPreview').style.display = 'none';
+  
+  showToast('➕ Toegevoegd'); 
+  renderGifts();
 }
 
 function toggleGift(id) { gifts = gifts.map(g => g.id === id ? { ...g, done: !g.done } : g); store.set('gifts', gifts); renderGifts(); }
@@ -714,13 +771,18 @@ function renderGifts() {
       const div = document.createElement('div'); 
       div.className = 'gift-item' + (g.done ? ' done' : '');
       
-      // Toon de winkel in de lijst
       let metaText = `${g.occasion === 'sint' ? '🎁 Sint' : '🎄 Kerst'}`;
       if (g.store) metaText += ` • 🏪 ${escapeHtml(g.store)}`;
       if (g.price) metaText += ` • €${g.price.toFixed(2)}`;
 
+      // Foto weergeven (of een standaard icoon als er geen foto is)
+      let imgHtml = g.image 
+        ? `<img src="${g.image}" class="gift-img">` 
+        : `<div class="gift-img">🎁</div>`;
+
       div.innerHTML = `
         <button class="gift-check ${g.done ? 'checked' : ''}" onclick="toggleGift(${g.id})">${g.done ? '✓' : ''}</button>
+        ${imgHtml}
         <div class="gift-info">
           <div class="gift-name">${escapeHtml(g.name)}</div>
           <div class="gift-meta">${metaText}</div>
