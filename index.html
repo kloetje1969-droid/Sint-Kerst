@@ -15,31 +15,21 @@
   
   body { 
     font-family: 'Segoe UI', system-ui, sans-serif; 
-    background: var(--bg); 
-    background-attachment: fixed; 
-    color: #fff; 
-    min-height: 100vh; 
-    padding: 16px; 
-    padding-bottom: 90px; 
-    overflow-x: hidden;
+    background: var(--bg); background-attachment: fixed; color: #fff; 
+    min-height: 100vh; padding: 16px; padding-bottom: 90px; overflow-x: hidden;
   }
 
-  /* Sneeuw effect */
   .snowflake {
     position: fixed; top: -10px; color: #fff; font-size: 1em; user-select: none; pointer-events: none;
     animation: fall linear infinite; z-index: -1; opacity: 0.7;
   }
-  @keyframes fall {
-    to { transform: translateY(105vh) rotate(360deg); }
-  }
+  @keyframes fall { to { transform: translateY(105vh) rotate(360deg); } }
 
   .container { max-width: 900px; margin: 0 auto; position: relative; z-index: 1; }
   
   header { text-align: center; margin-bottom: 25px; }
   header h1 { 
-    font-size: 1.8em; 
-    margin-bottom: 4px; 
-    color: var(--goud);
+    font-size: 1.8em; margin-bottom: 4px; color: var(--goud);
     text-shadow: 0 0 10px rgba(255, 215, 0, 0.5), 0 0 20px rgba(255, 215, 0, 0.3);
     letter-spacing: 1px;
   }
@@ -48,8 +38,7 @@
     display: flex; gap: 4px; justify-content: center; margin-bottom: 20px; 
     background: rgba(0,0,0,0.5); padding: 6px; border-radius: 30px; 
     position: sticky; top: 10px; z-index: 10; backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 215, 0, 0.3);
-    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    border: 1px solid rgba(255, 215, 0, 0.3); box-shadow: 0 4px 15px rgba(0,0,0,0.5);
   }
   .tab { 
     flex: 1; min-width: 70px; padding: 10px 4px; border: none; border-radius: 25px; 
@@ -60,8 +49,7 @@
   .tab .icon { font-size: 1.4em; transition: transform 0.3s; }
   .tab.active { 
     background: linear-gradient(135deg, var(--rood), #8a0a1f); 
-    color: #fff; 
-    box-shadow: 0 4px 10px rgba(200, 16, 46, 0.4);
+    color: #fff; box-shadow: 0 4px 10px rgba(200, 16, 46, 0.4);
   }
   .tab.active .icon { transform: scale(1.1); }
 
@@ -70,37 +58,30 @@
   @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: none; } }
 
   .card { 
-    background: rgba(255,255,255,0.05); 
-    border-radius: 16px; 
-    padding: 20px; 
-    margin-bottom: 16px; 
-    border: 1px solid rgba(255, 215, 0, 0.2);
-    box-shadow: 0 8px 32px 0 rgba(0,0,0,0.37);
-    backdrop-filter: blur(8px);
+    background: rgba(255,255,255,0.05); border-radius: 16px; padding: 20px; 
+    margin-bottom: 16px; border: 1px solid rgba(255, 215, 0, 0.2);
+    box-shadow: 0 8px 32px 0 rgba(0,0,0,0.37); backdrop-filter: blur(8px);
   }
   .card h3 { 
-    margin-bottom: 16px; 
-    font-size: 1.1em; 
-    color: var(--goud);
+    margin-bottom: 16px; font-size: 1.1em; color: var(--goud);
     display: flex; align-items: center; gap: 8px;
-    border-bottom: 1px solid rgba(255, 215, 0, 0.2);
-    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 215, 0, 0.2); padding-bottom: 8px;
   }
 
-  input, select { 
+  input, select, textarea { 
     width: 100%; padding: 14px; margin: 6px 0; border-radius: 10px; 
     border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.5); 
-    color: #fff; font-size: 1em; transition: all 0.3s;
+    color: #fff; font-size: 1em; transition: all 0.3s; font-family: inherit;
   }
-  input:focus, select:focus { outline: none; border-color: var(--goud); box-shadow: 0 0 8px rgba(255, 215, 0, 0.3); }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--goud); box-shadow: 0 0 8px rgba(255, 215, 0, 0.3); }
   select option { background: #222; }
   .row { display: flex; gap: 8px; }
   .row > * { flex: 1; }
   
   button.primary { 
-    background: linear-gradient(135deg, var(--rood), #a00d24); 
-    color: #fff; border: none; padding: 16px; border-radius: 12px; 
-    cursor: pointer; font-size: 1em; font-weight: bold; width: 100%; margin-top: 10px; 
+    background: linear-gradient(135deg, var(--rood), #a00d24); color: #fff; 
+    border: none; padding: 16px; border-radius: 12px; cursor: pointer; 
+    font-size: 1em; font-weight: bold; width: 100%; margin-top: 10px; 
     transition: all 0.2s; box-shadow: 0 4px 15px rgba(200, 16, 46, 0.4);
   }
   button.primary:active { transform: scale(0.97); }
@@ -113,10 +94,9 @@
 
   .person-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .chip { 
-    display: inline-flex; align-items: center; gap: 6px; 
-    background: rgba(255, 215, 0, 0.1); border: 1px solid var(--goud); 
-    padding: 8px 14px; border-radius: 20px; font-size: 0.9em; color: var(--goud);
-    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    display: inline-flex; align-items: center; gap: 6px; background: rgba(255, 215, 0, 0.1); 
+    border: 1px solid var(--goud); padding: 8px 14px; border-radius: 20px; 
+    font-size: 0.9em; color: var(--goud); box-shadow: 0 2px 8px rgba(0,0,0,0.2);
   }
   .chip button { background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 1.2em; font-weight: bold; }
 
@@ -130,11 +110,7 @@
     justify-content: center; position: relative; transition: all 0.3s;
   }
   .door:hover:not(.locked):not(.opened) { border-color: var(--goud); transform: translateY(-2px); }
-  .door.opened { 
-    background: linear-gradient(135deg, var(--rood), #8a0a1f); 
-    border-color: var(--goud);
-    box-shadow: 0 0 15px rgba(200, 16, 46, 0.6);
-  }
+  .door.opened { background: linear-gradient(135deg, var(--rood), #8a0a1f); border-color: var(--goud); box-shadow: 0 0 15px rgba(200, 16, 46, 0.6); }
   .door.locked { background: rgba(0,0,0,0.3); color: rgba(255,255,255,0.2); border-color: transparent; cursor: not-allowed; }
   .door .door-num { position: absolute; top: 4px; left: 8px; font-size: 0.5em; opacity: 0.7; color: var(--goud); }
   .door .door-icon { font-size: 1.5em; text-shadow: 0 2px 5px rgba(0,0,0,0.5); }
@@ -148,8 +124,7 @@
   .poem-actions { display: flex; gap: 8px; margin-top: 16px; }
   .poem-actions button { 
     flex: 1; padding: 12px; border-radius: 10px; border: 1px solid rgba(255, 215, 0, 0.3); 
-    background: rgba(255, 215, 0, 0.1); color: var(--goud); cursor: pointer; font-weight: bold;
-    transition: all 0.2s;
+    background: rgba(255, 215, 0, 0.1); color: var(--goud); cursor: pointer; font-weight: bold; transition: all 0.2s;
   }
   .poem-actions button:hover { background: rgba(255, 215, 0, 0.2); }
 
@@ -157,16 +132,10 @@
   .style-btn { 
     padding: 14px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); 
     background: rgba(0,0,0,0.4); color: #aaa; cursor: pointer; font-size: 0.85em; 
-    font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 6px; 
-    transition: all 0.2s;
+    font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: all 0.2s;
   }
   .style-btn .em { font-size: 1.5em; }
-  .style-btn.active { 
-    background: rgba(200, 16, 46, 0.2); 
-    border-color: var(--rood); 
-    color: #fff;
-    box-shadow: 0 0 10px rgba(200, 16, 46, 0.3);
-  }
+  .style-btn.active { background: rgba(200, 16, 46, 0.2); border-color: var(--rood); color: #fff; box-shadow: 0 0 10px rgba(200, 16, 46, 0.3); }
 
   .gift-group { margin-bottom: 20px; background: rgba(0,0,0,0.3); border-radius: 12px; padding: 12px; border: 1px solid rgba(255,255,255,0.05); }
   .gift-group h4 { font-size: 1.05em; color: var(--goud); margin-bottom: 10px; border-bottom: 1px solid rgba(255, 215, 0, 0.2); padding-bottom: 6px; }
@@ -208,6 +177,10 @@
   }
   .modal h3 { margin-bottom: 16px; color: var(--goud); font-size: 1.3em; text-align: center; }
   .modal p { margin-bottom: 16px; font-size: 1em; text-align: center; line-height: 1.6; }
+
+  .feedback-box { margin-top: 16px; background: rgba(255,255,255,0.05); padding: 12px; border-radius: 10px; border: 1px dashed rgba(255, 215, 0, 0.4); }
+  .feedback-box label { font-size: 0.85em; color: #ccc; display: block; margin-bottom: 6px; }
+  .feedback-box textarea { background: rgba(0,0,0,0.3); resize: vertical; min-height: 60px; margin-bottom: 8px; }
 </style>
 </head>
 <body>
@@ -266,7 +239,10 @@
           <option value="vrouw">Zij / Haar (Vrouw)</option>
           <option value="man">Hij / Zijn (Man)</option>
         </select>
-        <input id="poemAge" placeholder="Rol in gezin (bijv. de oudste)">
+        <select id="poemEvent">
+          <option value="sint">Sinterklaas 🎅</option>
+          <option value="kerst">Kerstmis 🎄</option>
+        </select>
       </div>
       
       <div class="row">
@@ -278,12 +254,19 @@
       <label style="font-size:0.85em; display:block; margin-top:12px; margin-bottom:4px;">Kies een stijl:</label>
       <div class="style-grid" id="styleGrid"></div>
       <button class="primary" onclick="generatePoem()">✨ Genereer</button>
-      <button class="secondary" style="width:100%; margin-top:8px;" onclick="generatePoem(true)">🎲 Verras me</button>
+      
       <div id="poemOutput" style="display:none;">
         <div class="poem" id="poemText"></div>
         <div class="poem-actions">
           <button onclick="copyPoem()">📋 Kopieer</button>
           <button onclick="sharePoem()">📤 Deel</button>
+          <button onclick="generatePoem()">🎲 Opnieuw</button>
+        </div>
+        
+        <div class="feedback-box">
+          <label>Iets niet goed aan dit gedicht?</label>
+          <textarea id="poemFeedback" placeholder="Bijv: 'Het stukje over de trap klopt niet' of 'Maak de hobby grappiger'"></textarea>
+          <button class="secondary" style="width:100%; margin-top:8px;" onclick="regenerateWithFeedback()">🔄 Pas aan</button>
         </div>
       </div>
     </div>
@@ -337,6 +320,7 @@ let openedDoors = store.get('openedDoors', []);
 let gifts = store.get('gifts', []);
 let lootjes = store.get('lootjes', {});
 let selectedStyle = 'classic';
+let lastPoemData = null;
 
 document.querySelectorAll('.tab').forEach(tab => {
   tab.addEventListener('click', () => {
@@ -474,23 +458,55 @@ function fillPoemFromPerson() {
   if (name) document.getElementById('poemName').value = name; 
 }
 
+// Herschrijf specifiek couplet op basis van feedback
+function regenerateWithFeedback() {
+  if (!lastPoemData) return;
+  const feedback = document.getElementById('poemFeedback').value.toLowerCase();
+  const data = lastPoemData;
+
+  if (feedback.includes('trap') || feedback.includes('weetje') || feedback.includes('verhaal')) {
+    const newJokeOptions = [
+      `En dan is er nog het verhaal over ${data.joke}, dat is waar,\nDat maakte de familie dit jaar extra bizar.\nWe praten erover, keer op keer,\n${data.name} is onze ster, dat weten we wel.`,
+      `We mogen ook het verhaal over ${data.joke} niet vergeten,\nDat is iets wat we heel goed weten.\nHet maakt ${data.name} uniek en bijzonder,\nEen verhaal dat we koesteren, zonder wonder.`
+    ];
+    data.currentJoke = newJokeOptions[Math.floor(Math.random() * newJokeOptions.length)];
+    showToast('Het stukje over het weetje is aangepast!');
+  } else if (feedback.includes('hobby') || feedback.includes('koken') || feedback.includes('poetsen')) {
+    const newHobbyOptions = [
+      `Of ${data.name} nu bezig is met ${data.hobby}, groot of klein,\n${data.Hv} zal er altijd wel de beste in zijn.\nGeen uitdaging is te groot of te zwaar,\nWant ${data.name} is een kanjer, dat is waar.`,
+      `Als ${data.name} bezig is met ${data.hobby}, keer op keer,\nDan straalt ${data.hv} en geniet ${data.hv} ervan, keer op keer.\nHet is een passie, een ware kunst,\nEn dat verdient wel een applaus, met volume en gunst.`
+    ];
+    data.currentHobby = newHobbyOptions[Math.floor(Math.random() * newHobbyOptions.length)];
+    showToast('Het stukje over de hobby is aangepast!');
+  } else {
+    const newSlots = [
+      `Dus zoekt de Sint met zorg en vlijt,\nEen cadeau dat ${data.name} echt verblijdt.\nHij vond het! En zegt nu blij:\n"Veel plezier, ${data.name}, dit is voor jou van mij!"`,
+      `Het paard hinnikt, de Pieten juichen,\nDe zak gaat open, alle twijfels wijken.\n"Voor ${data.name}!" roept de Sint heel blij,\n"Dit is van mij, speciaal voor jou, van mij!"`
+    ];
+    data.currentSlot = newSlots[Math.floor(Math.random() * newSlots.length)];
+    showToast('De afsluiter is aangepast!');
+  }
+
+  // Update de weergave met de nieuwe stukjes
+  let newPoem = `${data.currentStart}\n\n${data.currentHobby}\n\n${data.currentTrait}\n\n${data.currentJoke ? data.currentJoke + '\n\n' : ''}${data.currentSlot}`;
+  document.getElementById('poemText').textContent = newPoem;
+  window._lastPoem = newPoem;
+}
+
 function generatePoem(randomStyle = false) {
   const name = document.getElementById('poemName').value.trim();
   if (!name) { showToast('Vul een naam in'); return; }
   
   const gender = document.getElementById('poemGender').value;
-  const ageInput = document.getElementById('poemAge').value.trim();
+  const event = document.getElementById('poemEvent').value;
   const hobby = document.getElementById('poemHobby').value.trim() || 'iets leuks doen';
   const trait = document.getElementById('poemTrait').value.trim() || 'een topper';
   const joke = document.getElementById('poemJoke').value.trim();
 
   let hv = gender === 'vrouw' ? 'zij' : 'hij';
   let hvd = gender === 'vrouw' ? 'haar' : 'zijn';
-  
   let Hv = hv.charAt(0).toUpperCase() + hv.slice(1);
   let Hvd = hvd.charAt(0).toUpperCase() + hvd.slice(1);
-
-  const rol = ageInput ? ageInput : 'onze lieve ' + name;
 
   let style = selectedStyle;
   if (randomStyle) { 
@@ -499,13 +515,31 @@ function generatePoem(randomStyle = false) {
   }
 
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const isKerst = event === 'kerst';
+
+  // Bepaal de start- en slotcoupletten op basis van Sinterklaas of Kerst
+  const startOptions = isKerst ? [
+    `Lieve ${name}, luister naar dit verhaal,\nDe Kerstman is weer hier, allemaal.\nHij heeft het hele jaar goed opgelet,\nEn heeft over ${name} een versje gezet.`,
+    `De Kerstman zat lang te peinzen,\nwat hij ${name} dit jaar zou schenken.\nHij bladerde door zijn dikke boek,\nen zocht naar ${name} in elke hoek.`,
+    `De slee kwam aan in de nacht,\nDe Kerstman had aan ${name} gedacht.\nHij stapte uit met een grote zak,\nvol cadeaus, want dat is zijn vak.`
+  ] : [
+    `Lieve ${name}, luister naar dit verhaal,\nDe Sint is weer in het land, allemaal.\nHij heeft het hele jaar goed opgelet,\nEn heeft over ${name} een versje gezet.`,
+    `Sinterklaas zat lang te peinzen,\nwat hij ${name} dit jaar zou schenken.\nHij bladerde door zijn dikke boek,\nen zocht naar ${name} in elke hoek.`,
+    `De stoomboot kwam aan in de nacht,\nDe Sint had aan ${name} gedacht.\nHij stapte van boord met een grote zak,\nvol cadeaus, want dat is zijn vak.`
+  ];
+
+  const slotOptions = isKerst ? [
+    `Dus zoekt de Kerstman met zorg en vlijt,\nEen cadeau dat ${name} echt verblijdt.\nHij vond het! En zegt nu blij:\n"Vrolijk Kerstfeest, ${name}, dit is voor jou van mij!"`,
+    `De rendieren hinniken, de slee gaat vooruit,\nDe zak gaat open, alle twijfels wijken.\n"Voor ${name}!" roept de Kerstman heel blij,\n"Dit is van mij, speciaal voor jou, van mij!"`,
+    `Pak je cadeau nu maar uit,\nMet een lach, een lach zo luid.\nVan de Kerstman en alle rendieren,\nDie jou, ${name}, nooit konden verliezen!`
+  ] : [
+    `Dus zoekt de Sint met zorg en vlijt,\nEen cadeau dat ${name} echt verblijdt.\nHij vond het! En zegt nu blij:\n"Veel plezier, ${name}, dit is voor jou van mij!"`,
+    `Het paard hinnikt, de Pieten juichen,\nDe zak gaat open, alle twijfels wijken.\n"Voor ${name}!" roept de Sint heel blij,\n"Dit is van mij, speciaal voor jou, van mij!"`,
+    `Pak je cadeau nu maar uit,\nMet een lach, een lach zo luid.\nVan Sinterklaas en alle Pieten,\nDie jou, ${name}, nooit konden verliezen!`
+  ];
 
   const C = {
-    start: [
-      `Lieve ${name}, luister naar dit verhaal,\nDe Sint is weer in het land, allemaal.\nHij heeft het hele jaar goed opgelet,\nEn heeft over ${name} een versje gezet.`,
-      `Sinterklaas zat lang te peinzen,\nwat hij ${name} dit jaar zou schenken.\nHij bladerde door zijn dikke boek,\nen zocht naar ${name} in elke hoek.`,
-      `De stoomboot kwam aan in de nacht,\nDe Sint had aan ${name} gedacht.\nHij stapte van boord met een grote zak,\nvol cadeaus, want dat is zijn vak.`
-    ],
+    start: startOptions,
     hobby: [
       `Of ${name} nu bezig is met ${hobby}, groot of klein,\n${Hv} zal er altijd wel de beste in zijn.\nGeen uitdaging is te groot of te zwaar,\nWant ${name} is een kanjer, dat is waar.`,
       `Als ${name} bezig is met ${hobby}, keer op keer,\nDan straalt ${hv} en geniet ${hv} ervan, keer op keer.\nHet is een passie, een ware kunst,\nEn dat verdient wel een applaus, met volume en gunst.`,
@@ -520,21 +554,28 @@ function generatePoem(randomStyle = false) {
       `En dan is er nog het verhaal over ${joke}, dat is waar,\nDat maakte de familie dit jaar extra bizar.\nWe praten erover, keer op keer,\n${name} is onze ster, dat weten we wel.`,
       `We mogen ook het verhaal over ${joke} niet vergeten,\nDat is iets wat we heel goed weten.\nHet maakt ${name} uniek en bijzonder,\nEen verhaal dat we koesteren, zonder wonder.`
     ] : [],
-    slot: [
-      `Dus zoekt de Sint met zorg en vlijt,\nEen cadeau dat ${name} echt verblijdt.\nHij vond het! En zegt nu blij:\n"Veel plezier, ${name}, dit is voor jou van mij!"`,
-      `Het paard hinnikt, de Pieten juichen,\nDe zak gaat open, alle twijfels wijken.\n"Voor ${name}!" roept de Sint heel blij,\n"Dit is van mij, speciaal voor jou, van mij!"`,
-      `Pak je cadeau nu maar uit,\nMet een lach, een lach zo luid.\nVan Sinterklaas en alle Pieten,\nDie jou, ${name}, nooit konden verlieren!`
-    ]
+    slot: slotOptions
   };
 
   let poem = '';
 
+  // Opslaan van de huidige data voor de feedback-functie
+  lastPoemData = {
+    name, hobby, trait, joke,
+    hv, hvd, Hv, Hvd,
+    currentStart: pick(C.start),
+    currentHobby: pick(C.hobby),
+    currentTrait: pick(C.trait),
+    currentJoke: joke ? pick(C.joke) : '',
+    currentSlot: pick(C.slot)
+  };
+
   if (style === 'short') {
-    poem = `${pick(C.start)}\n\n${pick(C.hobby)}\n\n${pick(C.slot)}`;
+    poem = `${lastPoemData.currentStart}\n\n${lastPoemData.currentHobby}\n\n${lastPoemData.currentSlot}`;
   } else if (style === 'roast') {
-    poem = `Lieve ${name}, kom eens hier,\nDe Sint heeft nieuws, en niet gering.\nHij heeft gekeken, heel goed gekeken,\nEn moet eerlijk zijn: je bent ${trait}, dat is waar.\n\n${pick(C.hobby)}\n\n${pick(C.trait)}\n\nMaar goed, de Sint is niet gemeen,\nHij geeft je dit cadeau, om erom heen.\nPak het aan, en lach maar fijn,\nVolgend jaar zal het beter zijn!`;
+    poem = `Lieve ${name}, kom eens hier,\nDe Sint heeft nieuws, en niet gering.\nHij heeft gekeken, heel goed gekeken,\nEn moet eerlijk zijn: je bent ${trait}, dat is waar.\n\n${lastPoemData.currentHobby}\n\n${lastPoemData.currentTrait}\n\nMaar goed, de Sint is niet gemeen,\nHij geeft je dit cadeau, om erom heen.\nPak het aan, en lach maar fijn,\nVolgend jaar zal het beter zijn!`;
   } else {
-    poem = `${pick(C.start)}\n\n${pick(C.hobby)}\n\n${pick(C.trait)}\n\n${joke ? pick(C.joke) + '\n\n' : ''}${pick(C.slot)}`;
+    poem = `${lastPoemData.currentStart}\n\n${lastPoemData.currentHobby}\n\n${lastPoemData.currentTrait}\n\n${lastPoemData.currentJoke ? lastPoemData.currentJoke + '\n\n' : ''}${lastPoemData.currentSlot}`;
   }
 
   document.getElementById('poemText').textContent = poem;
