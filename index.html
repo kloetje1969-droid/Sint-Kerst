@@ -3,70 +3,216 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>🎄 Familie App</title>
+<title>🎄 Familie Feest App</title>
 <style>
-  :root { --rood: #c8102e; --groen: #2d5a3d; --goud: #ffd700; --bg: linear-gradient(160deg, #0f1a2e 0%, #2a0f0f 100%); }
+  :root { 
+    --rood: #c8102e; 
+    --groen: #1e3d29; 
+    --goud: #ffd700; 
+    --bg: radial-gradient(circle at 50% 0%, #1a2a4a 0%, #0a0a0a 100%);
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); background-attachment: fixed; color: #fff; min-height: 100vh; padding: 16px; padding-bottom: 90px; }
-  .container { max-width: 900px; margin: 0 auto; }
-  header { text-align: center; margin-bottom: 20px; }
-  header h1 { font-size: 1.5em; margin-bottom: 4px; }
-  .tabs { display: flex; gap: 4px; justify-content: center; margin-bottom: 20px; background: rgba(255,255,255,0.08); padding: 5px; border-radius: 30px; position: sticky; top: 0; z-index: 10; overflow-x: auto; }
-  .tab { flex: 1; min-width: 70px; padding: 8px 4px; border: none; border-radius: 25px; cursor: pointer; background: transparent; color: #fff; font-size: 0.72em; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-  .tab .icon { font-size: 1.3em; }
-  .tab.active { background: var(--rood); }
-  .panel { display: none; }
+  
+  body { 
+    font-family: 'Segoe UI', system-ui, sans-serif; 
+    background: var(--bg); 
+    background-attachment: fixed; 
+    color: #fff; 
+    min-height: 100vh; 
+    padding: 16px; 
+    padding-bottom: 90px; 
+    overflow-x: hidden;
+  }
+
+  /* Sneeuw effect */
+  .snowflake {
+    position: fixed; top: -10px; color: #fff; font-size: 1em; user-select: none; pointer-events: none;
+    animation: fall linear infinite; z-index: -1; opacity: 0.7;
+  }
+  @keyframes fall {
+    to { transform: translateY(105vh) rotate(360deg); }
+  }
+
+  .container { max-width: 900px; margin: 0 auto; position: relative; z-index: 1; }
+  
+  header { text-align: center; margin-bottom: 25px; }
+  header h1 { 
+    font-size: 1.8em; 
+    margin-bottom: 4px; 
+    color: var(--goud);
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.5), 0 0 20px rgba(255, 215, 0, 0.3);
+    letter-spacing: 1px;
+  }
+
+  .tabs { 
+    display: flex; gap: 4px; justify-content: center; margin-bottom: 20px; 
+    background: rgba(0,0,0,0.5); padding: 6px; border-radius: 30px; 
+    position: sticky; top: 10px; z-index: 10; backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 215, 0, 0.3);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+  }
+  .tab { 
+    flex: 1; min-width: 70px; padding: 10px 4px; border: none; border-radius: 25px; 
+    cursor: pointer; background: transparent; color: #aaa; font-size: 0.72em; 
+    font-weight: 600; transition: all 0.3s; display: flex; flex-direction: column; 
+    align-items: center; gap: 2px; 
+  }
+  .tab .icon { font-size: 1.4em; transition: transform 0.3s; }
+  .tab.active { 
+    background: linear-gradient(135deg, var(--rood), #8a0a1f); 
+    color: #fff; 
+    box-shadow: 0 4px 10px rgba(200, 16, 46, 0.4);
+  }
+  .tab.active .icon { transform: scale(1.1); }
+
+  .panel { display: none; animation: slideUp 0.4s ease-out; }
   .panel.active { display: block; }
-  .card { background: rgba(255,255,255,0.08); border-radius: 16px; padding: 18px; margin-bottom: 16px; border: 1px solid rgba(255,255,255,0.1); }
-  .card h3 { margin-bottom: 12px; font-size: 1.05em; }
-  input, select { width: 100%; padding: 12px; margin: 6px 0; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.35); color: #fff; font-size: 1em; }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: none; } }
+
+  .card { 
+    background: rgba(255,255,255,0.05); 
+    border-radius: 16px; 
+    padding: 20px; 
+    margin-bottom: 16px; 
+    border: 1px solid rgba(255, 215, 0, 0.2);
+    box-shadow: 0 8px 32px 0 rgba(0,0,0,0.37);
+    backdrop-filter: blur(8px);
+  }
+  .card h3 { 
+    margin-bottom: 16px; 
+    font-size: 1.1em; 
+    color: var(--goud);
+    display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+    padding-bottom: 8px;
+  }
+
+  input, select { 
+    width: 100%; padding: 14px; margin: 6px 0; border-radius: 10px; 
+    border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.5); 
+    color: #fff; font-size: 1em; transition: all 0.3s;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--goud); box-shadow: 0 0 8px rgba(255, 215, 0, 0.3); }
   select option { background: #222; }
   .row { display: flex; gap: 8px; }
   .row > * { flex: 1; }
-  button.primary { background: var(--rood); color: #fff; border: none; padding: 14px; border-radius: 12px; cursor: pointer; font-size: 1em; font-weight: bold; width: 100%; margin-top: 8px; }
-  button.secondary { background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.2); padding: 10px 16px; border-radius: 10px; cursor: pointer; font-size: 0.9em; font-weight: 600; }
-  .person-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-  .chip { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,215,0,0.15); border: 1px solid var(--goud); padding: 6px 12px; border-radius: 20px; font-size: 0.85em; }
-  .chip button { background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 1.1em; }
-  .calendar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  
+  button.primary { 
+    background: linear-gradient(135deg, var(--rood), #a00d24); 
+    color: #fff; border: none; padding: 16px; border-radius: 12px; 
+    cursor: pointer; font-size: 1em; font-weight: bold; width: 100%; margin-top: 10px; 
+    transition: all 0.2s; box-shadow: 0 4px 15px rgba(200, 16, 46, 0.4);
+  }
+  button.primary:active { transform: scale(0.97); }
+  button.secondary { 
+    background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); 
+    padding: 12px 16px; border-radius: 10px; cursor: pointer; font-size: 0.9em; 
+    font-weight: 600; transition: all 0.2s;
+  }
+  button.secondary:hover { background: rgba(255,255,255,0.2); }
+
+  .person-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chip { 
+    display: inline-flex; align-items: center; gap: 6px; 
+    background: rgba(255, 215, 0, 0.1); border: 1px solid var(--goud); 
+    padding: 8px 14px; border-radius: 20px; font-size: 0.9em; color: var(--goud);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  .chip button { background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 1.2em; font-weight: bold; }
+
+  .calendar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
   @media (min-width: 600px) { .calendar { grid-template-columns: repeat(6, 1fr); } }
-  .door { aspect-ratio: 1; border-radius: 12px; border: none; cursor: pointer; background: #2d5a3d; color: #fff; font-size: 1.1em; font-weight: bold; display: flex; align-items: center; justify-content: center; position: relative; }
-  .door.opened { background: var(--rood); }
-  .door.locked { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.3); cursor: not-allowed; }
-  .door .door-num { position: absolute; top: 3px; left: 6px; font-size: 0.5em; opacity: 0.6; }
-  .poem { background: rgba(0,0,0,0.4); padding: 18px; border-radius: 12px; margin-top: 14px; white-space: pre-wrap; line-height: 1.8; font-style: italic; border-left: 4px solid var(--goud); }
-  .poem-actions { display: flex; gap: 8px; margin-top: 12px; }
-  .poem-actions button { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.1); color: #fff; cursor: pointer; }
-  .style-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 8px 0; }
-  .style-btn { padding: 12px 8px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #fff; cursor: pointer; font-size: 0.82em; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-  .style-btn .em { font-size: 1.4em; }
-  .style-btn.active { background: var(--rood); border-color: var(--rood); }
-  .gift-group { margin-bottom: 15px; background: rgba(0,0,0,0.15); border-radius: 12px; padding: 10px; }
-  .gift-group h4 { font-size: 1em; color: var(--goud); margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 6px; }
-  .gift-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px dashed rgba(255,255,255,0.1); }
+  
+  .door { 
+    aspect-ratio: 1; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); 
+    cursor: pointer; background: rgba(255,255,255,0.05); color: #fff; 
+    font-size: 1.2em; font-weight: bold; display: flex; align-items: center; 
+    justify-content: center; position: relative; transition: all 0.3s;
+  }
+  .door:hover:not(.locked):not(.opened) { border-color: var(--goud); transform: translateY(-2px); }
+  .door.opened { 
+    background: linear-gradient(135deg, var(--rood), #8a0a1f); 
+    border-color: var(--goud);
+    box-shadow: 0 0 15px rgba(200, 16, 46, 0.6);
+  }
+  .door.locked { background: rgba(0,0,0,0.3); color: rgba(255,255,255,0.2); border-color: transparent; cursor: not-allowed; }
+  .door .door-num { position: absolute; top: 4px; left: 8px; font-size: 0.5em; opacity: 0.7; color: var(--goud); }
+  .door .door-icon { font-size: 1.5em; text-shadow: 0 2px 5px rgba(0,0,0,0.5); }
+
+  .poem { 
+    background: rgba(0,0,0,0.6); padding: 24px; border-radius: 12px; margin-top: 16px; 
+    white-space: pre-wrap; line-height: 1.8; font-style: italic; font-size: 1.05em;
+    border: 1px solid rgba(255, 215, 0, 0.3); border-left: 4px solid var(--goud);
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+  }
+  .poem-actions { display: flex; gap: 8px; margin-top: 16px; }
+  .poem-actions button { 
+    flex: 1; padding: 12px; border-radius: 10px; border: 1px solid rgba(255, 215, 0, 0.3); 
+    background: rgba(255, 215, 0, 0.1); color: var(--goud); cursor: pointer; font-weight: bold;
+    transition: all 0.2s;
+  }
+  .poem-actions button:hover { background: rgba(255, 215, 0, 0.2); }
+
+  .style-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 10px 0; }
+  .style-btn { 
+    padding: 14px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); 
+    background: rgba(0,0,0,0.4); color: #aaa; cursor: pointer; font-size: 0.85em; 
+    font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 6px; 
+    transition: all 0.2s;
+  }
+  .style-btn .em { font-size: 1.5em; }
+  .style-btn.active { 
+    background: rgba(200, 16, 46, 0.2); 
+    border-color: var(--rood); 
+    color: #fff;
+    box-shadow: 0 0 10px rgba(200, 16, 46, 0.3);
+  }
+
+  .gift-group { margin-bottom: 20px; background: rgba(0,0,0,0.3); border-radius: 12px; padding: 12px; border: 1px solid rgba(255,255,255,0.05); }
+  .gift-group h4 { font-size: 1.05em; color: var(--goud); margin-bottom: 10px; border-bottom: 1px solid rgba(255, 215, 0, 0.2); padding-bottom: 6px; }
+  .gift-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px dashed rgba(255,255,255,0.1); }
   .gift-item:last-child { border-bottom: none; }
-  .gift-item.done { opacity: 0.45; text-decoration: line-through; }
+  .gift-item.done { opacity: 0.4; text-decoration: line-through; }
   .gift-info { flex: 1; min-width: 0; }
-  .gift-name { font-weight: 600; font-size: 0.95em; }
-  .gift-meta { font-size: 0.75em; opacity: 0.7; }
-  .gift-check { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--goud); background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--goud); font-weight: bold; }
+  .gift-name { font-weight: 600; font-size: 1em; }
+  .gift-meta { font-size: 0.8em; opacity: 0.7; margin-top: 2px; }
+  .gift-check { 
+    width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--goud); 
+    background: transparent; cursor: pointer; display: flex; align-items: center; 
+    justify-content: center; color: var(--goud); font-weight: bold; transition: all 0.2s;
+  }
   .gift-check.checked { background: var(--goud); color: #000; }
-  .gift-del { background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 1.2em; }
-  .gift-total { text-align: right; padding: 10px 0 0 0; font-weight: bold; font-size: 0.85em; color: #aaa; border-top: 1px solid rgba(255,255,255,0.1); margin-top: 6px; }
-  .loot-result { background: rgba(255,215,0,0.1); border: 2px solid var(--goud); border-radius: 14px; padding: 16px; margin-top: 14px; }
-  .loot-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .gift-del { background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 1.3em; }
+  .gift-total { text-align: right; padding: 12px 0 0 0; font-weight: bold; font-size: 0.9em; color: var(--goud); border-top: 1px solid rgba(255,255,255,0.1); margin-top: 8px; }
+
+  .loot-result { background: rgba(255, 215, 0, 0.05); border: 2px solid var(--goud); border-radius: 14px; padding: 16px; margin-top: 14px; box-shadow: 0 0 15px rgba(255,215,0,0.1); }
+  .loot-item { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
   .loot-item:last-child { border-bottom: none; }
-  .loot-item .arrow { color: var(--goud); margin: 0 8px; }
-  .toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); background: var(--groen); color: #fff; padding: 12px 24px; border-radius: 30px; opacity: 0; transition: all 0.3s; pointer-events: none; z-index: 100; font-weight: 600; text-align: center; }
-  .toast.show { opacity: 1; }
-  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px; }
+  .loot-item .arrow { color: var(--goud); margin: 0 10px; font-weight: bold; }
+
+  .toast { 
+    position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%) translateY(20px); 
+    background: linear-gradient(135deg, var(--groen), #112217); color: var(--goud); 
+    padding: 14px 28px; border-radius: 30px; opacity: 0; transition: all 0.3s; 
+    pointer-events: none; z-index: 100; font-weight: 600; text-align: center; 
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid var(--goud);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(4px); }
   .modal-bg.show { display: flex; }
-  .modal { background: #1a2a4a; border-radius: 16px; padding: 24px; max-width: 400px; width: 100%; border: 1px solid rgba(255,255,255,0.15); max-height: 80vh; overflow-y: auto; }
-  .modal h3 { margin-bottom: 12px; }
-  .modal p { margin-bottom: 12px; font-size: 0.9em; }
+  .modal { 
+    background: #1a2a4a; border-radius: 20px; padding: 24px; max-width: 400px; width: 100%; 
+    border: 2px solid var(--goud); box-shadow: 0 0 40px rgba(255, 215, 0, 0.2); 
+    max-height: 80vh; overflow-y: auto; 
+  }
+  .modal h3 { margin-bottom: 16px; color: var(--goud); font-size: 1.3em; text-align: center; }
+  .modal p { margin-bottom: 16px; font-size: 1em; text-align: center; line-height: 1.6; }
 </style>
 </head>
 <body>
+
+<div id="snow-container"></div>
 
 <div class="container">
   <header><h1>🎄 Familie Feest App</h1></header>
@@ -127,7 +273,7 @@
         <input id="poemHobby" placeholder="Hobby (bijv. koken)">
         <input id="poemTrait" placeholder="Eigenschap (bijv. lief)">
       </div>
-      <input id="poemJoke" placeholder="Weetje / Bijzonderheid (optioneel)">
+      <input id="poemJoke" placeholder="Kort weetje (bijv. 'de val van de trap')">
       
       <label style="font-size:0.85em; display:block; margin-top:12px; margin-bottom:4px;">Kies een stijl:</label>
       <div class="style-grid" id="styleGrid"></div>
@@ -168,6 +314,19 @@
 <div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()"><div class="modal" id="modalContent"></div></div>
 
 <script>
+// --- SNEEUW EFFECT ---
+const snowContainer = document.getElementById('snow-container');
+for (let i = 0; i < 40; i++) {
+  const snowflake = document.createElement('div');
+  snowflake.className = 'snowflake';
+  snowflake.innerHTML = '❄';
+  snowflake.style.left = Math.random() * 100 + 'vw';
+  snowflake.style.animationDuration = Math.random() * 3 + 2 + 's';
+  snowflake.style.opacity = Math.random() * 0.5 + 0.3;
+  snowflake.style.fontSize = Math.random() * 10 + 10 + 'px';
+  snowContainer.appendChild(snowflake);
+}
+
 const store = {
   get: (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } },
   set: (k, v) => localStorage.setItem(k, JSON.stringify(v))
@@ -358,8 +517,8 @@ function generatePoem(randomStyle = false) {
       `Je bent zo ${trait}, zo puur en goed,\nDe Sint die neemt ${hvd} pet er nog eens voor af, met spoed.\n${Hv} is een bijzonder mens, zo fijn,\nDaarom mag ${hv} er vandaag zijn.`
     ],
     joke: joke ? [
-      `En dan dat ene verhaal, over ${joke}, dat is waar,\nDat maakte de familie dit jaar extra bizar.\nWe praten erover, keer op keer,\n${name} is onze ster, dat weten we wel.`,
-      `We mogen ook ${joke} niet vergeten,\nDat is iets wat we heel goed weten.\nHet maakt ${name} uniek en bijzonder,\nEen verhaal dat we koesteren, zonder wonder.`
+      `En dan is er nog het verhaal over ${joke}, dat is waar,\nDat maakte de familie dit jaar extra bizar.\nWe praten erover, keer op keer,\n${name} is onze ster, dat weten we wel.`,
+      `We mogen ook het verhaal over ${joke} niet vergeten,\nDat is iets wat we heel goed weten.\nHet maakt ${name} uniek en bijzonder,\nEen verhaal dat we koesteren, zonder wonder.`
     ] : [],
     slot: [
       `Dus zoekt de Sint met zorg en vlijt,\nEen cadeau dat ${name} echt verblijdt.\nHij vond het! En zegt nu blij:\n"Veel plezier, ${name}, dit is voor jou van mij!"`,
