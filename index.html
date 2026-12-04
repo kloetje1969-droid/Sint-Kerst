@@ -112,22 +112,22 @@
     <div class="card">
       <h3>📝 Gedicht Generator</h3>
       <select id="poemPerson" onchange="fillPoemFromPerson()" style="margin-bottom:10px;"><option value="">— Kies een lid —</option></select>
+      
       <input id="poemName" placeholder="Naam *">
       
       <div class="row">
         <select id="poemGender">
-          <option value="vrouw">Vrouw (zij/haar)</option>
-          <option value="man">Man (hij/zijn)</option>
-          <option value="neutraal">Neutraal (die)</option>
+          <option value="vrouw">Zij / Haar (Vrouw)</option>
+          <option value="man">Hij / Zijn (Man)</option>
         </select>
-        <input id="poemAge" placeholder="Leeftijd/Bijnaam (bijv. de oudste)">
+        <input id="poemAge" placeholder="Rol in gezin (bijv. de oudste)">
       </div>
       
       <div class="row">
-        <input id="poemHobby" placeholder="Hobby">
-        <input id="poemTrait" placeholder="Eigenschap">
+        <input id="poemHobby" placeholder="Hobby (bijv. koken)">
+        <input id="poemTrait" placeholder="Eigenschap (bijv. lief)">
       </div>
-      <input id="poemJoke" placeholder="Inside joke / Weetje (optioneel)">
+      <input id="poemJoke" placeholder="Weetje / Bijzonderheid (optioneel)">
       
       <label style="font-size:0.85em; display:block; margin-top:12px; margin-bottom:4px;">Kies een stijl:</label>
       <div class="style-grid" id="styleGrid"></div>
@@ -325,12 +325,13 @@ function generatePoem(randomStyle = false) {
   const trait = document.getElementById('poemTrait').value.trim() || 'een topper';
   const joke = document.getElementById('poemJoke').value.trim();
 
-  // Taalkundige slimheid: pas voornaamwoorden aan
-  let hijZij = gender === 'vrouw' ? 'zij' : (gender === 'man' ? 'hij' : 'die');
-  let zijnHaar = gender === 'vrouw' ? 'haar' : (gender === 'man' ? 'zijn' : 'diens');
-  let hemHaar = gender === 'vrouw' ? 'haar' : (gender === 'man' ? 'hem' : 'diegene');
+  let hv = gender === 'vrouw' ? 'zij' : 'hij';
+  let hvd = gender === 'vrouw' ? 'haar' : 'zijn';
   
-  const ageStr = ageInput ? `${ageInput} van de familie` : `onze ${name}`;
+  let Hv = hv.charAt(0).toUpperCase() + hv.slice(1);
+  let Hvd = hvd.charAt(0).toUpperCase() + hvd.slice(1);
+
+  const rol = ageInput ? ageInput : 'onze lieve ' + name;
 
   let style = selectedStyle;
   if (randomStyle) { 
@@ -340,25 +341,24 @@ function generatePoem(randomStyle = false) {
 
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
-  // Coupletten: Kant-en-klaar, perfect rijmend
-  const couplets = {
+  const C = {
     start: [
+      `Lieve ${name}, luister naar dit verhaal,\nDe Sint is weer in het land, allemaal.\nHij heeft het hele jaar goed opgelet,\nEn heeft over ${name} een versje gezet.`,
       `Sinterklaas zat lang te peinzen,\nwat hij ${name} dit jaar zou schenken.\nHij bladerde door zijn dikke boek,\nen zocht naar ${name} in elke hoek.`,
-      `De stoomboot kwam aan in de nacht,\nDe Sint had aan ${name} gedacht.\nHij stapte van boord met een grote zak,\nvol cadeaus, want dat is zijn vak.`,
-      `Lieve ${name}, luister naar dit verhaal,\nDe Sint is weer hier, allemaal.\nHij heeft het hele jaar goed opgelet,\nEn heeft over ${name} een versje gezet.`
+      `De stoomboot kwam aan in de nacht,\nDe Sint had aan ${name} gedacht.\nHij stapte van boord met een grote zak,\nvol cadeaus, want dat is zijn vak.`
     ],
     hobby: [
-      `Of ${name} nu bezig is met ${hobby}, groot of klein,\n${hijZij.charAt(0).toUpperCase() + hijZij.slice(1)} zal er altijd wel de beste in zijn.\nGeen uitdaging is te groot of te zwaar,\nMet ${hobby} komt ${hijZij} altijd klaar.`,
-      `Als ${name} bezig is met ${hobby}, keer op keer,\nDan straalt ${hijZij} en geniet ${hijZij} ervan, keer op keer.\nHet is een passie, een ware kunst,\nEn dat verdient wel een applaus, met volume en gunst.`,
-      `De Pieten keken toe, vol bewondering en pracht,\nHoe ${name} met ${hobby} de tijd doorbracht.\n"Wat een talent!" zei de Sint vol plezier,\n"Voor ${hemHaar} maak ik een speciaal vertier!"`
+      `Of ${name} nu bezig is met ${hobby}, groot of klein,\n${Hv} zal er altijd wel de beste in zijn.\nGeen uitdaging is te groot of te zwaar,\nWant ${name} is een kanjer, dat is waar.`,
+      `Als ${name} bezig is met ${hobby}, keer op keer,\nDan straalt ${hv} en geniet ${hv} ervan, keer op keer.\nHet is een passie, een ware kunst,\nEn dat verdient wel een applaus, met volume en gunst.`,
+      `De Pieten keken toe, vol bewondering en pracht,\nHoe ${name} met ${hobby} de tijd doorbracht.\n"Wat een talent!" zei de Sint vol plezier,\n"Voor ${hv} maak ik een speciaal vertier!"`
     ],
     trait: [
-      `${name} is zo ${trait}, dat is bekend,\n${hijZij.charAt(0).toUpperCase() + hijZij.slice(1)} is ${ageStr}, die men nooit vergeet.\n${zijnHaar.charAt(0).toUpperCase() + zijnHaar.slice(1)} hart is puur, ${zijnHaar} geest is vrij,\nDaarom is ${hijZij} er altijd bij.`,
-      `Zo ${trait} als ${name} is, zo echt en fijn,\n${hijZij.charAt(0).toUpperCase() + hijZij.slice(1)} laat iedereen altijd blij zijn.\nOf het nu regent, stormt of sneeuwt,\n${name} is er voor jou, dat gelooft.`,
-      `Je bent zo ${trait}, zo puur en goed,\nDe Sint die neemt ${zijnHaar} pet er nog eens voor af, met spoed.\n${hijZij.charAt(0).toUpperCase() + hijZij.slice(1)} is ${ageStr}, zo bijzonder en fijn,\nDaarom mag ${hijZij} er vandaag zijn.`
+      `${name} is zo ${trait}, dat is bekend,\n${Hv} is een prachtig mens, die men nooit vergeet.\n${Hvd} hart is puur, ${hvd} geest is vrij,\nDaarom is ${hv} er altijd bij.`,
+      `Zo ${trait} als ${name} is, zo echt en fijn,\n${Hv} laat iedereen altijd blij zijn.\nOf het nu regent, stormt of sneeuwt,\n${name} is er voor jou, dat gelooft.`,
+      `Je bent zo ${trait}, zo puur en goed,\nDe Sint die neemt ${hvd} pet er nog eens voor af, met spoed.\n${Hv} is een bijzonder mens, zo fijn,\nDaarom mag ${hv} er vandaag zijn.`
     ],
     joke: joke ? [
-      `En dan die ene grap over ${joke}, zo bekend,\nDie heeft de hele familie wel eens gebeld.\nWe lachen erom, keer op keer,\n${name} is onze ster, dat weten we wel, meneer/mevrouw.`,
+      `En dan dat ene verhaal, over ${joke}, dat is waar,\nDat maakte de familie dit jaar extra bizar.\nWe praten erover, keer op keer,\n${name} is onze ster, dat weten we wel.`,
       `We mogen ook ${joke} niet vergeten,\nDat is iets wat we heel goed weten.\nHet maakt ${name} uniek en bijzonder,\nEen verhaal dat we koesteren, zonder wonder.`
     ] : [],
     slot: [
@@ -370,14 +370,12 @@ function generatePoem(randomStyle = false) {
 
   let poem = '';
 
-  // Structuur per stijl
   if (style === 'short') {
-    poem = `${pick(couplets.start)}\n\n${pick(couplets.hobby)}\n\n${pick(couplets.slot)}`;
+    poem = `${pick(C.start)}\n\n${pick(C.hobby)}\n\n${pick(C.slot)}`;
   } else if (style === 'roast') {
-    poem = `Lieve ${name}, kom eens hier,\nDe Sint heeft nieuws, en niet gering.\nHij heeft gekeken, heel goed gekeken,\nEn moet eerlijk zijn: je bent ${trait}, dat is waar.\n\n${pick(couplets.hobby)}\n\n${pick(couplets.trait)}\n\nMaar goed, de Sint is niet gemeen,\nHij geeft je dit cadeau, om erom heen.\nPak het aan, en lach maar fijn,\nVolgend jaar zal het beter zijn!`;
+    poem = `Lieve ${name}, kom eens hier,\nDe Sint heeft nieuws, en niet gering.\nHij heeft gekeken, heel goed gekeken,\nEn moet eerlijk zijn: je bent ${trait}, dat is waar.\n\n${pick(C.hobby)}\n\n${pick(C.trait)}\n\nMaar goed, de Sint is niet gemeen,\nHij geeft je dit cadeau, om erom heen.\nPak het aan, en lach maar fijn,\nVolgend jaar zal het beter zijn!`;
   } else {
-    // Klassiek, grappig, lief, familie, episch (allemaal 4 coupletten)
-    poem = `${pick(couplets.start)}\n\n${pick(couplets.hobby)}\n\n${pick(couplets.trait)}\n\n${joke ? pick(couplets.joke) + '\n\n' : ''}${pick(couplets.slot)}`;
+    poem = `${pick(C.start)}\n\n${pick(C.hobby)}\n\n${pick(C.trait)}\n\n${joke ? pick(C.joke) + '\n\n' : ''}${pick(C.slot)}`;
   }
 
   document.getElementById('poemText').textContent = poem;
