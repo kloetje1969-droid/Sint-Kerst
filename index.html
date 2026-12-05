@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>🎄 Familie Feest App • v2.8</title>
+<title>🎄 Familie Feest App • v2.9</title>
 <!-- Firebase inladen -->
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
@@ -320,7 +320,7 @@
     <div class="card">
       <h3>🎁 Cadeaulijst per persoon</h3>
       <div class="cal-person-bar">
-        <label for="giftBuyerSelect">🛒 Wie ben jij? (alleen jij ziet jouw afgestreepte cadeaus; op je eigen lijstje kun je cadeaus aanpassen)</label>
+        <label for="giftBuyerSelect">🛒 Wie ben jij? (jouw eigen cadeaus blijven voor jou verborgen of afgestreept onzichtbaar; anderen kunnen cadeaus voor jou afstrepen)</label>
         <select id="giftBuyerSelect" onchange="changeGiftBuyer()"></select>
       </div>
       <div id="giftList"></div>
@@ -328,7 +328,7 @@
   </div>
 
   <footer class="app-footer">
-    🎄 Familie Feest App <span class="ver-badge">v2.8</span>
+    🎄 Familie Feest App <span class="ver-badge">v2.9</span>
   </footer>
 </div>
 
@@ -870,7 +870,7 @@ function revealLootje(giver, receiver) {
 }
 
 // ==========================================
-// GEDICHT GENERATOR v2.8
+// GEDICHT GENERATOR v2.9
 // ==========================================
 const POEM_STYLES = [
   { id: 'classic', label: 'Klassiek', em: '📜' },
@@ -1841,6 +1841,9 @@ function toggleGift(id) {
   const g = gifts.find(x => x.id === id);
   if (!g) return;
   const currentUser = getGiftBuyerKey();
+  if (members.length > 0 && g.for === currentUser) {
+    return;
+  }
   const isDone = Boolean(g.done || g.checkedBy);
 
   if (isDone) {
@@ -1889,21 +1892,33 @@ function renderGifts() {
   let html = '';
   Object.entries(grouped).forEach(([person, items]) => {
     const total = items.reduce((sum, item) => sum + (item.price || 0), 0);
-    const canEditPersonList = members.length === 0 || person === currentUser;
+    const isOwnList = members.length > 0 && person === currentUser;
+    const canEditPersonList = members.length === 0 || isOwnList;
     html += `<div class="gift-group"><h4>👤 ${escapeHtml(person)}</h4>`;
     items.forEach(g => {
-      const isDone = Boolean(g.done || g.checkedBy);
-      const isCheckedByMe = isDone && (!g.checkedBy || g.checkedBy === currentUser);
-      const isCheckedByOther = isDone && g.checkedBy && g.checkedBy !== currentUser;
-
       const occasionBadge = getOccasionBadge(g.occasion);
       const metaParts = [occasionBadge];
       if (g.store) metaParts.push(escapeHtml(g.store));
       if (g.price > 0) metaParts.push(formatEuro(g.price));
-      if (isCheckedByMe) {
-        metaParts.push('✓ Door jou gekocht');
-      } else if (isCheckedByOther) {
-        metaParts.push('Al afgestreept');
+
+      let itemClass = '';
+      let checkHtml = '';
+
+      if (!isOwnList) {
+        const isDone = Boolean(g.done || g.checkedBy);
+        const isCheckedByMe = isDone && (!g.checkedBy || g.checkedBy === currentUser);
+        const isCheckedByOther = isDone && g.checkedBy && g.checkedBy !== currentUser;
+
+        if (isCheckedByMe) {
+          metaParts.push('✓ Door jou gekocht');
+        } else if (isCheckedByOther) {
+          metaParts.push('Al afgestreept');
+        }
+
+        itemClass = isCheckedByMe ? 'done-mine' : (isCheckedByOther ? 'done-other' : '');
+        const checkClass = isCheckedByMe ? 'checked-mine' : (isCheckedByOther ? 'checked-other' : '');
+        const checkLabel = isCheckedByMe ? '✓' : (isCheckedByOther ? '🔒' : '');
+        checkHtml = `<button type="button" class="gift-check ${checkClass}" title="${isCheckedByOther ? 'Kado is al afgestreept' : 'Markeer als gekocht'}" onclick="toggleGift(${g.id})">${checkLabel}</button>`;
       }
 
       const fallbackIcon = g.occasion === 'kerst' ? '🎄' : (g.occasion === 'verjaardag' ? '🎂' : '🎁');
@@ -1911,15 +1926,12 @@ function renderGifts() {
         ? `<img src="${g.image}" class="gift-img" onclick="previewGiftPhoto('${g.image}')">`
         : `<div class="gift-img">${fallbackIcon}</div>`;
 
-      const itemClass = isCheckedByMe ? 'done-mine' : (isCheckedByOther ? 'done-other' : '');
-      const checkClass = isCheckedByMe ? 'checked-mine' : (isCheckedByOther ? 'checked-other' : '');
-      const checkLabel = isCheckedByMe ? '✓' : (isCheckedByOther ? '🔒' : '');
       const editBtnHtml = canEditPersonList
         ? `<button type="button" class="gift-edit" title="Cadeau aanpassen" onclick="openEditGiftModal(${g.id})">✏️</button>`
         : '';
 
       html += `<div class="gift-item ${itemClass}">
-        <button type="button" class="gift-check ${checkClass}" title="${isCheckedByOther ? 'Kado is al afgestreept' : 'Markeer als gekocht'}" onclick="toggleGift(${g.id})">${checkLabel}</button>
+        ${checkHtml}
         ${imgHtml}
         <div class="gift-info">
           <div class="gift-name">${escapeHtml(g.name)}</div>
