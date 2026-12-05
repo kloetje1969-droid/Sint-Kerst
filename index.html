@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>🎄 Familie Feest App • v2.4</title>
+<title>🎄 Familie Feest App • v2.5</title>
 <!-- Firebase inladen -->
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
@@ -122,13 +122,15 @@
   .gift-group h4 { font-size: 1.05em; color: var(--goud); margin-bottom: 10px; border-bottom: 1px solid rgba(255, 215, 0, 0.2); padding-bottom: 6px; }
   .gift-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px dashed rgba(255,255,255,0.1); }
   .gift-item:last-child { border-bottom: none; }
-  .gift-item.done { opacity: 0.45; text-decoration: line-through; }
+  .gift-item.done-mine { opacity: 0.55; text-decoration: line-through; }
+  .gift-item.done-other { opacity: 0.72; }
   .gift-img { width: 50px; height: 50px; border-radius: 10px; object-fit: cover; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 1.5em; cursor: pointer; }
   .gift-info { flex: 1; min-width: 0; }
   .gift-name { font-weight: 600; font-size: 1em; }
   .gift-meta { font-size: 0.8em; opacity: 0.75; margin-top: 2px; }
   .gift-check { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--goud); background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--goud); font-weight: bold; transition: all 0.2s; flex-shrink: 0; }
-  .gift-check.checked { background: var(--goud); color: #000; }
+  .gift-check.checked-mine { background: var(--goud); color: #000; }
+  .gift-check.checked-other { background: rgba(148, 163, 184, 0.25); border-color: rgba(148, 163, 184, 0.55); color: #cbd5e1; }
   .gift-del { background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 1.3em; flex-shrink: 0; }
   .gift-total { text-align: right; padding: 12px 0 0 0; font-weight: bold; font-size: 0.9em; color: var(--goud); border-top: 1px solid rgba(255,255,255,0.1); margin-top: 8px; }
   .loot-result { background: rgba(255, 215, 0, 0.06); border: 2px solid var(--goud); border-radius: 14px; padding: 16px; margin-top: 14px; box-shadow: 0 0 18px rgba(255,215,0,0.12); }
@@ -314,12 +316,16 @@
     </div>
     <div class="card">
       <h3>🎁 Cadeaulijst per persoon</h3>
+      <div class="cal-person-bar">
+        <label for="giftBuyerSelect">🛒 Wie ben jij? (alleen jij ziet jouw eigen afgestreepte cadeaus)</label>
+        <select id="giftBuyerSelect" onchange="changeGiftBuyer()"></select>
+      </div>
       <div id="giftList"></div>
     </div>
   </div>
 
   <footer class="app-footer">
-    🎄 Familie Feest App <span class="ver-badge">v2.4</span>
+    🎄 Familie Feest App <span class="ver-badge">v2.5</span>
   </footer>
 </div>
 
@@ -373,6 +379,7 @@ try {
 let members = JSON.parse(localStorage.getItem('ffa_members') || '[]');
 let openedDoorsByPerson = JSON.parse(localStorage.getItem('ffa_doors_by_person') || '{}');
 let activeCalendarPerson = localStorage.getItem('ffa_cal_person') || '';
+let activeGiftBuyer = localStorage.getItem('ffa_gift_buyer') || '';
 let gifts = JSON.parse(localStorage.getItem('ffa_gifts') || '[]');
 let lootjes = JSON.parse(localStorage.getItem('ffa_lootjes') || '{}');
 let selectedStyle = 'classic';
@@ -391,6 +398,12 @@ function getCalendarKey() {
   return 'Gast';
 }
 
+function getGiftBuyerKey() {
+  if (activeGiftBuyer) return activeGiftBuyer;
+  if (members.length > 0) return members[0].name;
+  return 'Gast';
+}
+
 function getOpenedDoorsForCurrentPerson() {
   const key = getCalendarKey();
   return Array.isArray(openedDoorsByPerson[key]) ? openedDoorsByPerson[key] : [];
@@ -400,6 +413,7 @@ function saveLocalFallback() {
   localStorage.setItem('ffa_members', JSON.stringify(members));
   localStorage.setItem('ffa_doors_by_person', JSON.stringify(openedDoorsByPerson));
   localStorage.setItem('ffa_cal_person', activeCalendarPerson);
+  localStorage.setItem('ffa_gift_buyer', activeGiftBuyer);
   localStorage.setItem('ffa_gifts', JSON.stringify(gifts));
   localStorage.setItem('ffa_lootjes', JSON.stringify(lootjes));
 }
@@ -478,6 +492,7 @@ function addMember() {
   if (!name) { showToast('Vul een naam in'); return; }
   members.push({ id: Date.now(), name, age: Number.isNaN(age) ? null : age });
   if (!activeCalendarPerson) activeCalendarPerson = name;
+  if (!activeGiftBuyer) activeGiftBuyer = name;
   saveToFirebase();
   document.getElementById('memberName').value = '';
   document.getElementById('memberAge').value = '';
@@ -525,9 +540,14 @@ function saveEditedMember(id) {
   m.name = newName;
   m.age = newAge;
 
-  // Naam automatisch meeverhuizen in cadeaus, lootjes en adventskalender
   if (oldName !== newName) {
-    gifts = gifts.map(g => g.for === oldName ? { ...g, for: newName } : g);
+    gifts = gifts.map(g => {
+      const updated = g.for === oldName ? { ...g, for: newName } : { ...g };
+      if (updated.checkedBy === oldName) {
+        updated.checkedBy = newName;
+      }
+      return updated;
+    });
 
     const updatedLootjes = {};
     Object.entries(lootjes).forEach(([giver, receiver]) => {
@@ -546,6 +566,9 @@ function saveEditedMember(id) {
 
     if (activeCalendarPerson === oldName) {
       activeCalendarPerson = newName;
+    }
+    if (activeGiftBuyer === oldName) {
+      activeGiftBuyer = newName;
     }
 
     const poemNameEl = document.getElementById('poemName');
@@ -567,6 +590,9 @@ function removeMember(id) {
     gifts = gifts.filter(g => g.for !== m.name);
     if (activeCalendarPerson === m.name) {
       activeCalendarPerson = members.length > 0 ? members[0].name : '';
+    }
+    if (activeGiftBuyer === m.name) {
+      activeGiftBuyer = members.length > 0 ? members[0].name : '';
     }
   }
   saveToFirebase();
@@ -590,6 +616,7 @@ function renderMembers() {
   const poemPerson = document.getElementById('poemPerson');
   const giftFor = document.getElementById('giftFor');
   const calSelect = document.getElementById('calPersonSelect');
+  const giftBuyerSelect = document.getElementById('giftBuyerSelect');
   const curPoem = poemPerson.value;
   const curGift = giftFor.value;
 
@@ -605,8 +632,16 @@ function renderMembers() {
     calSelect.innerHTML = members.map(m =>
       `<option value="${escapeHtml(m.name)}" ${m.name === activeCalendarPerson ? 'selected' : ''}>${escapeHtml(m.name)}</option>`
     ).join('');
+
+    if (!members.some(m => m.name === activeGiftBuyer)) {
+      activeGiftBuyer = members[0].name;
+    }
+    giftBuyerSelect.innerHTML = members.map(m =>
+      `<option value="${escapeHtml(m.name)}" ${m.name === activeGiftBuyer ? 'selected' : ''}>${escapeHtml(m.name)}</option>`
+    ).join('');
   } else {
     calSelect.innerHTML = `<option value="Gast">Gast (voeg gezinsleden toe bij Gezin)</option>`;
+    giftBuyerSelect.innerHTML = `<option value="Gast">Gast (voeg gezinsleden toe bij Gezin)</option>`;
   }
 
   if (curPoem) poemPerson.value = curPoem;
@@ -619,6 +654,14 @@ function changeCalendarPerson() {
   localStorage.setItem('ffa_cal_person', activeCalendarPerson);
   renderCalendar();
   showToast(`📅 Kalender van ${getCalendarKey()}`);
+}
+
+function changeGiftBuyer() {
+  const sel = document.getElementById('giftBuyerSelect');
+  activeGiftBuyer = sel.value || '';
+  localStorage.setItem('ffa_gift_buyer', activeGiftBuyer);
+  renderGifts();
+  showToast(`🛒 Cadeaulijst als ${getGiftBuyerKey()}`);
 }
 
 const today = new Date();
@@ -738,7 +781,7 @@ function revealLootje(giver, receiver) {
 }
 
 // ==========================================
-// GEDICHT GENERATOR v2.4
+// GEDICHT GENERATOR v2.5
 // ==========================================
 const POEM_STYLES = [
   { id: 'classic', label: 'Klassiek', em: '📜' },
@@ -1463,7 +1506,8 @@ function addGift() {
     price,
     occasion,
     image: currentGiftImage || null,
-    done: false
+    done: false,
+    checkedBy: null
   });
 
   saveToFirebase();
@@ -1479,10 +1523,28 @@ function addGift() {
 
 function toggleGift(id) {
   const g = gifts.find(x => x.id === id);
-  if (g) {
-    g.done = !g.done;
+  if (!g) return;
+  const currentUser = getGiftBuyerKey();
+  const isDone = Boolean(g.done || g.checkedBy);
+
+  if (isDone) {
+    // Als iemand anders het heeft afgestreept, mag deze gebruiker het niet stilletjes weghalen
+    if (g.checkedBy && g.checkedBy !== currentUser) {
+      showToast('Kado is al afgestreept');
+      return;
+    }
+    // Alleen degene die het zelf heeft afgestreept (of bij oude data zonder eigenaar) kan het weer openzetten
+    g.done = false;
+    g.checkedBy = null;
     saveToFirebase();
+    showToast('↩️ Cadeau weer opengezet');
+    return;
   }
+
+  g.done = true;
+  g.checkedBy = currentUser;
+  saveToFirebase();
+  showToast(`✅ Afgestreept als gekocht (${currentUser})`);
 }
 
 function deleteGift(id) {
@@ -1497,6 +1559,8 @@ function previewGiftPhoto(src) {
 
 function renderGifts() {
   const list = document.getElementById('giftList');
+  const currentUser = getGiftBuyerKey();
+
   if (gifts.length === 0) {
     list.innerHTML = '<p style="opacity:0.5;">Nog geen cadeaus toegevoegd.</p>';
     return;
@@ -1513,17 +1577,30 @@ function renderGifts() {
     const total = items.reduce((sum, item) => sum + (item.price || 0), 0);
     html += `<div class="gift-group"><h4>👤 ${escapeHtml(person)}</h4>`;
     items.forEach(g => {
+      const isDone = Boolean(g.done || g.checkedBy);
+      const isCheckedByMe = isDone && (!g.checkedBy || g.checkedBy === currentUser);
+      const isCheckedByOther = isDone && g.checkedBy && g.checkedBy !== currentUser;
+
       const occasionBadge = g.occasion === 'kerst' ? '🎄 Kerst' : '🎁 Sint';
       const metaParts = [occasionBadge];
       if (g.store) metaParts.push(escapeHtml(g.store));
       if (g.price > 0) metaParts.push(`€ ${g.price.toFixed(2).replace('.', ',')}`);
+      if (isCheckedByMe) {
+        metaParts.push('✓ Door jou gekocht');
+      } else if (isCheckedByOther) {
+        metaParts.push('Al afgestreept');
+      }
 
       const imgHtml = g.image
         ? `<img src="${g.image}" class="gift-img" onclick="previewGiftPhoto('${g.image}')">`
         : `<div class="gift-img">${g.occasion === 'kerst' ? '🎄' : '🎁'}</div>`;
 
-      html += `<div class="gift-item ${g.done ? 'done' : ''}">
-        <button type="button" class="gift-check ${g.done ? 'checked' : ''}" onclick="toggleGift(${g.id})">${g.done ? '✓' : ''}</button>
+      const itemClass = isCheckedByMe ? 'done-mine' : (isCheckedByOther ? 'done-other' : '');
+      const checkClass = isCheckedByMe ? 'checked-mine' : (isCheckedByOther ? 'checked-other' : '');
+      const checkLabel = isCheckedByMe ? '✓' : (isCheckedByOther ? '🔒' : '');
+
+      html += `<div class="gift-item ${itemClass}">
+        <button type="button" class="gift-check ${checkClass}" title="${isCheckedByOther ? 'Kado is al afgestreept' : 'Markeer als gekocht'}" onclick="toggleGift(${g.id})">${checkLabel}</button>
         ${imgHtml}
         <div class="gift-info">
           <div class="gift-name">${escapeHtml(g.name)}</div>
