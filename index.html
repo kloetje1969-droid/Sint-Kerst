@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>🎄 Familie Feest App • v2.5</title>
+<title>🎄 Familie Feest App • v2.6</title>
 <!-- Firebase inladen -->
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
@@ -120,7 +120,7 @@
 
   .gift-group { margin-bottom: 18px; background: rgba(7, 11, 20, 0.45); border-radius: 14px; padding: 14px; border: 1px solid rgba(255,255,255,0.08); }
   .gift-group h4 { font-size: 1.05em; color: var(--goud); margin-bottom: 10px; border-bottom: 1px solid rgba(255, 215, 0, 0.2); padding-bottom: 6px; }
-  .gift-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px dashed rgba(255,255,255,0.1); }
+  .gift-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px dashed rgba(255,255,255,0.1); }
   .gift-item:last-child { border-bottom: none; }
   .gift-item.done-mine { opacity: 0.55; text-decoration: line-through; }
   .gift-item.done-other { opacity: 0.72; }
@@ -131,7 +131,8 @@
   .gift-check { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--goud); background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--goud); font-weight: bold; transition: all 0.2s; flex-shrink: 0; }
   .gift-check.checked-mine { background: var(--goud); color: #000; }
   .gift-check.checked-other { background: rgba(148, 163, 184, 0.25); border-color: rgba(148, 163, 184, 0.55); color: #cbd5e1; }
-  .gift-del { background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 1.3em; flex-shrink: 0; }
+  .gift-edit { background: none; border: none; color: var(--goud); cursor: pointer; font-size: 1.05em; flex-shrink: 0; padding: 4px; }
+  .gift-del { background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 1.3em; flex-shrink: 0; padding: 2px 4px; }
   .gift-total { text-align: right; padding: 12px 0 0 0; font-weight: bold; font-size: 0.9em; color: var(--goud); border-top: 1px solid rgba(255,255,255,0.1); margin-top: 8px; }
   .loot-result { background: rgba(255, 215, 0, 0.06); border: 2px solid var(--goud); border-radius: 14px; padding: 16px; margin-top: 14px; box-shadow: 0 0 18px rgba(255,215,0,0.12); }
   .loot-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
@@ -143,7 +144,7 @@
 
   .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(5px); }
   .modal-bg.show { display: flex; }
-  .modal { background: linear-gradient(180deg, #1b2c4e 0%, #101a30 100%); border-radius: 20px; padding: 24px; max-width: 400px; width: 100%; border: 2px solid var(--goud); box-shadow: 0 0 40px rgba(255, 215, 0, 0.25); max-height: 82vh; overflow-y: auto; }
+  .modal { background: linear-gradient(180deg, #1b2c4e 0%, #101a30 100%); border-radius: 20px; padding: 24px; max-width: 420px; width: 100%; border: 2px solid var(--goud); box-shadow: 0 0 40px rgba(255, 215, 0, 0.25); max-height: 85vh; overflow-y: auto; }
   .modal h3 { margin-bottom: 14px; color: var(--goud); font-size: 1.3em; text-align: center; }
   .modal p { margin-bottom: 16px; font-size: 1em; text-align: center; line-height: 1.6; }
 
@@ -317,7 +318,7 @@
     <div class="card">
       <h3>🎁 Cadeaulijst per persoon</h3>
       <div class="cal-person-bar">
-        <label for="giftBuyerSelect">🛒 Wie ben jij? (alleen jij ziet jouw eigen afgestreepte cadeaus)</label>
+        <label for="giftBuyerSelect">🛒 Wie ben jij? (alleen jij ziet jouw afgestreepte cadeaus; op je eigen lijstje kun je cadeaus aanpassen)</label>
         <select id="giftBuyerSelect" onchange="changeGiftBuyer()"></select>
       </div>
       <div id="giftList"></div>
@@ -325,7 +326,7 @@
   </div>
 
   <footer class="app-footer">
-    🎄 Familie Feest App <span class="ver-badge">v2.5</span>
+    🎄 Familie Feest App <span class="ver-badge">v2.6</span>
   </footer>
 </div>
 
@@ -386,6 +387,7 @@ let selectedStyle = 'classic';
 let selectedLength = 'medium';
 let lastPoemData = null;
 let currentGiftImage = null;
+let editGiftTempImage = undefined;
 
 const legacyDoors = JSON.parse(localStorage.getItem('ffa_doors') || '[]');
 if (legacyDoors.length > 0 && Object.keys(openedDoorsByPerson).length === 0) {
@@ -409,6 +411,60 @@ function getOpenedDoorsForCurrentPerson() {
   return Array.isArray(openedDoorsByPerson[key]) ? openedDoorsByPerson[key] : [];
 }
 
+function normalizeDoorsMap(rawMap) {
+  const result = {};
+  if (!rawMap || typeof rawMap !== 'object') return result;
+  Object.entries(rawMap).forEach(([person, val]) => {
+    if (Array.isArray(val)) {
+      result[person] = val.map(Number).filter(n => n >= 1 && n <= 24);
+    } else if (val && typeof val === 'object' && Array.isArray(val.days)) {
+      result[person] = val.days.map(Number).filter(n => n >= 1 && n <= 24);
+    }
+  });
+  return result;
+}
+
+function buildReadableFirestorePayload() {
+  const membersOverview = members.map(m => ({
+    id: m.id,
+    name: m.name,
+    age: m.age !== null && m.age !== undefined ? m.age : null
+  }));
+
+  const giftsOverview = gifts.map(g => ({
+    id: g.id,
+    for: g.for,
+    name: g.name,
+    occasion: g.occasion || 'sint',
+    store: g.store || '',
+    price: Number(g.price) || 0,
+    done: Boolean(g.done || g.checkedBy),
+    checkedBy: g.checkedBy || null,
+    hasPhoto: Boolean(g.image)
+  }));
+
+  const calendarOverview = {};
+  Object.entries(openedDoorsByPerson).forEach(([person, doors]) => {
+    const list = Array.isArray(doors) ? [...doors].sort((a, b) => a - b) : [];
+    calendarOverview[person] = {
+      openedCount: list.length,
+      days: list
+    };
+  });
+
+  return {
+    members: members,
+    membersOverview: membersOverview,
+    openedDoorsByPerson: openedDoorsByPerson,
+    calendarOverview: calendarOverview,
+    gifts: gifts,
+    giftsOverview: giftsOverview,
+    lootjes: lootjes,
+    lootjesCount: Object.keys(lootjes).length,
+    updatedAt: new Date().toISOString()
+  };
+}
+
 function saveLocalFallback() {
   localStorage.setItem('ffa_members', JSON.stringify(members));
   localStorage.setItem('ffa_doors_by_person', JSON.stringify(openedDoorsByPerson));
@@ -422,23 +478,20 @@ if (db) {
   db.collection("appState").doc("data").onSnapshot((doc) => {
     if (doc.exists) {
       const data = doc.data();
-      members = data.members || [];
+      members = Array.isArray(data.members) ? data.members : [];
       if (data.openedDoorsByPerson && typeof data.openedDoorsByPerson === 'object') {
-        openedDoorsByPerson = data.openedDoorsByPerson;
+        openedDoorsByPerson = normalizeDoorsMap(data.openedDoorsByPerson);
+      } else if (data.calendarOverview && typeof data.calendarOverview === 'object') {
+        openedDoorsByPerson = normalizeDoorsMap(data.calendarOverview);
       } else if (Array.isArray(data.openedDoors) && data.openedDoors.length > 0 && Object.keys(openedDoorsByPerson).length === 0) {
         openedDoorsByPerson['Gasten'] = data.openedDoors;
       }
-      gifts = data.gifts || [];
-      lootjes = data.lootjes || {};
+      gifts = Array.isArray(data.gifts) ? data.gifts : [];
+      lootjes = (data.lootjes && typeof data.lootjes === 'object') ? data.lootjes : {};
       saveLocalFallback();
       renderAll();
     } else {
-      db.collection("appState").doc("data").set({
-        members,
-        openedDoorsByPerson,
-        gifts,
-        lootjes
-      }).catch(() => {});
+      db.collection("appState").doc("data").set(buildReadableFirestorePayload()).catch(() => {});
     }
   }, (error) => {
     console.warn('Firestore luisteren mislukt, lokale modus:', error);
@@ -449,12 +502,7 @@ function saveToFirebase() {
   saveLocalFallback();
   renderAll();
   if (db) {
-    db.collection("appState").doc("data").set({
-      members: members,
-      openedDoorsByPerson: openedDoorsByPerson,
-      gifts: gifts,
-      lootjes: lootjes
-    }).catch((error) => {
+    db.collection("appState").doc("data").set(buildReadableFirestorePayload()).catch((error) => {
       console.warn('Firebase opslaan mislukt, lokaal bewaard:', error);
     });
   }
@@ -473,6 +521,7 @@ function showModal(html) {
 }
 function closeModal() {
   document.getElementById('modalBg').classList.remove('show');
+  editGiftTempImage = undefined;
 }
 
 function escapeHtml(str) {
@@ -781,7 +830,7 @@ function revealLootje(giver, receiver) {
 }
 
 // ==========================================
-// GEDICHT GENERATOR v2.5
+// GEDICHT GENERATOR v2.6
 // ==========================================
 const POEM_STYLES = [
   { id: 'classic', label: 'Klassiek', em: '📜' },
@@ -1459,31 +1508,37 @@ function sharePoem() {
   }
 }
 
+function resizeDataUrlImage(dataUrl, callback) {
+  const img = new Image();
+  img.onload = function() {
+    const canvas = document.createElement('canvas');
+    const MAX_SIZE = 300;
+    let width = img.width;
+    let height = img.height;
+    if (width > height) {
+      if (width > MAX_SIZE) { height *= MAX_SIZE / width; width = MAX_SIZE; }
+    } else {
+      if (height > MAX_SIZE) { width *= MAX_SIZE / height; height = MAX_SIZE; }
+    }
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, width, height);
+    callback(canvas.toDataURL('image/jpeg', 0.75));
+  };
+  img.src = dataUrl;
+}
+
 function processGiftImage(event) {
   const file = event.target.files[0];
   if (!file) return;
   const reader = new FileReader();
   reader.onload = function(e) {
-    const img = new Image();
-    img.onload = function() {
-      const canvas = document.createElement('canvas');
-      const MAX_SIZE = 300;
-      let width = img.width;
-      let height = img.height;
-      if (width > height) {
-        if (width > MAX_SIZE) { height *= MAX_SIZE / width; width = MAX_SIZE; }
-      } else {
-        if (height > MAX_SIZE) { width *= MAX_SIZE / height; height = MAX_SIZE; }
-      }
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0, width, height);
-      currentGiftImage = canvas.toDataURL('image/jpeg', 0.75);
+    resizeDataUrlImage(e.target.result, (resized) => {
+      currentGiftImage = resized;
       document.getElementById('giftImgPreviewImg').src = currentGiftImage;
       document.getElementById('giftImgPreview').style.display = 'block';
-    };
-    img.src = e.target.result;
+    });
   };
   reader.readAsDataURL(file);
 }
@@ -1521,6 +1576,112 @@ function addGift() {
   showToast('🎁 Cadeau toegevoegd!');
 }
 
+function openEditGiftModal(id) {
+  const g = gifts.find(x => x.id === id);
+  if (!g) return;
+  const currentUser = getGiftBuyerKey();
+  if (members.length > 0 && g.for !== currentUser) {
+    showToast('Alleen degene voor wie het cadeau op het lijstje staat kan dit aanpassen');
+    return;
+  }
+
+  editGiftTempImage = g.image || null;
+  const priceVal = g.price > 0 ? g.price : '';
+  const previewSrc = editGiftTempImage || '';
+
+  showModal(`
+    <h3>✏️ Cadeau aanpassen (${escapeHtml(g.for)})</h3>
+    <label class="field-label" style="margin-top:0;">Cadeau *</label>
+    <input id="editGiftName" value="${escapeHtml(g.name)}" placeholder="Cadeau *">
+    <label class="field-label">Winkel</label>
+    <input id="editGiftStore" value="${escapeHtml(g.store || '')}" placeholder="Winkel (bijv. Bol.com)">
+    <div class="row">
+      <div style="flex:1;">
+        <label class="field-label">€ Prijs</label>
+        <input id="editGiftPrice" type="number" step="0.01" value="${escapeHtml(priceVal)}" placeholder="€ Prijs">
+      </div>
+      <div style="flex:1;">
+        <label class="field-label">Gelegenheid</label>
+        <select id="editGiftOccasion">
+          <option value="sint" ${g.occasion !== 'kerst' ? 'selected' : ''}>🎁 Sint</option>
+          <option value="kerst" ${g.occasion === 'kerst' ? 'selected' : ''}>🎄 Kerst</option>
+        </select>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px; align-items:center;">
+      <label for="editGiftImgInput" class="secondary" style="text-align:center; cursor:pointer; flex:1;">📷 Andere foto</label>
+      <input type="file" id="editGiftImgInput" accept="image/*" style="display:none;" onchange="processEditGiftImage(event)">
+      <button type="button" class="secondary" style="flex:0 0 auto;" onclick="clearEditGiftImage()">🚫 Geen foto</button>
+    </div>
+    <div id="editGiftImgBox" style="margin-top:8px; text-align:center; ${previewSrc ? '' : 'display:none;'}">
+      <img id="editGiftImgPreview" src="${previewSrc}" style="width:68px; height:68px; border-radius:10px; object-fit:cover; border:1px solid var(--goud);">
+    </div>
+    <div class="row" style="margin-top:16px;">
+      <button type="button" class="secondary" onclick="closeModal()">Annuleren</button>
+      <button type="button" class="primary" style="margin-top:0;" onclick="saveEditedGift(${g.id})">💾 Opslaan</button>
+    </div>
+  `);
+}
+
+function processEditGiftImage(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    resizeDataUrlImage(e.target.result, (resized) => {
+      editGiftTempImage = resized;
+      const box = document.getElementById('editGiftImgBox');
+      const img = document.getElementById('editGiftImgPreview');
+      if (img) img.src = resized;
+      if (box) box.style.display = 'block';
+    });
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearEditGiftImage() {
+  editGiftTempImage = null;
+  const box = document.getElementById('editGiftImgBox');
+  const img = document.getElementById('editGiftImgPreview');
+  const inp = document.getElementById('editGiftImgInput');
+  if (img) img.src = '';
+  if (box) box.style.display = 'none';
+  if (inp) inp.value = '';
+}
+
+function saveEditedGift(id) {
+  const g = gifts.find(x => x.id === id);
+  if (!g) return;
+  const currentUser = getGiftBuyerKey();
+  if (members.length > 0 && g.for !== currentUser) {
+    showToast('Alleen degene voor wie het cadeau op het lijstje staat kan dit aanpassen');
+    return;
+  }
+
+  const nameEl = document.getElementById('editGiftName');
+  const storeEl = document.getElementById('editGiftStore');
+  const priceEl = document.getElementById('editGiftPrice');
+  const occEl = document.getElementById('editGiftOccasion');
+
+  const newName = (nameEl ? nameEl.value : '').trim();
+  if (!newName) {
+    showToast('Vul een cadeaunaam in');
+    return;
+  }
+
+  g.name = newName;
+  g.store = (storeEl ? storeEl.value : '').trim();
+  g.price = parseFloat(priceEl ? priceEl.value : '0') || 0;
+  g.occasion = occEl ? occEl.value : 'sint';
+  if (editGiftTempImage !== undefined) {
+    g.image = editGiftTempImage;
+  }
+
+  closeModal();
+  saveToFirebase();
+  showToast('✏️ Cadeau aangepast!');
+}
+
 function toggleGift(id) {
   const g = gifts.find(x => x.id === id);
   if (!g) return;
@@ -1528,12 +1689,10 @@ function toggleGift(id) {
   const isDone = Boolean(g.done || g.checkedBy);
 
   if (isDone) {
-    // Als iemand anders het heeft afgestreept, mag deze gebruiker het niet stilletjes weghalen
     if (g.checkedBy && g.checkedBy !== currentUser) {
       showToast('Kado is al afgestreept');
       return;
     }
-    // Alleen degene die het zelf heeft afgestreept (of bij oude data zonder eigenaar) kan het weer openzetten
     g.done = false;
     g.checkedBy = null;
     saveToFirebase();
@@ -1575,6 +1734,7 @@ function renderGifts() {
   let html = '';
   Object.entries(grouped).forEach(([person, items]) => {
     const total = items.reduce((sum, item) => sum + (item.price || 0), 0);
+    const canEditPersonList = members.length === 0 || person === currentUser;
     html += `<div class="gift-group"><h4>👤 ${escapeHtml(person)}</h4>`;
     items.forEach(g => {
       const isDone = Boolean(g.done || g.checkedBy);
@@ -1598,6 +1758,9 @@ function renderGifts() {
       const itemClass = isCheckedByMe ? 'done-mine' : (isCheckedByOther ? 'done-other' : '');
       const checkClass = isCheckedByMe ? 'checked-mine' : (isCheckedByOther ? 'checked-other' : '');
       const checkLabel = isCheckedByMe ? '✓' : (isCheckedByOther ? '🔒' : '');
+      const editBtnHtml = canEditPersonList
+        ? `<button type="button" class="gift-edit" title="Cadeau aanpassen" onclick="openEditGiftModal(${g.id})">✏️</button>`
+        : '';
 
       html += `<div class="gift-item ${itemClass}">
         <button type="button" class="gift-check ${checkClass}" title="${isCheckedByOther ? 'Kado is al afgestreept' : 'Markeer als gekocht'}" onclick="toggleGift(${g.id})">${checkLabel}</button>
@@ -1606,6 +1769,7 @@ function renderGifts() {
           <div class="gift-name">${escapeHtml(g.name)}</div>
           <div class="gift-meta">${metaParts.join(' • ')}</div>
         </div>
+        ${editBtnHtml}
         <button type="button" class="gift-del" onclick="deleteGift(${g.id})">✕</button>
       </div>`;
     });
