@@ -3,96 +3,163 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>🎄 Familie Feest App</title>
+<title>🎄 Familie Feest App • v2.0</title>
 <!-- Firebase inladen -->
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 <style>
   :root { 
-    --rood: #c8102e; 
-    --groen: #1e3d29; 
+    --rood: #d1112e; 
+    --rood-diep: #7a091b;
+    --groen: #163322; 
     --goud: #ffd700; 
-    --bg: radial-gradient(circle at 50% 0%, #1a2a4a 0%, #0a0a0a 100%);
+    --goud-zacht: #f7e38d;
+    --bg: radial-gradient(circle at 50% -10%, #243b6b 0%, #111b33 45%, #070b14 100%);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body { 
-    font-family: 'Segoe UI', system-ui, sans-serif; 
-    background: var(--bg); background-attachment: fixed; color: #fff; 
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; 
+    background: var(--bg); background-attachment: fixed; color: #f8fafc; 
     min-height: 100vh; padding: 16px; padding-bottom: 90px; overflow-x: hidden;
   }
-  .snowflake { position: fixed; top: -10px; color: #fff; font-size: 1em; user-select: none; pointer-events: none; animation: fall linear infinite; z-index: -1; opacity: 0.7; }
+  .snowflake { position: fixed; top: -12px; color: #fff; font-size: 1em; user-select: none; pointer-events: none; animation: fall linear infinite; z-index: 0; opacity: 0.55; text-shadow: 0 0 6px rgba(255,255,255,0.6); }
   @keyframes fall { to { transform: translateY(105vh) rotate(360deg); } }
   .container { max-width: 900px; margin: 0 auto; position: relative; z-index: 1; }
-  header { text-align: center; margin-bottom: 25px; }
-  header h1 { font-size: 1.8em; margin-bottom: 4px; color: var(--goud); text-shadow: 0 0 10px rgba(255, 215, 0, 0.5), 0 0 20px rgba(255, 215, 0, 0.3); letter-spacing: 1px; }
-  .tabs { display: flex; gap: 4px; justify-content: center; margin-bottom: 20px; background: rgba(0,0,0,0.5); padding: 6px; border-radius: 30px; position: sticky; top: 10px; z-index: 10; backdrop-filter: blur(10px); border: 1px solid rgba(255, 215, 0, 0.3); box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
-  .tab { flex: 1; min-width: 70px; padding: 10px 4px; border: none; border-radius: 25px; cursor: pointer; background: transparent; color: #aaa; font-size: 0.72em; font-weight: 600; transition: all 0.3s; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-  .tab .icon { font-size: 1.4em; transition: transform 0.3s; }
-  .tab.active { background: linear-gradient(135deg, var(--rood), #8a0a1f); color: #fff; box-shadow: 0 4px 10px rgba(200, 16, 46, 0.4); }
-  .tab.active .icon { transform: scale(1.1); }
-  .panel { display: none; animation: slideUp 0.4s ease-out; }
+  
+  header { text-align: center; margin-bottom: 22px; padding-top: 6px; }
+  header h1 { 
+    font-size: 1.9em; margin-bottom: 4px; 
+    background: linear-gradient(135deg, #fff6c2 0%, var(--goud) 50%, #d49b00 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 12px rgba(255, 215, 0, 0.35));
+    letter-spacing: 0.5px;
+  }
+  header .subtitle { font-size: 0.85em; color: var(--goud-zacht); opacity: 0.8; letter-spacing: 1px; }
+
+  .tabs { display: flex; gap: 6px; justify-content: center; margin-bottom: 22px; background: rgba(10, 16, 30, 0.75); padding: 6px; border-radius: 30px; position: sticky; top: 10px; z-index: 10; backdrop-filter: blur(14px); border: 1px solid rgba(255, 215, 0, 0.35); box-shadow: 0 8px 25px rgba(0,0,0,0.55); }
+  .tab { flex: 1; min-width: 68px; padding: 10px 4px; border: none; border-radius: 25px; cursor: pointer; background: transparent; color: #94a3b8; font-size: 0.74em; font-weight: 600; transition: all 0.25s ease; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .tab:hover { color: #fff; }
+  .tab .icon { font-size: 1.45em; transition: transform 0.25s; }
+  .tab.active { background: linear-gradient(135deg, var(--rood), var(--rood-diep)); color: #fff; box-shadow: 0 4px 14px rgba(209, 17, 46, 0.5), inset 0 1px 0 rgba(255,255,255,0.25); }
+  .tab.active .icon { transform: scale(1.12); }
+
+  .panel { display: none; animation: slideUp 0.35s ease-out; }
   .panel.active { display: block; }
-  @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: none; } }
-  .card { background: rgba(255,255,255,0.05); border-radius: 16px; padding: 20px; margin-bottom: 16px; border: 1px solid rgba(255, 215, 0, 0.2); box-shadow: 0 8px 32px 0 rgba(0,0,0,0.37); backdrop-filter: blur(8px); }
-  .card h3 { margin-bottom: 16px; font-size: 1.1em; color: var(--goud); display: flex; align-items: center; gap: 8px; border-bottom: 1px solid rgba(255, 215, 0, 0.2); padding-bottom: 8px; }
-  input, select, textarea { width: 100%; padding: 14px; margin: 6px 0; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.5); color: #fff; font-size: 1em; transition: all 0.3s; font-family: inherit; }
-  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--goud); box-shadow: 0 0 8px rgba(255, 215, 0, 0.3); }
-  select option { background: #222; }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  .card { 
+    background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%); 
+    border-radius: 18px; padding: 20px; margin-bottom: 18px; 
+    border: 1px solid rgba(255, 215, 0, 0.25); 
+    box-shadow: 0 10px 35px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.1); 
+    backdrop-filter: blur(10px); 
+  }
+  .card h3 { margin-bottom: 16px; font-size: 1.12em; color: var(--goud); display: flex; align-items: center; gap: 8px; border-bottom: 1px solid rgba(255, 215, 0, 0.22); padding-bottom: 10px; }
+
+  label.field-label { font-size: 0.82em; color: var(--goud-zacht); display: block; margin-top: 12px; margin-bottom: 4px; font-weight: 600; }
+  input, select, textarea { width: 100%; padding: 13px 14px; margin: 5px 0; border-radius: 12px; border: 1px solid rgba(255,255,255,0.14); background: rgba(7, 11, 20, 0.65); color: #fff; font-size: 0.98em; transition: all 0.25s; font-family: inherit; }
+  input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.42); }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--goud); box-shadow: 0 0 12px rgba(255, 215, 0, 0.28); background: rgba(7, 11, 20, 0.85); }
+  select option { background: #162038; color: #fff; }
   .row { display: flex; gap: 8px; }
   .row > * { flex: 1; }
-  button.primary { background: linear-gradient(135deg, var(--rood), #a00d24); color: #fff; border: none; padding: 16px; border-radius: 12px; cursor: pointer; font-size: 1em; font-weight: bold; width: 100%; margin-top: 10px; transition: all 0.2s; box-shadow: 0 4px 15px rgba(200, 16, 46, 0.4); }
-  button.primary:active { transform: scale(0.97); }
-  button.secondary { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); padding: 10px 12px; border-radius: 10px; cursor: pointer; font-size: 0.85em; font-weight: 600; transition: all 0.2s; }
-  button.secondary:hover { background: rgba(255,255,255,0.2); }
-  .person-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  .chip { display: inline-flex; align-items: center; gap: 6px; background: rgba(255, 215, 0, 0.1); border: 1px solid var(--goud); padding: 8px 14px; border-radius: 20px; font-size: 0.9em; color: var(--goud); box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
-  .chip button { background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 1.2em; font-weight: bold; }
+
+  button.primary { background: linear-gradient(135deg, var(--rood), #960b21); color: #fff; border: 1px solid rgba(255, 215, 0, 0.25); padding: 15px; border-radius: 12px; cursor: pointer; font-size: 1em; font-weight: 700; width: 100%; margin-top: 12px; transition: all 0.2s; box-shadow: 0 6px 18px rgba(209, 17, 46, 0.45); letter-spacing: 0.3px; }
+  button.primary:hover { filter: brightness(1.08); }
+  button.primary:active { transform: scale(0.98); }
+  button.secondary { background: rgba(255,255,255,0.09); color: #f1f5f9; border: 1px solid rgba(255,255,255,0.2); padding: 10px 12px; border-radius: 10px; cursor: pointer; font-size: 0.85em; font-weight: 600; transition: all 0.2s; }
+  button.secondary:hover { background: rgba(255,255,255,0.18); border-color: rgba(255,215,0,0.4); }
+
+  .person-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; background: rgba(255, 215, 0, 0.12); border: 1px solid rgba(255, 215, 0, 0.55); padding: 8px 14px; border-radius: 20px; font-size: 0.9em; color: var(--goud-zacht); box-shadow: 0 2px 8px rgba(0,0,0,0.25); }
+  .chip button { background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 1.15em; font-weight: bold; }
+
   .calendar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
   @media (min-width: 600px) { .calendar { grid-template-columns: repeat(6, 1fr); } }
-  .door { aspect-ratio: 1; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); cursor: pointer; background: rgba(255,255,255,0.05); color: #fff; font-size: 1.2em; font-weight: bold; display: flex; align-items: center; justify-content: center; position: relative; transition: all 0.3s; }
-  .door:hover:not(.locked):not(.opened) { border-color: var(--goud); transform: translateY(-2px); }
-  .door.opened { background: linear-gradient(135deg, var(--rood), #8a0a1f); border-color: var(--goud); box-shadow: 0 0 15px rgba(200, 16, 46, 0.6); }
-  .door.locked { background: rgba(0,0,0,0.3); color: rgba(255,255,255,0.2); border-color: transparent; cursor: not-allowed; }
-  .door .door-num { position: absolute; top: 4px; left: 8px; font-size: 0.5em; opacity: 0.7; color: var(--goud); }
-  .door .door-icon { font-size: 1.5em; text-shadow: 0 2px 5px rgba(0,0,0,0.5); }
-  .poem-container { margin-top: 16px; border-radius: 12px; border: 1px solid rgba(255, 215, 0, 0.3); border-left: 4px solid var(--goud); box-shadow: inset 0 0 20px rgba(0,0,0,0.5); background: rgba(0,0,0,0.6); overflow: hidden; }
-  .poem-textarea { width: 100%; padding: 20px; border: none; background: transparent; white-space: pre-wrap; line-height: 1.8; font-style: italic; font-size: 1em; resize: vertical; min-height: 360px; color: #fff; margin: 0; font-family: inherit; }
+  .door { aspect-ratio: 1; border-radius: 14px; border: 1px solid rgba(255,255,255,0.14); cursor: pointer; background: rgba(255,255,255,0.06); color: #fff; font-size: 1.2em; font-weight: bold; display: flex; align-items: center; justify-content: center; position: relative; transition: all 0.25s; }
+  .door:hover:not(.locked):not(.opened) { border-color: var(--goud); transform: translateY(-2px); background: rgba(255,215,0,0.1); }
+  .door.opened { background: linear-gradient(135deg, var(--rood), var(--rood-diep)); border-color: var(--goud); box-shadow: 0 0 16px rgba(209, 17, 46, 0.6); }
+  .door.locked { background: rgba(0,0,0,0.35); color: rgba(255,255,255,0.2); border-color: transparent; cursor: not-allowed; }
+  .door .door-num { position: absolute; top: 5px; left: 8px; font-size: 0.52em; opacity: 0.75; color: var(--goud); }
+  .door .door-icon { font-size: 1.55em; text-shadow: 0 2px 6px rgba(0,0,0,0.5); }
+
+  /* GEDICHT GENERATOR STYLING */
+  .style-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 8px 0 12px 0; }
+  @media (min-width: 600px) { .style-grid { grid-template-columns: repeat(4, 1fr); } }
+  .style-btn { padding: 12px 8px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background: rgba(7, 11, 20, 0.55); color: #cbd5e1; cursor: pointer; font-size: 0.82em; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 5px; transition: all 0.2s; }
+  .style-btn:hover { border-color: rgba(255,215,0,0.45); color: #fff; }
+  .style-btn .em { font-size: 1.45em; }
+  .style-btn.active { background: linear-gradient(135deg, rgba(209, 17, 46, 0.35), rgba(122, 9, 27, 0.45)); border-color: var(--goud); color: #fff; box-shadow: 0 0 14px rgba(255, 215, 0, 0.22); }
+
+  .length-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 12px 0; }
+  .len-btn { padding: 10px 8px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.12); background: rgba(7, 11, 20, 0.55); color: #cbd5e1; cursor: pointer; font-size: 0.8em; font-weight: 600; text-align: center; transition: all 0.2s; }
+  .len-btn.active { background: rgba(255, 215, 0, 0.16); border-color: var(--goud); color: var(--goud); }
+
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.04); padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); margin-top: 8px; font-size: 0.88em; color: #e2e8f0; }
+  .toggle-row input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var(--goud); cursor: pointer; }
+
+  .poem-container { margin-top: 16px; border-radius: 14px; border: 1px solid rgba(255, 215, 0, 0.4); border-left: 5px solid var(--goud); box-shadow: inset 0 0 25px rgba(0,0,0,0.6), 0 8px 25px rgba(0,0,0,0.4); background: rgba(6, 10, 18, 0.78); overflow: hidden; }
+  .poem-textarea { width: 100%; padding: 20px; border: none; background: transparent; white-space: pre-wrap; line-height: 1.75; font-size: 1em; resize: vertical; min-height: 400px; color: #fffbeb; margin: 0; font-family: 'Georgia', 'Segoe UI', serif; }
   .poem-textarea:focus { box-shadow: none; outline: none; }
-  .poem-actions { display: flex; gap: 8px; margin-top: 16px; }
-  .poem-actions button { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid rgba(255, 215, 0, 0.3); background: rgba(255, 215, 0, 0.1); color: var(--goud); cursor: pointer; font-weight: bold; transition: all 0.2s; }
-  .poem-actions button:hover { background: rgba(255, 215, 0, 0.2); }
-  .style-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 10px 0; }
-  .style-btn { padding: 14px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.4); color: #aaa; cursor: pointer; font-size: 0.85em; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: all 0.2s; }
-  .style-btn .em { font-size: 1.5em; }
-  .style-btn.active { background: rgba(200, 16, 46, 0.2); border-color: var(--rood); color: #fff; box-shadow: 0 0 10px rgba(200, 16, 46, 0.3); }
-  .gift-group { margin-bottom: 20px; background: rgba(0,0,0,0.3); border-radius: 12px; padding: 12px; border: 1px solid rgba(255,255,255,0.05); }
+
+  .poem-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+  .poem-actions button { padding: 12px 8px; border-radius: 10px; border: 1px solid rgba(255, 215, 0, 0.35); background: rgba(255, 215, 0, 0.12); color: var(--goud); cursor: pointer; font-weight: 700; font-size: 0.85em; transition: all 0.2s; }
+  .poem-actions button:hover { background: rgba(255, 215, 0, 0.22); }
+  .poem-actions button.danger { border-color: rgba(255, 107, 107, 0.45); background: rgba(209, 17, 46, 0.2); color: #ff8787; }
+  .poem-actions button.danger:hover { background: rgba(209, 17, 46, 0.35); color: #fff; }
+
+  .feedback-box { margin-top: 14px; background: rgba(255,255,255,0.04); padding: 12px; border-radius: 12px; border: 1px dashed rgba(255, 215, 0, 0.4); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .feedback-box button { padding: 10px 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.18); background: rgba(7, 11, 20, 0.6); color: #f1f5f9; cursor: pointer; font-size: 0.82em; transition: all 0.2s; text-align: left; }
+  .feedback-box button:hover { background: rgba(255,215,0,0.12); border-color: var(--goud); color: var(--goud); }
+  .feedback-box .full-width { grid-column: span 2; }
+
+  /* CADEAUS & LOOTJES */
+  .gift-group { margin-bottom: 18px; background: rgba(7, 11, 20, 0.45); border-radius: 14px; padding: 14px; border: 1px solid rgba(255,255,255,0.08); }
   .gift-group h4 { font-size: 1.05em; color: var(--goud); margin-bottom: 10px; border-bottom: 1px solid rgba(255, 215, 0, 0.2); padding-bottom: 6px; }
   .gift-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px dashed rgba(255,255,255,0.1); }
   .gift-item:last-child { border-bottom: none; }
-  .gift-item.done { opacity: 0.4; text-decoration: line-through; }
-  .gift-img { width: 50px; height: 50px; border-radius: 8px; object-fit: cover; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 1.5em; cursor: pointer; }
+  .gift-item.done { opacity: 0.45; text-decoration: line-through; }
+  .gift-img { width: 50px; height: 50px; border-radius: 10px; object-fit: cover; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 1.5em; cursor: pointer; }
   .gift-info { flex: 1; min-width: 0; }
   .gift-name { font-weight: 600; font-size: 1em; }
-  .gift-meta { font-size: 0.8em; opacity: 0.7; margin-top: 2px; }
+  .gift-meta { font-size: 0.8em; opacity: 0.75; margin-top: 2px; }
   .gift-check { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--goud); background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--goud); font-weight: bold; transition: all 0.2s; flex-shrink: 0; }
   .gift-check.checked { background: var(--goud); color: #000; }
   .gift-del { background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 1.3em; flex-shrink: 0; }
   .gift-total { text-align: right; padding: 12px 0 0 0; font-weight: bold; font-size: 0.9em; color: var(--goud); border-top: 1px solid rgba(255,255,255,0.1); margin-top: 8px; }
-  .loot-result { background: rgba(255, 215, 0, 0.05); border: 2px solid var(--goud); border-radius: 14px; padding: 16px; margin-top: 14px; box-shadow: 0 0 15px rgba(255,215,0,0.1); }
+  .loot-result { background: rgba(255, 215, 0, 0.06); border: 2px solid var(--goud); border-radius: 14px; padding: 16px; margin-top: 14px; box-shadow: 0 0 18px rgba(255,215,0,0.12); }
   .loot-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
   .loot-item:last-child { border-bottom: none; }
   .loot-item .arrow { color: var(--goud); margin: 0 10px; font-weight: bold; }
-  .toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%) translateY(20px); background: linear-gradient(135deg, var(--groen), #112217); color: var(--goud); padding: 14px 28px; border-radius: 30px; opacity: 0; transition: all 0.3s; pointer-events: none; z-index: 100; font-weight: 600; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid var(--goud); }
+
+  .toast { position: fixed; bottom: 85px; left: 50%; transform: translateX(-50%) translateY(20px); background: linear-gradient(135deg, var(--groen), #0d1f15); color: var(--goud); padding: 13px 26px; border-radius: 30px; opacity: 0; transition: all 0.3s; pointer-events: none; z-index: 100; font-weight: 600; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.6); border: 1px solid var(--goud); }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(4px); }
+
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(5px); }
   .modal-bg.show { display: flex; }
-  .modal { background: #1a2a4a; border-radius: 20px; padding: 24px; max-width: 400px; width: 100%; border: 2px solid var(--goud); box-shadow: 0 0 40px rgba(255, 215, 0, 0.2); max-height: 80vh; overflow-y: auto; }
-  .modal h3 { margin-bottom: 16px; color: var(--goud); font-size: 1.3em; text-align: center; }
+  .modal { background: linear-gradient(180deg, #1b2c4e 0%, #101a30 100%); border-radius: 20px; padding: 24px; max-width: 400px; width: 100%; border: 2px solid var(--goud); box-shadow: 0 0 40px rgba(255, 215, 0, 0.25); max-height: 82vh; overflow-y: auto; }
+  .modal h3 { margin-bottom: 14px; color: var(--goud); font-size: 1.3em; text-align: center; }
   .modal p { margin-bottom: 16px; font-size: 1em; text-align: center; line-height: 1.6; }
-  .feedback-box { margin-top: 16px; background: rgba(255,255,255,0.05); padding: 12px; border-radius: 10px; border: 1px dashed rgba(255, 215, 0, 0.4); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .feedback-box button { padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.4); color: #fff; cursor: pointer; font-size: 0.85em; transition: all 0.2s; }
-  .feedback-box button:hover { background: rgba(255,255,255,0.1); border-color: var(--goud); }
-  .feedback-box .full-width { grid-column: span 2; }
+
+  footer.app-footer {
+    text-align: center;
+    margin-top: 28px;
+    padding: 14px 10px;
+    border-top: 1px solid rgba(255, 215, 0, 0.18);
+    color: rgba(247, 227, 141, 0.65);
+    font-size: 0.78em;
+    letter-spacing: 0.5px;
+  }
+  footer.app-footer span.ver-badge {
+    display: inline-block;
+    background: rgba(255, 215, 0, 0.12);
+    border: 1px solid rgba(255, 215, 0, 0.35);
+    color: var(--goud);
+    padding: 2px 9px;
+    border-radius: 12px;
+    font-weight: 700;
+    margin-left: 6px;
+  }
 </style>
 </head>
 <body>
@@ -100,7 +167,11 @@
 <div id="snow-container"></div>
 
 <div class="container">
-  <header><h1>🎄 Familie Feest App</h1></header>
+  <header>
+    <h1>🎄 Familie Feest App</h1>
+    <div class="subtitle">Samen vieren • Lootjes • Gedichten • Cadeaus</div>
+  </header>
+
   <nav class="tabs">
     <button type="button" class="tab active" data-panel="family"><span class="icon">👨‍👩‍👧‍👦</span>Gezin</button>
     <button type="button" class="tab" data-panel="calendar"><span class="icon">📅</span>Kalender</button>
@@ -109,26 +180,29 @@
     <button type="button" class="tab" data-panel="gifts"><span class="icon">🎁</span>Cadeaus</button>
   </nav>
 
+  <!-- TAB 1: GEZIN -->
   <div id="family" class="panel active">
     <div class="card">
       <h3>👨‍👩‍👧‍👦 Gezinsleden</h3>
       <div class="row">
         <input id="memberName" placeholder="Naam gezinslid *">
-        <input id="memberAge" type="number" placeholder="Leeftijd" style="max-width:100px;">
+        <input id="memberAge" type="number" placeholder="Leeftijd" style="max-width:110px;">
       </div>
       <button type="button" class="primary" onclick="addMember()">➕ Toevoegen</button>
       <div class="person-chips" id="memberChips"></div>
     </div>
   </div>
 
+  <!-- TAB 2: KALENDER -->
   <div id="calendar" class="panel">
     <div class="card">
       <h3>📅 Adventskalender</h3>
-      <p style="font-size:0.85em; opacity:0.7; margin-bottom:12px;" id="calInfo"></p>
+      <p style="font-size:0.85em; opacity:0.75; margin-bottom:12px;" id="calInfo"></p>
       <div class="calendar" id="calendarGrid"></div>
     </div>
   </div>
 
+  <!-- TAB 3: LOOTJES -->
   <div id="lootjes" class="panel">
     <div class="card">
       <h3>🎲 Lootjes trekken</h3>
@@ -139,12 +213,13 @@
     </div>
   </div>
 
+  <!-- TAB 4: GEDICHT GENERATOR -->
   <div id="poem" class="panel">
     <div class="card">
       <h3>📝 Gedicht Generator</h3>
-      <select id="poemPerson" onchange="fillPoemFromPerson()" style="margin-bottom:10px;"><option value="">— Kies een lid —</option></select>
+      <select id="poemPerson" onchange="fillPoemFromPerson()" style="margin-bottom:8px;"><option value="">— Kies een lid uit de lijst —</option></select>
       
-      <input id="poemName" placeholder="Naam *">
+      <input id="poemName" placeholder="Naam ontvanger *">
       
       <div class="row">
         <select id="poemGender">
@@ -158,14 +233,37 @@
       </div>
       
       <div class="row">
-        <input id="poemHobby" placeholder="Hobby (bijv. padel, koken)">
+        <input id="poemHobby" placeholder="Hobby (bijv. padel, koken, lezen)">
         <input id="poemTrait" placeholder="Eigenschap (bijv. geduldig, lief)">
       </div>
-      <input id="poemJoke" placeholder="Kort weetje (bijv. bal in de boom geslagen)">
+
+      <div class="row">
+        <input id="poemWork" placeholder="Werk / studie (optioneel)">
+        <input id="poemFood" placeholder="Favoriet eten/drinken (optioneel)">
+      </div>
+
+      <input id="poemJoke" placeholder="Grappig weetje of herinnering (optioneel)">
+      <input id="poemGiftHint" placeholder="Subtiele cadeautip (optioneel, bijv. iets warms, voor op reis)">
       
-      <label style="font-size:0.85em; display:block; margin-top:12px; margin-bottom:4px;">Kies een stijl:</label>
+      <label class="field-label">Kies een stijl:</label>
       <div class="style-grid" id="styleGrid"></div>
-      <button type="button" class="primary" onclick="generatePoem()">✨ Genereer</button>
+
+      <label class="field-label">Lengte van het gedicht:</label>
+      <div class="length-grid" id="lengthGrid">
+        <button type="button" class="len-btn" data-len="short" onclick="selectLength('short')">⚡ Kort (3 coupletten)</button>
+        <button type="button" class="len-btn active" data-len="medium" onclick="selectLength('medium')">📜 Standaard (5)</button>
+        <button type="button" class="len-btn" data-len="long" onclick="selectLength('long')">👑 Uitgebreid (7)</button>
+      </div>
+
+      <div class="toggle-row">
+        <span>🏷️ Couplet-nummers tonen in het gedicht</span>
+        <input type="checkbox" id="showCoupletHeaders" checked onchange="renderPoem()">
+      </div>
+
+      <div class="row">
+        <button type="button" class="primary" onclick="generatePoem()">✨ Genereer gedicht</button>
+        <button type="button" class="secondary" style="margin-top:12px; flex:0 0 auto;" onclick="clearPoemForm()">🧹 Velden wissen</button>
+      </div>
       
       <div id="poemOutput" style="display:none;">
         <div class="poem-container">
@@ -175,20 +273,15 @@
         <div class="poem-actions">
           <button type="button" onclick="copyPoem()">📋 Kopieer</button>
           <button type="button" onclick="sharePoem()">📤 Deel</button>
+          <button type="button" class="danger" onclick="clearPoemOutput()">🗑️ Wis gedicht</button>
         </div>
         
-        <div class="feedback-box">
-          <div class="full-width" style="font-size:0.85em; color:#ccc; margin-bottom:4px;">Wat wil je aanpassen?</div>
-          <button type="button" onclick="changePart('start')">Couplet 1 (Opening)</button>
-          <button type="button" onclick="changePart('hobby')">Couplet 2 (Hobby)</button>
-          <button type="button" onclick="changePart('trait')">Couplet 3 (Eigenschap)</button>
-          <button type="button" id="jokeFeedbackBtn" onclick="changePart('joke')" style="display:none;">Couplet 4 (Weetje)</button>
-          <button type="button" id="slotFeedbackBtn" onclick="changePart('slot')" class="full-width">Couplet 5 (Afsluiter)</button>
-        </div>
+        <div class="feedback-box" id="feedbackButtons"></div>
       </div>
     </div>
   </div>
 
+  <!-- TAB 5: CADEAUS -->
   <div id="gifts" class="panel">
     <div class="card">
       <h3>➕ Cadeau toevoegen</h3>
@@ -221,13 +314,17 @@
       <div id="giftList"></div>
     </div>
   </div>
+
+  <footer class="app-footer">
+    🎄 Familie Feest App <span class="ver-badge">v2.0</span>
+  </footer>
 </div>
 
 <div class="toast" id="toast"></div>
 <div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()"><div class="modal" id="modalContent"></div></div>
 
 <script>
-// --- TABBLADEN DIRECT KOPPELEN (OOK ALS FIREBASE OFFLINE IS) ---
+// --- TABBLADEN DIRECT KOPPELEN ---
 document.querySelectorAll('.tab').forEach(tab => {
   tab.addEventListener('click', () => {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -240,14 +337,14 @@ document.querySelectorAll('.tab').forEach(tab => {
 
 // --- SNEEUW EFFECT ---
 const snowContainer = document.getElementById('snow-container');
-for (let i = 0; i < 40; i++) {
+for (let i = 0; i < 35; i++) {
   const snowflake = document.createElement('div');
   snowflake.className = 'snowflake';
   snowflake.innerHTML = '❄';
   snowflake.style.left = Math.random() * 100 + 'vw';
-  snowflake.style.animationDuration = Math.random() * 3 + 2 + 's';
-  snowflake.style.opacity = Math.random() * 0.5 + 0.3;
-  snowflake.style.fontSize = Math.random() * 10 + 10 + 'px';
+  snowflake.style.animationDuration = Math.random() * 4 + 3 + 's';
+  snowflake.style.opacity = Math.random() * 0.4 + 0.2;
+  snowflake.style.fontSize = Math.random() * 9 + 9 + 'px';
   snowContainer.appendChild(snowflake);
 }
 
@@ -280,6 +377,7 @@ let openedDoors = JSON.parse(localStorage.getItem('ffa_doors') || '[]');
 let gifts = JSON.parse(localStorage.getItem('ffa_gifts') || '[]');
 let lootjes = JSON.parse(localStorage.getItem('ffa_lootjes') || '{}');
 let selectedStyle = 'classic';
+let selectedLength = 'medium';
 let lastPoemData = null;
 let currentGiftImage = null;
 
@@ -384,7 +482,7 @@ function renderMembers() {
   const curPoem = poemPerson.value;
   const curGift = giftFor.value;
 
-  poemPerson.innerHTML = '<option value="">— Kies een lid —</option>' +
+  poemPerson.innerHTML = '<option value="">— Kies een lid uit de lijst —</option>' +
     members.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
   giftFor.innerHTML = '<option value="">— Voor wie? —</option>' +
     members.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`).join('');
@@ -403,7 +501,7 @@ function renderCalendar() {
   const grid = document.getElementById('calendarGrid');
   const info = document.getElementById('calInfo');
   grid.innerHTML = '';
-  info.textContent = currentDay === 0 ? 'Begint op 1 december.' : `${currentDay} december • ${openedDoors.length} geopend`;
+  info.textContent = currentDay === 0 ? 'Begint op 1 december.' : `${currentDay} december • ${openedDoors.length} van 24 geopend`;
   for (let day = 1; day <= 24; day++) {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -498,14 +596,28 @@ function revealLootje(giver, receiver) {
   showModal(`<h3>🎲 Lootje van ${giver}</h3><p style="font-size:1.2em; margin:20px 0;">Jij hebt getrokken:<br><strong style="color:var(--goud); font-size:1.5em;">🎁 ${receiver}</strong></p><button type="button" class="primary" onclick="closeModal()">Sluiten</button>`);
 }
 
-// --- VERBETERDE GEDICHT GENERATOR ---
+// ==========================================
+// UITGEBREIDE GEDICHT GENERATOR v2.0
+// ==========================================
 const POEM_STYLES = [
   { id: 'classic', label: 'Klassiek', em: '📜' },
   { id: 'funny', label: 'Grappig', em: '😂' },
-  { id: 'witty', label: 'Scherp & Geestig', em: '😏' },
+  { id: 'roast', label: 'Plagend / Roast', em: '🔥' },
   { id: 'warm', label: 'Warm & Lief', em: '❤️' },
-  { id: 'short', label: 'Kort & Krachtig', em: '⚡' }
+  { id: 'poetic', label: 'Sprookjesachtig', em: '✨' },
+  { id: 'rap', label: 'Rap & Ritme', em: '🎤' }
 ];
+
+const COUPLET_TITLES = {
+  start: 'Opening',
+  hobby: 'Hobby & Passie',
+  work: 'Werk & Bezigheden',
+  trait: 'Karakter',
+  food: 'Lekkers & Genieten',
+  joke: 'Bijzonder Weetje',
+  hint: 'Cadeau-hint',
+  slot: 'Afsluiter'
+};
 
 function initStyleGrid() {
   const grid = document.getElementById('styleGrid');
@@ -517,17 +629,30 @@ function initStyleGrid() {
   `).join('');
 }
 
+function selectLength(len) {
+  selectedLength = len;
+  document.querySelectorAll('.len-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.len === len);
+  });
+  if (lastPoemData) {
+    lastPoemData.length = len;
+    updateFeedbackButtons();
+    renderPoem();
+  }
+}
+
 function selectStyle(id) {
   selectedStyle = id;
   initStyleGrid();
   if (lastPoemData) {
     lastPoemData.style = id;
-    lastPoemData.parts.start = pickRandom(buildCoupletOptions('start', lastPoemData), lastPoemData.parts.start);
-    lastPoemData.parts.hobby = pickRandom(buildCoupletOptions('hobby', lastPoemData), lastPoemData.parts.hobby);
-    lastPoemData.parts.trait = pickRandom(buildCoupletOptions('trait', lastPoemData), lastPoemData.parts.trait);
-    lastPoemData.parts.joke = lastPoemData.joke ? pickRandom(buildCoupletOptions('joke', lastPoemData), lastPoemData.parts.joke) : '';
-    lastPoemData.parts.slot = pickRandom(buildCoupletOptions('slot', lastPoemData), lastPoemData.parts.slot);
+    Object.keys(lastPoemData.parts).forEach(key => {
+      if (lastPoemData.parts[key]) {
+        lastPoemData.parts[key] = pickRandom(buildCoupletOptions(key, lastPoemData), lastPoemData.parts[key]);
+      }
+    });
     renderPoem();
+    showToast('🎨 Stijl aangepast!');
   }
 }
 
@@ -535,6 +660,25 @@ function fillPoemFromPerson() {
   const id = parseInt(document.getElementById('poemPerson').value);
   const m = members.find(x => x.id === id);
   if (m) document.getElementById('poemName').value = m.name;
+}
+
+function clearPoemForm() {
+  document.getElementById('poemPerson').value = '';
+  document.getElementById('poemName').value = '';
+  document.getElementById('poemHobby').value = '';
+  document.getElementById('poemTrait').value = '';
+  document.getElementById('poemWork').value = '';
+  document.getElementById('poemFood').value = '';
+  document.getElementById('poemJoke').value = '';
+  document.getElementById('poemGiftHint').value = '';
+  showToast('🧹 Invoervelden gewist');
+}
+
+function clearPoemOutput() {
+  lastPoemData = null;
+  document.getElementById('poemText').value = '';
+  document.getElementById('poemOutput').style.display = 'none';
+  showToast('🗑️ Gedicht gewist');
 }
 
 function pickRandom(arr, current) {
@@ -545,64 +689,91 @@ function pickRandom(arr, current) {
   do {
     choice = arr[Math.floor(Math.random() * arr.length)];
     guard++;
-  } while (choice === current && guard < 20);
+  } while (choice === current && guard < 25);
   return choice;
 }
 
 function buildCoupletOptions(type, d) {
-  const { name, subj, poss, obj, isMale, event, hobby, trait, joke, style } = d;
+  const { name, subj, poss, obj, isMale, event, hobby, trait, work, food, joke, giftHint, style } = d;
   const isSint = event === 'sint';
-  const occasion = isSint ? 'pakjesavond' : 'de kerstdagen';
-  const isFunnyOrWitty = style === 'funny' || style === 'witty';
+  const isFunny = style === 'funny';
+  const isRoast = style === 'roast';
+  const isPoetic = style === 'poetic';
+  const isRap = style === 'rap';
+  const isWarm = style === 'warm';
 
-  const vFind = 'vindt';
   const vBe = 'is';
+  const vFind = 'vindt';
   const vGo = 'gaat';
   const vStand = 'staat';
+  const vKeep = 'houdt';
 
+  // 1. OPENING
   if (type === 'start') {
-    if (style === 'short') {
+    if (isRap) {
       return isSint
         ? [
-            `Lieve ${name}, het is weer zo ver,\nSint en Piet staan voor de deur klaar met een verrassing voor jou!`,
-            `Beste ${name}, geen lange verhalen vandaag,\nSint en Piet hebben iets moois voor je uitgezocht!`
+            `Yo ${name}, luister even naar deze beat,\nSint en Piet zijn in de stad en vergeten jou niet.\nDe zak staat klaar en het rijm staat strak,\ndus leun achterover op je gemak!`,
+            `Check de mic voor ${name}, het is weer vijf december,\nde maan schijnt helder, warmer dan in november.\nSint heeft geschreven op een gouden blad,\nspeciaal voor jou, onze grootste schat!`
           ]
         : [
-            `Lieve ${name}, de lichtjes branden weer warm,\nonder de kerstboom ligt iets moois voor jou klaar!`,
-            `Beste ${name}, fijne kerstdagen gewenst,\nmet een klein pakje speciaal voor jou!`
+            `Yo ${name}, de kerstboom knippert op de maat,\nterwijl de Kerstman met een dikke zak voor je staat.\nGeen standaard kaartje maar een echte rhyme,\nwant met jou vieren we de mooiste time!`,
+            `Check de lichtjes, het is kerst in de tent,\nvoor ${name}, die door iedereen wordt verwend.\nZet de muziek maar aan, pak wat lekkers erbij,\nwant dit couplet begint speciaal voor jij!`
           ];
     }
 
-    if (isFunnyOrWitty) {
+    if (isRoast) {
+      return isSint
+        ? [
+            `Lieve ${name}, schrik niet van dit papier,\nSint en Piet twijfelden even of we wel kwamen hier.\nIn het grote boek stonden nogal wat streepjes,\nmaar vooruit: we geven je toch maar een paar greepjes!`,
+            `Hoor eens ${name}, zet je ego maar even opzij,\nwant Sint en Piet hebben eindelijk tijd voor jou erbij.\nNa lang overleg tussen mijter en staf,\nbesloten we toch dat je een pakje verdiend had — net aan, paf!`
+          ]
+        : [
+            `Beste ${name}, tussen alle glanzende kerstballen,\nmoest er ook voor jou nog iets onder de boom vallen.\nDe Kerstman keek twee keer op zijn lijst,\nen dacht: vooruit, ${subj} is dit jaar genoeg geprezen en geprijst!`,
+            `Lieve ${name}, de kaarsjes branden en de boom staat recht,\nmaar over jouw gedrag is dit jaar heel wat gezegd.\nGelukkig is het kerst, de tijd van vergeven,\ndus mag je dit pakje straks toch openen, heel even!`
+          ];
+    }
+
+    if (isFunny) {
       return isSint
         ? [
             `Lieve ${name}, ga maar even rustig zitten,\nwant Sint en Piet zaten bijna over jou te pitten.\nGelukkig werden we op tijd weer wakker,\nvoor jou, onze favoriete feestmakker!`,
-            `Hoor eens ${name}, zet je schrap voor het grote moment,\nwant Sint dacht even dat jij al lang was verwend.\nToch vonden we nog net een plekje in de zak,\nvoor een persoon met een heel eigen pak!`,
-            `Beste ${name}, geen flauwekul of gezeur,\nSint en Piet staan weer voor je deur.\nMet een knipoog, wat pepernoten en een rijm,\nhopen we dat dit gedicht voor jou is fijn!`
+            `Beste ${name}, geen flauwekul of gezeur,\nSint en Piet staan eindelijk weer voor je deur.\nMet een knipoog, pepernoten en een vers rijm,\nhopen we dat deze avond voor jou zal zijn!`
           ]
         : [
-            `Lieve ${name}, de kerstboom staat weer te stralen,\nmaar de Kerstman kon zijn sleutel bijna niet halen.\nGelukkig kwam het op het laatste nippertje goed,\nen staat dit pakje voor jou onder de voet!`,
-            `Beste ${name}, tussen alle ballen en lichtjes,\nzetten we even de toon met een paar gedichtjes.\nGeen stress over de kalkoen of het eten,\nwant dit cadeautje zul je vast niet vergeten!`
+            `Lieve ${name}, de kerstboom staat weer te stralen,\nmaar de Kerstman kon zijn slee bijna niet halen.\nGelukkig kwam het op het laatste nippertje goed,\nen staat dit pakje voor jou onder de voet!`,
+            `Beste ${name}, tussen alle ballen en lichtjes,\nzetten we de toon met een paar vrolijke gedichtjes.\nGeen stress over het eten of de gangen,\nwant naar dit cadeautje zul je vast verlangen!`
           ];
     }
 
-    if (style === 'warm') {
+    if (isPoetic) {
       return isSint
         ? [
-            `Lieve ${name}, wat is het fijn om samen te zijn,\nmet de geur van pepernoten en wat kaarsenschijn.\nSint en Piet hebben aan jou gedacht,\nmet een pakje dat speciaal op jou wacht.`,
-            `Voor lieve ${name}, met een warm gebaar,\nhet is weer pakjesavond, het mooiste moment van het jaar.\nMet zorg en aandacht voor jou uitgezocht,\nhebben we dit cadeautje meegebracht.`
+            `Als de maan haar zilveren licht over de daken spreidt,\nen de wind door de kale bomen glijdt,\ndan weet ${name}: de Sint is weer in het land,\nmet een warm geschenk en een gulzige hand.`,
+            `In het schijnsel van kaarsen en sterrenpracht,\nheeft Sint in het diepst van de winternacht,\njouw naam in gouden letters opgeschreven,\nom jou vanavond iets bijzonders te geven.`
           ]
         : [
-            `Lieve ${name}, wat is het fijn om samen te zijn,\nmet de lichtjes aan en de kerstsfeer zo klein en fijn.\nJuist in deze dagen vol warmte en aandacht,\nligt dit cadeautje voor jou te wachten.`,
-            `Lieve ${name}, de dagen worden korter en kouder,\nmaar samen voelt de warmte alleen maar trouwer.\nMet een glimlach en een kerstgroet erbij,\nstaat dit pakje nu klaar voor jou, heel blij.`
+            `Wanneer de winterstilte over de straten daalt,\nen elke kerstlichtje als een kleine ster straalt,\ndan klinkt er warmte in huis voor lieve ${name},\nwant deze feestdagen vieren we het mooist samen.`,
+            `Onder een deken van twinkelend kerstlicht,\nschijnt er vanavond een vriendelijk gezicht.\nVoor ${name} ligt er een klein geheim klaar,\nals lichtpuntje aan het einde van het jaar.`
+          ];
+    }
+
+    if (isWarm) {
+      return isSint
+        ? [
+            `Lieve ${name}, wat is het fijn om samen te zijn,\nmet de geur van pepernoten en wat kaarsenschijn.\nSint en Piet hebben met liefde aan jou gedacht,\nmet een pakje dat speciaal op jou wacht.`,
+            `Voor lieve ${name}, met een warm gebaar,\nhet is weer pakjesavond, het mooiste feest van het jaar.\nMet zorg en aandacht voor jou uitgezocht,\nhebben we dit cadeautje meegebracht.`
+          ]
+        : [
+            `Lieve ${name}, wat is het fijn om samen te zijn,\nmet de lichtjes aan en de kerstsfeer zo warm en fijn.\nJuist in deze dagen vol rust en aandacht,\nligt dit cadeautje voor jou te wachten.`,
+            `Lieve ${name}, buiten wordt het steeds wat kouder,\nmaar samen aan tafel voelt de band alleen maar trouwer.\nMet een glimlach en een warme groet erbij,\nstaat dit pakje nu klaar voor jou, heel blij.`
           ];
     }
 
     return isSint
       ? [
           `Lieve ${name}, het is weer zo ver,\nde lichtjes fonkelen als een ster.\nSint en Piet zijn weer op pad,\nmet een zak vol moois voor wat je nog niet had.`,
-          `Beste ${name}, luister goed,\nnaar wat Sint en Piet jou zeggen moet.\nHet hele jaar is er op jou gelet,\nen daarom is dit pakje hier neergezet.`,
-          `Lieve ${name}, daar zijn we dan weer,\nhet is tijd voor pakjesavond en een gezellige sfeer.\nIn het grote boek stond jouw naam vet gedrukt,\nen daarom is dit gedicht nu al gelukt!`
+          `Beste ${name}, luister goed,\nnaar wat Sint en Piet jou zeggen moet.\nHet hele jaar is er op jou gelet,\nen daarom is dit pakje hier neergezet.`
         ]
       : [
           `Lieve ${name}, het is weer kerstmis in huis,\nde kaarsjes branden en het is gezellig thuis.\nOnder de boom met glanzende ballen,\nligt iets moois dat hopelijk goed zal vallen.`,
@@ -610,75 +781,126 @@ function buildCoupletOptions(type, d) {
         ];
   }
 
+  // 2. HOBBY
   if (type === 'hobby') {
     const h = hobby || (isSint ? 'gezelligheid' : 'de feestdagen');
-    if (isFunnyOrWitty) {
+    if (isRoast) {
       return [
-        `Zodra het over ${h} gaat, vergeet ${subj} de tijd,\nen raakt de rest van het huis soms een beetje kwijt.\nGeen nood, we snappen het helemaal goed,\nzolang het maar leuk blijft en niet uit de hand moet!`,
-        `Als het op ${h} aankomt, is ${name} niet te stoppen,\ndaar kan zomaar niemand hier aan tippen.\nUrenlang is ${subj} ermee in de weer,\nen het verveelt ${obj} werkelijk geen enkele keer!`,
-        `Als ${h} op het programma staat,\nweet iedereen hier al hoe laat.\nVol enthousiasme duikt ${subj} er meteen in,\nen dat maakt het feest alleen maar meer win-win!`
+        `Zodra het woord ${h} valt, is er geen houden meer aan,\ndan laat ${name} alles uit ${poss} handen slaan.\nDe rest van de wereld mag dan even wachten,\nwant ${h} beheerst al ${poss} dagelijkse gedachten!`,
+        `Als het over ${h} gaat, kent ${name} geen maat,\nen vertelt ${subj} erover van vroeg tot laat.\nOf iedereen het wil horen doet er weinig toe,\nwant ${name} wordt van ${h} werkelijk nooit moe!`
       ];
     }
-
+    if (isFunny || isRap) {
+      return [
+        `Zodra het over ${h} gaat, vergeet ${subj} de tijd,\nen raakt de rest van het huis soms een beetje kwijt.\nGeen nood, we snappen het helemaal goed,\nzolang het maar leuk blijft en niet uit de hand moet!`,
+        `Als ${h} op het programma staat,\nweet iedereen hier meteen hoe laat.\nVol enthousiasme duikt ${subj} er direct in,\nen dat maakt het leven alleen maar meer win-win!`
+      ];
+    }
     return [
       `Want iedereen weet hoe dol ${subj} ${vBe},\nop ${h}, waar men ${obj} meteen aan herkent.\nZodra ${subj} even een vrij moment ${vFind},\nis dat waar ${subj} zich graag mee ${vGo} verbinden.`,
-      `Met veel plezier en volle overgave,\nis ${h} voor ${obj} een fijne gave.\nDat valt ook tijdens deze dagen op,\nwant wat ${subj} doet, dat is altijd top!`,
-      `Of het nu druk is of rustig aan,\nmet ${h} kan ${subj} altijd vooruitgaan.\nHet geeft ${obj} energie, plezier en kracht,\nprecies zoals dat hoort in de feestnacht.`
+      `Met veel plezier en volle overgave,\nis ${h} voor ${obj} een fijne gave.\nDat valt ook tijdens deze dagen op,\nwant wat ${subj} doet, dat is altijd top!`
     ];
   }
 
+  // 3. WERK / DAGELIJKSE BEZIGHEID
+  if (type === 'work') {
+    const w = work || 'alle drukte van het jaar';
+    if (isRoast) {
+      return [
+        `En dan hebben we het nog niet eens over ${w} gehad,\nwaar ${name} soms drukker mee lijkt dan een drukke stad.\nAltijd bezig, regelend en vol met plannen,\nmaar vanavond mag de boog eindelijk eens ontspannen!`,
+        `Bij ${w} denkt men vast: wat een serieuze kracht,\nterwijl wij hier weten hoe hard ${name} soms lacht.\nToch petje af voor hoe ${subj} zich erdoorheen slaat,\nook als de wekker weer veel te vroeg afgaat!`
+      ];
+    }
+    return [
+      `Ook bij ${w} zet ${name} zich altijd in,\nmet aandacht, inzet en een frisse zin.\nHet jaar vloog voorbij met alles wat er speelde,\nterwijl ${subj} zich geen moment verveelde.`,
+      `Tussen ${w} en alle plannen door,\ngaat ${name} er altijd helemaal voor.\nJuist daarom is het extra fijn,\ndat we vanavond lekker samen zijn.`
+    ];
+  }
+
+  // 4. EIGENSCHAP
   if (type === 'trait') {
     const t = trait || 'gezellig';
-    if (isFunnyOrWitty) {
+    if (isRoast) {
+      return [
+        `Dat ${subj} zo ${t} ${vBe}, valt natuurlijk direct op,\nmeestal hartstikke handig, en soms ook best top.\nAl moeten we er af en toe wel om grijnzen,\nwant ${name} zal voor een eigen mening nooit terugdeinzen!`,
+        `Iedereen kent ${obj} als ontzettend ${t},\nen eerlijk is eerlijk: dat klopt ook wel echt.\nSoms een tikkeltje eigenwijs op ${poss} tijd,\nmaar precies daarom willen we ${obj} voor geen goud kwijt!`
+      ];
+    }
+    if (isFunny || isRap) {
       return [
         `Dat ${subj} zo ${t} ${vBe}, valt natuurlijk direct op,\nmeestal hartstikke fijn, en soms ook best top.\nWant zonder dat trekje was het hier wat stiller,\nnu is het tenminste een stuk levendiger en wilder!`,
         `En laten we eerlijk zijn over dat ${t} zijn,\ndat maakt het gezelschap met ${obj} extra fijn.\nSoms met een knipoog, soms met een lach,\nzo zie je ${obj} graag elke dag!`
       ];
     }
-
     return [
       `Daarnaast is ${name} ontzettend ${t},\ndat maakt het samen zijn zo prettig en echt.\nAltijd klaar voor een praatje of een lach,\ndat waardeert iedereen elke dag.`,
       `Wat ${obj} zo bijzonder maakt is dat ${subj} zo ${t} ${vBe},\neen eigenschap waar iedereen ${obj} meteen aan herkent.\nVoor elkaar ${vStand} ${subj} altijd klaar,\ndat maakt ${obj} goud waard, het hele jaar!`
     ];
   }
 
-  if (type === 'joke') {
+  // 5. ETEN / DRINKEN
+  if (type === 'food') {
+    const f = food || (isSint ? 'pepernoten en warme chocomel' : 'een goed gevuld kerstdiner');
     return [
-      `En dan nog even over ${joke},\ndaar wordt hier nog steeds flink om gelachen, oké?\nZelfs wij konden het bijna niet geloven,\ndat zoiets gebeurt, hier beneden of boven!`,
-      `We kunnen het natuurlijk niet laten gaan,\nzonder even stil te staan bij ${joke}, heel spontaan.\nEen mooi verhaal voor aan de tafel vanavond,\nwaar ${poss} naam nog lang mee wordt gekroond!`,
-      `En laten we eerlijk zijn over ${joke},\ndat blijft nog jarenlang een legende, oké?\nHet zit nu voorgoed in ons collectieve geheugen,\nmet een glimlach en een knipoog op het verheugen!`
+      `En als er ${f} op tafel komt te staan,\ndan zie je bij ${name} meteen de oogjes aangaan.\nDaar zegt ${subj} namelijk zelden nee tegen,\nzo’n genietmoment is altijd een zegen!`,
+      `Of het nu feest is of een gewone dag,\nmet ${f} tover je bij ${obj} direct een glimlach.\nWant van lekker eten en drinken ${vKeep} ${subj} wel,\ndat hoort bij ${name} als een klok bij een bel!`
     ];
   }
 
+  // 6. WEETJE
+  if (type === 'joke') {
+    const j = joke || 'iets waar we nog lang om moesten lachen';
+    if (isRoast) {
+      return [
+        `En dan nog even over ${j},\ndacht je echt dat we dat vergeten waren, oké?\nHet staat met uitroeptekens in ons boek genoteerd,\nen wordt bij elk familiefeest weer breed geëerd!`,
+        `We moeten natuurlijk nog even terug naar ${j},\neen hoogtepunt waar ${name} zelf het hardst om zei: "O jee!"\nZelfs in Spanje en op de Noordpool lag men dubbel,\nwat een legendarisch moment zonder enige bubbel!`
+      ];
+    }
+    return [
+      `En dan nog even over ${j},\ndaar wordt hier nog steeds flink om gelachen, oké?\nZelfs wij konden het bijna niet geloven,\ndat zoiets gebeurt, hier beneden of boven!`,
+      `We kunnen het natuurlijk niet laten gaan,\nzonder even stil te staan bij ${j}, heel spontaan.\nEen mooi verhaal voor aan de tafel vanavond,\nwaar ${poss} naam nog lang mee wordt gekroond!`
+    ];
+  }
+
+  // 7. CADEAU-HINT
+  if (type === 'hint') {
+    const gh = giftHint || 'iets dat heel goed bij jou past';
+    return [
+      `Wat er in dit pakje zit, houden we nog even klein,\nmaar een kleine tip mag er natuurlijk wel zijn.\nDenk aan ${gh}, dat brengt je op het spoor,\nen nu gauw verder, want de spanning loopt op hoor!`,
+      `Voordat je het papier er zo meteen af mag trekken,\nwillen we alvast een klein tipje van de sluier dekken.\nHet heeft iets te maken met ${gh},\ndus kijk maar snel of je al weet wat het is!`
+    ];
+  }
+
+  // 8. AFSLUITER
   if (type === 'slot') {
-    if (style === 'short') {
+    if (isRap) {
       return isSint
         ? [
-            `Scheur het papier er nu maar af,\nveel plezier met dit cadeau dat Sint en Piet je gaf!`,
-            `Pak het snel uit, we zijn benieuwd naar je gezicht,\nveel plezier ermee, tot zover dit gedicht!`
+            `De beat stopt hier, het rijm is klaar,\nscheur dat papier eraf, het moment is daar.\nVeel plezier met wat Sint en Piet je gaf,\ndikke groet uit Spanje, en nu het lint eraf!\n\nGroeten van Sint en Piet`,
+            `Tijd om te knallen en het pakje open te maken,\nwant deze verrassing gaat jou zeker raken.\nGeniet van pakjesavond, proost op het feest,\ndit was jouw rap — tot volgend jaar weer geweest!\n\nLiefs van Sint en Piet`
           ]
         : [
-            `Pak het cadeautje nu maar snel open,\nwe hopen dat je er heel blij mee zult lopen!`,
-            `Fijne kerstdagen en veel plezier met dit pakje,\nonder de boom vandaan, recht uit het zakje!`
+            `De beat stopt hier, de kerstboom knippert mee,\npak het snel uit en zeg daarna maar "olée!"\nFijne kerstdagen samen en een knallend nieuwjaar,\ndit cadeau ligt nu helemaal klaar!\n\nFijne kerstdagen`,
+            `Tijd om te scheuren, het lint mag eraf,\nkijk maar snel wat de Kerstman je gaf.\nGeniet van de avond, het eten en de sfeer,\nwij proosten op jou — keer op keer!`
           ];
     }
 
-    if (isFunnyOrWitty) {
+    if (isRoast) {
       return isSint
         ? [
-            `Genoeg gerijmd, het is tijd voor het echte werk,\nscheur het papier eraf, al ben je nog zo sterk.\nPak het uit voor iemand anders het inpikt,\nwant Sint en Piet hebben dit speciaal voor jou gestrikt!\n\nGroeten van Sint en Piet`,
-            `Nu is het moment daar om uit te pakken,\nzonder langer nog over woorden te hakken.\nVeel plezier met wat erin zit verstopt,\nen maak er een avond van die nergens op stopt!\n\nLiefs van Sint en Piet`
+            `Genoeg geplaagd, het is tijd voor het echte werk,\nscheur het papier eraf, al ben je nog zo sterk.\nPak het uit voordat iemand anders het inpikt,\nwant Sint en Piet hebben dit speciaal voor jou gestrikt!\n\nGroeten van Sint en Piet`,
+            `We laten je nu niet langer meer zweten,\nwant dit cadeautje zul je vast niet vergeten.\nVeel plezier ermee, maak er een mooie avond van,\nen denk eraan: Sint ziet alles, dus gedraag je voortaan dan!\n\nLiefs van Sint en Piet`
           ]
         : [
-            `Pak het nu uit voor de kerstkransjes op zijn,\nwant met dit cadeautje wordt het pas echt fijn.\nGeniet van de gezelligheid en het lekkere eten,\nwe hopen dat je dit moment nooit zult vergeten!\n\nFijne kerstdagen gewenst`,
-            `Genoeg gepraat, tijd om het lintje los te maken,\nwant deze kerst kan zomaar nog mooier raken.\nVeel plezier met dit cadeau, groot of klein,\nhet allerbeste voor het nieuwe jaar mag er zijn!`
+            `Genoeg geplaagd onder de kerstboom vandaag,\nscheur het papier eraf, we zijn benieuwd naar je vraag.\nVeel plezier met wat erin zit verstopt,\nen maak er een kerst van die nergens op stopt!\n\nFijne kerstdagen gewenst`,
+            `Pak het nu uit voor de kerstkransjes op zijn,\nwant met dit cadeautje wordt je humeur weer helemaal fijn.\nGeniet van de gezelligheid en het lekkere eten,\nwe hopen dat je dit moment nooit zult vergeten!`
           ];
     }
 
     return isSint
       ? [
           `Genoeg gerijmd, het is tijd voor het echte werk,\nscheur het papier eraf, al ben je nog zo sterk.\nVeel plezier met wat erin zit verstopt,\nen maak er een feest van dat nergens op stopt!\n\nGroeten van Sint en Piet`,
-          `Nu is het moment daar om uit te pakken,\nzonder langer nog over woorden te hakken.\nGeniet van ${occasion} met iedereen om je heen,\nen veel plezier met dit cadeau, dat wensen wij meteen!\n\nLiefs van Sint en Piet`
+          `Nu is het moment daar om uit te pakken,\nzonder langer nog over woorden te hakken.\nGeniet van pakjesavond met iedereen om je heen,\nen veel plezier met dit cadeau, dat wensen wij meteen!\n\nLiefs van Sint en Piet`
         ]
       : [
           `Onder de fonkelende lichtjes mag het nu open,\nwe hopen dat je er heel blij mee zult lopen.\nFijne kerstdagen samen en een goed nieuwjaar,\nmet veel warmte en geluk voor elkaar!\n\nWarme kerstgroet`,
@@ -686,6 +908,24 @@ function buildCoupletOptions(type, d) {
         ];
   }
   return [];
+}
+
+function getActiveCoupletKeys(d) {
+  if (!d) return [];
+  if (d.length === 'short') {
+    return ['start', 'hobby', 'slot'];
+  }
+  if (d.length === 'long') {
+    return ['start', 'hobby', 'work', 'trait', 'food', 'joke', 'hint', 'slot'];
+  }
+  // medium (standaard)
+  const keys = ['start', 'hobby', 'trait'];
+  if (d.work) keys.push('work');
+  if (d.food) keys.push('food');
+  if (d.joke) keys.push('joke');
+  if (d.giftHint) keys.push('hint');
+  keys.push('slot');
+  return keys;
 }
 
 function generatePoem() {
@@ -696,7 +936,10 @@ function generatePoem() {
   const event = document.getElementById('poemEvent').value;
   const hobby = document.getElementById('poemHobby').value.trim();
   const trait = document.getElementById('poemTrait').value.trim();
+  const work = document.getElementById('poemWork').value.trim();
+  const food = document.getElementById('poemFood').value.trim();
   const joke = document.getElementById('poemJoke').value.trim();
+  const giftHint = document.getElementById('poemGiftHint').value.trim();
   const isMale = gender === 'man';
 
   lastPoemData = {
@@ -708,22 +951,38 @@ function generatePoem() {
     event,
     hobby,
     trait,
+    work,
+    food,
     joke,
+    giftHint,
     style: selectedStyle,
+    length: selectedLength,
     parts: {}
   };
 
-  lastPoemData.parts.start = pickRandom(buildCoupletOptions('start', lastPoemData));
-  lastPoemData.parts.hobby = pickRandom(buildCoupletOptions('hobby', lastPoemData));
-  lastPoemData.parts.trait = pickRandom(buildCoupletOptions('trait', lastPoemData));
-  lastPoemData.parts.joke = joke ? pickRandom(buildCoupletOptions('joke', lastPoemData)) : '';
-  lastPoemData.parts.slot = pickRandom(buildCoupletOptions('slot', lastPoemData));
+  ['start', 'hobby', 'work', 'trait', 'food', 'joke', 'hint', 'slot'].forEach(key => {
+    lastPoemData.parts[key] = pickRandom(buildCoupletOptions(key, lastPoemData));
+  });
 
   renderPoem();
+  updateFeedbackButtons();
   document.getElementById('poemOutput').style.display = 'block';
-  document.getElementById('jokeFeedbackBtn').style.display = joke ? 'block' : 'none';
-  document.getElementById('slotFeedbackBtn').textContent = joke ? 'Couplet 5 (Afsluiter)' : 'Couplet 4 (Afsluiter)';
   showToast('✨ Gedicht gegenereerd!');
+}
+
+function updateFeedbackButtons() {
+  const box = document.getElementById('feedbackButtons');
+  if (!lastPoemData) {
+    box.innerHTML = '';
+    return;
+  }
+  const activeKeys = getActiveCoupletKeys(lastPoemData);
+  let html = '<div class="full-width" style="font-size:0.84em; color:var(--goud-zacht); margin-bottom:2px; font-weight:600;">🔄 Klik op een couplet om een andere variant te kiezen:</div>';
+  activeKeys.forEach((key, idx) => {
+    const isLast = idx === activeKeys.length - 1 && activeKeys.length % 2 === 1;
+    html += `<button type="button" class="${isLast ? 'full-width' : ''}" onclick="changePart('${key}')">Couplet ${idx + 1} (${COUPLET_TITLES[key]})</button>`;
+  });
+  box.innerHTML = html;
 }
 
 function changePart(partKey) {
@@ -731,16 +990,24 @@ function changePart(partKey) {
   const options = buildCoupletOptions(partKey, lastPoemData);
   lastPoemData.parts[partKey] = pickRandom(options, lastPoemData.parts[partKey]);
   renderPoem();
-  showToast('🔄 Couplet aangepast!');
+  showToast('🔄 Couplet vernieuwd!');
 }
 
 function renderPoem() {
   if (!lastPoemData) return;
-  const { start, hobby, trait, joke, slot } = lastPoemData.parts;
-  const couplets = lastPoemData.style === 'short'
-    ? [start, hobby, slot].filter(Boolean)
-    : [start, hobby, trait, joke, slot].filter(Boolean);
-  document.getElementById('poemText').value = couplets.join('\n\n');
+  const activeKeys = getActiveCoupletKeys(lastPoemData);
+  const showHeaders = document.getElementById('showCoupletHeaders').checked;
+
+  const formatted = activeKeys.map((key, idx) => {
+    const body = lastPoemData.parts[key] || '';
+    if (!body) return '';
+    if (showHeaders) {
+      return `— Couplet ${idx + 1} (${COUPLET_TITLES[key]}) —\n${body}`;
+    }
+    return body;
+  }).filter(Boolean);
+
+  document.getElementById('poemText').value = formatted.join('\n\n');
 }
 
 function copyPoem() {
