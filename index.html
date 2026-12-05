@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>🎄 Familie Feest App • v2.3</title>
+<title>🎄 Familie Feest App • v2.4</title>
 <!-- Firebase inladen -->
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
@@ -71,8 +71,11 @@
   button.secondary:hover { background: rgba(255,255,255,0.18); border-color: rgba(255,215,0,0.4); }
 
   .person-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-  .chip { display: inline-flex; align-items: center; gap: 6px; background: rgba(255, 215, 0, 0.12); border: 1px solid rgba(255, 215, 0, 0.55); padding: 8px 14px; border-radius: 20px; font-size: 0.9em; color: var(--goud-zacht); box-shadow: 0 2px 8px rgba(0,0,0,0.25); }
-  .chip button { background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 1.15em; font-weight: bold; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; background: rgba(255, 215, 0, 0.12); border: 1px solid rgba(255, 215, 0, 0.55); padding: 8px 12px 8px 14px; border-radius: 20px; font-size: 0.9em; color: var(--goud-zacht); box-shadow: 0 2px 8px rgba(0,0,0,0.25); }
+  .chip .chip-actions { display: inline-flex; align-items: center; gap: 4px; margin-left: 2px; }
+  .chip button { background: none; border: none; cursor: pointer; font-size: 1.05em; font-weight: bold; padding: 0 2px; line-height: 1; }
+  .chip button.edit-btn { color: var(--goud); }
+  .chip button.del-btn { color: #ff6b6b; }
 
   .cal-person-bar { background: rgba(255, 215, 0, 0.07); border: 1px solid rgba(255, 215, 0, 0.28); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
   .cal-person-bar label { display: block; font-size: 0.84em; color: var(--goud-zacht); font-weight: 600; margin-bottom: 6px; }
@@ -316,7 +319,7 @@
   </div>
 
   <footer class="app-footer">
-    🎄 Familie Feest App <span class="ver-badge">v2.3</span>
+    🎄 Familie Feest App <span class="ver-badge">v2.4</span>
   </footer>
 </div>
 
@@ -377,7 +380,6 @@ let selectedLength = 'medium';
 let lastPoemData = null;
 let currentGiftImage = null;
 
-// Oudere gedeelde kalenderdata eenmalig migreren indien aanwezig
 const legacyDoors = JSON.parse(localStorage.getItem('ffa_doors') || '[]');
 if (legacyDoors.length > 0 && Object.keys(openedDoorsByPerson).length === 0) {
   openedDoorsByPerson['Gasten'] = legacyDoors;
@@ -471,14 +473,90 @@ function escapeHtml(str) {
 
 function addMember() {
   const name = document.getElementById('memberName').value.trim();
-  const age = parseInt(document.getElementById('memberAge').value) || null;
+  const ageVal = document.getElementById('memberAge').value.trim();
+  const age = ageVal !== '' ? parseInt(ageVal, 10) : null;
   if (!name) { showToast('Vul een naam in'); return; }
-  members.push({ id: Date.now(), name, age });
+  members.push({ id: Date.now(), name, age: Number.isNaN(age) ? null : age });
   if (!activeCalendarPerson) activeCalendarPerson = name;
   saveToFirebase();
   document.getElementById('memberName').value = '';
   document.getElementById('memberAge').value = '';
   showToast(`👋 ${name} toegevoegd`);
+}
+
+function openEditMemberModal(id) {
+  const m = members.find(x => x.id === id);
+  if (!m) return;
+  const ageValue = m.age !== null && m.age !== undefined ? m.age : '';
+  showModal(`
+    <h3>✏️ Gezinslid aanpassen</h3>
+    <label class="field-label" style="margin-top:0;">Naam *</label>
+    <input id="editMemberName" value="${escapeHtml(m.name)}" placeholder="Naam gezinslid *">
+    <label class="field-label">Leeftijd</label>
+    <input id="editMemberAge" type="number" value="${escapeHtml(ageValue)}" placeholder="Leeftijd">
+    <div class="row" style="margin-top:14px;">
+      <button type="button" class="secondary" onclick="closeModal()">Annuleren</button>
+      <button type="button" class="primary" style="margin-top:0;" onclick="saveEditedMember(${m.id})">💾 Opslaan</button>
+    </div>
+  `);
+  setTimeout(() => {
+    const inp = document.getElementById('editMemberName');
+    if (inp) { inp.focus(); inp.select(); }
+  }, 50);
+}
+
+function saveEditedMember(id) {
+  const m = members.find(x => x.id === id);
+  if (!m) return;
+
+  const newNameInput = document.getElementById('editMemberName');
+  const newAgeInput = document.getElementById('editMemberAge');
+  const newName = (newNameInput ? newNameInput.value : '').trim();
+  const ageRaw = newAgeInput ? newAgeInput.value.trim() : '';
+  const parsedAge = ageRaw !== '' ? parseInt(ageRaw, 10) : null;
+  const newAge = parsedAge !== null && !Number.isNaN(parsedAge) ? parsedAge : null;
+
+  if (!newName) {
+    showToast('Vul een naam in');
+    return;
+  }
+
+  const oldName = m.name;
+  m.name = newName;
+  m.age = newAge;
+
+  // Naam automatisch meeverhuizen in cadeaus, lootjes en adventskalender
+  if (oldName !== newName) {
+    gifts = gifts.map(g => g.for === oldName ? { ...g, for: newName } : g);
+
+    const updatedLootjes = {};
+    Object.entries(lootjes).forEach(([giver, receiver]) => {
+      const nextGiver = giver === oldName ? newName : giver;
+      const nextReceiver = receiver === oldName ? newName : receiver;
+      updatedLootjes[nextGiver] = nextReceiver;
+    });
+    lootjes = updatedLootjes;
+
+    if (Object.prototype.hasOwnProperty.call(openedDoorsByPerson, oldName)) {
+      const oldDoors = Array.isArray(openedDoorsByPerson[oldName]) ? openedDoorsByPerson[oldName] : [];
+      const existingNewDoors = Array.isArray(openedDoorsByPerson[newName]) ? openedDoorsByPerson[newName] : [];
+      openedDoorsByPerson[newName] = Array.from(new Set([...existingNewDoors, ...oldDoors]));
+      delete openedDoorsByPerson[oldName];
+    }
+
+    if (activeCalendarPerson === oldName) {
+      activeCalendarPerson = newName;
+    }
+
+    const poemNameEl = document.getElementById('poemName');
+    if (poemNameEl && poemNameEl.value.trim() === oldName) {
+      poemNameEl.value = newName;
+    }
+  }
+
+  closeModal();
+  saveToFirebase();
+  showToast(`✅ ${newName} bijgewerkt`);
 }
 
 function removeMember(id) {
@@ -500,8 +578,12 @@ function renderMembers() {
   members.forEach(m => {
     const chip = document.createElement('div');
     chip.className = 'chip';
-    const ageLabel = m.age ? ` (${m.age})` : '';
-    chip.innerHTML = `👤 ${escapeHtml(m.name)}${ageLabel} <button type="button" onclick="removeMember(${m.id})">✕</button>`;
+    const ageLabel = m.age !== null && m.age !== undefined ? ` (${m.age})` : '';
+    chip.innerHTML = `👤 ${escapeHtml(m.name)}${ageLabel}
+      <span class="chip-actions">
+        <button type="button" class="edit-btn" title="Aanpassen" onclick="openEditMemberModal(${m.id})">✏️</button>
+        <button type="button" class="del-btn" title="Verwijderen" onclick="removeMember(${m.id})">✕</button>
+      </span>`;
     chips.appendChild(chip);
   });
 
@@ -656,7 +738,7 @@ function revealLootje(giver, receiver) {
 }
 
 // ==========================================
-// GEDICHT GENERATOR v2.3 (ECHTE CADEAU-HINTS)
+// GEDICHT GENERATOR v2.4
 // ==========================================
 const POEM_STYLES = [
   { id: 'classic', label: 'Klassiek', em: '📜' },
@@ -1111,7 +1193,6 @@ function buildCoupletOptions(type, d) {
     ];
   }
 
-  // 7. ECHTE CADEAU-HINT ZONDER HET WOORD ZELF TE VERKLAPPEN
   if (type === 'hint') {
     const clue = buildSmartGiftHint(giftHint);
     return [
