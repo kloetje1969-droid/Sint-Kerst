@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>🎄 Familie Feest App • v2.10</title>
+<title>🎄 Familie Feest App • v2.11</title>
 <!-- Firebase inladen -->
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
@@ -60,6 +60,7 @@
   input, select, textarea { width: 100%; padding: 13px 14px; margin: 5px 0; border-radius: 12px; border: 1px solid rgba(255,255,255,0.14); background: rgba(7, 11, 20, 0.65); color: #fff; font-size: 0.98em; transition: all 0.25s; font-family: inherit; }
   input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.42); }
   input:focus, select:focus, textarea:focus { outline: none; border-color: var(--goud); box-shadow: 0 0 12px rgba(255, 215, 0, 0.28); background: rgba(7, 11, 20, 0.85); }
+  input[type="range"] { padding: 6px 0; background: transparent; border: none; box-shadow: none; accent-color: var(--goud); cursor: pointer; }
   select option { background: #162038; color: #fff; }
   select:disabled { opacity: 0.85; cursor: not-allowed; border-color: rgba(255, 215, 0, 0.45); background: rgba(7, 11, 20, 0.92); }
   .row { display: flex; gap: 8px; }
@@ -123,6 +124,16 @@
   .feedback-box button { padding: 10px 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.18); background: rgba(7, 11, 20, 0.6); color: #f1f5f9; cursor: pointer; font-size: 0.82em; transition: all 0.2s; text-align: left; }
   .feedback-box button:hover { background: rgba(255,215,0,0.12); border-color: var(--goud); color: var(--goud); }
   .feedback-box .full-width { grid-column: span 2; }
+
+  .crop-editor { margin-top: 10px; background: rgba(7, 11, 20, 0.72); border: 1px solid rgba(255, 215, 0, 0.35); border-radius: 14px; padding: 12px; }
+  .crop-square { width: 220px; height: 220px; margin: 0 auto 10px auto; border-radius: 12px; border: 2px solid var(--goud); overflow: hidden; position: relative; background: #070b14; touch-action: none; cursor: grab; box-shadow: 0 6px 20px rgba(0,0,0,0.55); }
+  .crop-square:active { cursor: grabbing; }
+  .crop-square img { position: absolute; top: 0; left: 0; transform-origin: 0 0; user-select: none; -webkit-user-drag: none; pointer-events: none; max-width: none; }
+  .crop-hint { font-size: 0.76em; color: var(--goud-zacht); opacity: 0.85; text-align: center; margin-bottom: 8px; }
+  .crop-controls { display: flex; align-items: center; gap: 8px; }
+  .crop-controls button { padding: 7px 11px; border-radius: 8px; border: 1px solid rgba(255, 215, 0, 0.4); background: rgba(255, 215, 0, 0.12); color: var(--goud); font-weight: 700; font-size: 0.85em; cursor: pointer; flex: 0 0 auto; }
+  .crop-controls button:hover { background: rgba(255, 215, 0, 0.24); }
+  .crop-controls input[type="range"] { flex: 1; margin: 0; }
 
   .gift-group { margin-bottom: 18px; background: rgba(7, 11, 20, 0.45); border-radius: 14px; padding: 14px; border: 1px solid rgba(255,255,255,0.08); }
   .gift-group h4 { font-size: 1.05em; color: var(--goud); margin-bottom: 10px; border-bottom: 1px solid rgba(255, 215, 0, 0.2); padding-bottom: 6px; }
@@ -305,13 +316,24 @@
       <select id="giftFor"><option value="">— Voor wie? —</option></select>
       <input id="giftName" placeholder="Cadeau *">
       
-      <div class="row" style="margin-top: 6px;">
+      <div class="row" style="margin-top: 6px; align-items: center;">
         <label for="giftImgInput" class="secondary" style="text-align:center; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; width: 100%;">
           📷 Foto toevoegen
         </label>
         <input type="file" id="giftImgInput" accept="image/*" style="display:none;" onchange="processGiftImage(event)">
-        <div id="giftImgPreview" style="display:none; flex: 0 0 48px;">
-          <img id="giftImgPreviewImg" src="" style="width:48px; height:48px; border-radius:8px; object-fit:cover; border:1px solid var(--goud);">
+        <button type="button" id="addClearPhotoBtn" class="secondary" style="display:none; flex:0 0 auto;" onclick="clearAddGiftPhoto()">✕</button>
+      </div>
+
+      <div id="addCropEditor" class="crop-editor" style="display:none;">
+        <div class="crop-hint">Sleep om te verplaatsen • Knijp of schuif om te zoomen</div>
+        <div class="crop-square" id="addCropSquare">
+          <img id="addCropImg" src="" alt="Uitsnede">
+        </div>
+        <div class="crop-controls">
+          <button type="button" onclick="stepCropZoom('add', -0.2)">−</button>
+          <input type="range" id="addZoomSlider" min="1" max="3.5" step="0.02" value="1" oninput="setCropZoomFromSlider('add', this.value)">
+          <button type="button" onclick="stepCropZoom('add', 0.2)">+</button>
+          <button type="button" onclick="resetCropTransform('add')">↺</button>
         </div>
       </div>
 
@@ -342,7 +364,7 @@
   </div>
 
   <footer class="app-footer">
-    🎄 Familie Feest App <span class="ver-badge">v2.10</span>
+    🎄 Familie Feest App <span class="ver-badge">v2.11</span>
   </footer>
 </div>
 
@@ -406,8 +428,14 @@ let lootjes = JSON.parse(localStorage.getItem('ffa_lootjes') || '{}');
 let selectedStyle = 'classic';
 let selectedLength = 'medium';
 let lastPoemData = null;
-let currentGiftImage = null;
-let editGiftTempImage = undefined;
+let editGiftRemovePhoto = false;
+
+const CROP_BOX_SIZE = 220;
+const CROP_OUT_SIZE = 300;
+const cropStates = {
+  add: { active: false, src: '', natW: 1, natH: 1, baseScale: 1, zoom: 1, x: 0, y: 0 },
+  edit: { active: false, src: '', natW: 1, natH: 1, baseScale: 1, zoom: 1, x: 0, y: 0 }
+};
 
 const legacyDoors = JSON.parse(localStorage.getItem('ffa_doors') || '[]');
 if (legacyDoors.length > 0 && Object.keys(openedDoorsByPerson).length === 0) {
@@ -581,7 +609,9 @@ function showModal(html) {
 }
 function closeModal() {
   document.getElementById('modalBg').classList.remove('show');
-  editGiftTempImage = undefined;
+  cropStates.edit.active = false;
+  cropStates.edit.src = '';
+  editGiftRemovePhoto = false;
 }
 
 function escapeHtml(str) {
@@ -992,7 +1022,7 @@ function revealLootje(giver, receiver) {
 }
 
 // ==========================================
-// GEDICHT GENERATOR v2.10
+// GEDICHT GENERATOR v2.11
 // ==========================================
 const POEM_STYLES = [
   { id: 'classic', label: 'Klassiek', em: '📜' },
@@ -1784,25 +1814,234 @@ function sharePoem() {
   }
 }
 
-function resizeDataUrlImage(dataUrl, callback) {
-  const img = new Image();
-  img.onload = function() {
-    const canvas = document.createElement('canvas');
-    const MAX_SIZE = 300;
-    let width = img.width;
-    let height = img.height;
-    if (width > height) {
-      if (width > MAX_SIZE) { height *= MAX_SIZE / width; width = MAX_SIZE; }
+// ==========================================
+// FOTO ZOOMEN & VERPLAATSEN IN VIERKANT
+// ==========================================
+function clampCropPosition(st) {
+  const dispW = st.natW * st.baseScale * st.zoom;
+  const dispH = st.natH * st.baseScale * st.zoom;
+  if (dispW <= CROP_BOX_SIZE) {
+    st.x = (CROP_BOX_SIZE - dispW) / 2;
+  } else {
+    const minX = CROP_BOX_SIZE - dispW;
+    if (st.x < minX) st.x = minX;
+    if (st.x > 0) st.x = 0;
+  }
+  if (dispH <= CROP_BOX_SIZE) {
+    st.y = (CROP_BOX_SIZE - dispH) / 2;
+  } else {
+    const minY = CROP_BOX_SIZE - dispH;
+    if (st.y < minY) st.y = minY;
+    if (st.y > 0) st.y = 0;
+  }
+}
+
+function applyCropTransform(mode) {
+  const st = cropStates[mode];
+  const imgEl = document.getElementById(mode === 'add' ? 'addCropImg' : 'editCropImg');
+  const sliderEl = document.getElementById(mode === 'add' ? 'addZoomSlider' : 'editZoomSlider');
+  if (!st || !st.active || !imgEl) return;
+
+  clampCropPosition(st);
+  const totalScale = st.baseScale * st.zoom;
+  imgEl.style.transform = `translate3d(${st.x}px, ${st.y}px, 0) scale(${totalScale})`;
+  if (sliderEl) {
+    sliderEl.value = String(st.zoom);
+  }
+}
+
+function resetCropTransform(mode) {
+  const st = cropStates[mode];
+  if (!st || !st.active) return;
+  st.zoom = 1;
+  const dispW = st.natW * st.baseScale;
+  const dispH = st.natH * st.baseScale;
+  st.x = (CROP_BOX_SIZE - dispW) / 2;
+  st.y = (CROP_BOX_SIZE - dispH) / 2;
+  applyCropTransform(mode);
+}
+
+function setCropZoomAtCenter(mode, nextZoom) {
+  const st = cropStates[mode];
+  if (!st || !st.active) return;
+  const clampedZoom = Math.min(3.5, Math.max(1, Number(nextZoom) || 1));
+  const oldScale = st.baseScale * st.zoom;
+  const newScale = st.baseScale * clampedZoom;
+  const cx = CROP_BOX_SIZE / 2;
+  const cy = CROP_BOX_SIZE / 2;
+
+  const imgX = (cx - st.x) / oldScale;
+  const imgY = (cy - st.y) / oldScale;
+
+  st.zoom = clampedZoom;
+  st.x = cx - imgX * newScale;
+  st.y = cy - imgY * newScale;
+  applyCropTransform(mode);
+}
+
+function setCropZoomFromSlider(mode, val) {
+  setCropZoomAtCenter(mode, parseFloat(val));
+}
+
+function stepCropZoom(mode, delta) {
+  const st = cropStates[mode];
+  if (!st || !st.active) return;
+  setCropZoomAtCenter(mode, st.zoom + delta);
+}
+
+function loadImageIntoCropper(mode, dataUrl, keepCurrentView) {
+  const st = cropStates[mode];
+  const imgEl = document.getElementById(mode === 'add' ? 'addCropImg' : 'editCropImg');
+  const editorEl = document.getElementById(mode === 'add' ? 'addCropEditor' : 'editCropEditor');
+  const clearBtn = document.getElementById('addClearPhotoBtn');
+  if (!st || !imgEl) return;
+
+  const probe = new Image();
+  probe.onload = function() {
+    st.active = true;
+    st.src = dataUrl;
+    st.natW = probe.naturalWidth || probe.width || 300;
+    st.natH = probe.naturalHeight || probe.height || 300;
+    st.baseScale = Math.max(CROP_BOX_SIZE / st.natW, CROP_BOX_SIZE / st.natH);
+
+    imgEl.src = dataUrl;
+    imgEl.style.width = `${st.natW}px`;
+    imgEl.style.height = `${st.natH}px`;
+
+    if (editorEl) editorEl.style.display = 'block';
+    if (mode === 'add' && clearBtn) clearBtn.style.display = 'inline-block';
+    if (mode === 'edit') editGiftRemovePhoto = false;
+
+    if (!keepCurrentView) {
+      resetCropTransform(mode);
     } else {
-      if (height > MAX_SIZE) { width *= MAX_SIZE / height; height = MAX_SIZE; }
+      applyCropTransform(mode);
     }
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(img, 0, 0, width, height);
-    callback(canvas.toDataURL('image/jpeg', 0.75));
   };
-  img.src = dataUrl;
+  probe.src = dataUrl;
+}
+
+function bindCropSquareInteractions(mode) {
+  const square = document.getElementById(mode === 'add' ? 'addCropSquare' : 'editCropSquare');
+  if (!square || square.dataset.bound === '1') return;
+  square.dataset.bound = '1';
+
+  let dragging = false;
+  let lastX = 0;
+  let lastY = 0;
+  let pinching = false;
+  let pinchStartDist = 0;
+  let pinchStartZoom = 1;
+
+  function touchDist(t1, t2) {
+    const dx = t1.clientX - t2.clientX;
+    const dy = t1.clientY - t2.clientY;
+    return Math.hypot(dx, dy);
+  }
+
+  square.addEventListener('touchstart', (e) => {
+    const st = cropStates[mode];
+    if (!st || !st.active) return;
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      dragging = false;
+      pinching = true;
+      pinchStartDist = touchDist(e.touches[0], e.touches[1]);
+      pinchStartZoom = st.zoom;
+    } else if (e.touches.length === 1) {
+      e.preventDefault();
+      pinching = false;
+      dragging = true;
+      lastX = e.touches[0].clientX;
+      lastY = e.touches[0].clientY;
+    }
+  }, { passive: false });
+
+  square.addEventListener('touchmove', (e) => {
+    const st = cropStates[mode];
+    if (!st || !st.active) return;
+    if (pinching && e.touches.length === 2) {
+      e.preventDefault();
+      const dist = touchDist(e.touches[0], e.touches[1]);
+      if (pinchStartDist > 0) {
+        setCropZoomAtCenter(mode, pinchStartZoom * (dist / pinchStartDist));
+      }
+    } else if (dragging && e.touches.length === 1) {
+      e.preventDefault();
+      const cx = e.touches[0].clientX;
+      const cy = e.touches[0].clientY;
+      st.x += cx - lastX;
+      st.y += cy - lastY;
+      lastX = cx;
+      lastY = cy;
+      applyCropTransform(mode);
+    }
+  }, { passive: false });
+
+  square.addEventListener('touchend', (e) => {
+    if (e.touches.length < 2) pinching = false;
+    if (e.touches.length === 0) dragging = false;
+  });
+
+  square.addEventListener('mousedown', (e) => {
+    const st = cropStates[mode];
+    if (!st || !st.active || e.button !== 0) return;
+    e.preventDefault();
+    dragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!dragging) return;
+    const st = cropStates[mode];
+    if (!st || !st.active) return;
+    st.x += e.clientX - lastX;
+    st.y += e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    applyCropTransform(mode);
+  });
+
+  window.addEventListener('mouseup', () => {
+    dragging = false;
+  });
+
+  square.addEventListener('wheel', (e) => {
+    const st = cropStates[mode];
+    if (!st || !st.active) return;
+    e.preventDefault();
+    const step = e.deltaY < 0 ? 0.18 : -0.18;
+    setCropZoomAtCenter(mode, st.zoom + step);
+  }, { passive: false });
+}
+
+function exportCroppedPhotoDataUrl(mode) {
+  const st = cropStates[mode];
+  if (!st || !st.active || !st.src) return null;
+
+  clampCropPosition(st);
+  const ratio = CROP_OUT_SIZE / CROP_BOX_SIZE;
+  const totalScale = st.baseScale * st.zoom;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = CROP_OUT_SIZE;
+  canvas.height = CROP_OUT_SIZE;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#070b14';
+  ctx.fillRect(0, 0, CROP_OUT_SIZE, CROP_OUT_SIZE);
+
+  const imgEl = document.getElementById(mode === 'add' ? 'addCropImg' : 'editCropImg');
+  if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+    ctx.drawImage(
+      imgEl,
+      st.x * ratio,
+      st.y * ratio,
+      st.natW * totalScale * ratio,
+      st.natH * totalScale * ratio
+    );
+  }
+  return canvas.toDataURL('image/jpeg', 0.82);
 }
 
 function processGiftImage(event) {
@@ -1810,13 +2049,21 @@ function processGiftImage(event) {
   if (!file) return;
   const reader = new FileReader();
   reader.onload = function(e) {
-    resizeDataUrlImage(e.target.result, (resized) => {
-      currentGiftImage = resized;
-      document.getElementById('giftImgPreviewImg').src = currentGiftImage;
-      document.getElementById('giftImgPreview').style.display = 'block';
-    });
+    loadImageIntoCropper('add', e.target.result, false);
+    setTimeout(() => bindCropSquareInteractions('add'), 20);
   };
   reader.readAsDataURL(file);
+}
+
+function clearAddGiftPhoto() {
+  cropStates.add.active = false;
+  cropStates.add.src = '';
+  const inp = document.getElementById('giftImgInput');
+  const editor = document.getElementById('addCropEditor');
+  const clearBtn = document.getElementById('addClearPhotoBtn');
+  if (inp) inp.value = '';
+  if (editor) editor.style.display = 'none';
+  if (clearBtn) clearBtn.style.display = 'none';
 }
 
 function addGift() {
@@ -1829,6 +2076,8 @@ function addGift() {
   if (!forPerson) { showToast('Kies eerst voor wie het cadeau is'); return; }
   if (!name) { showToast('Vul een cadeaunaam in'); return; }
 
+  const exportedImg = cropStates.add.active ? exportCroppedPhotoDataUrl('add') : null;
+
   gifts.push({
     id: Date.now(),
     for: forPerson,
@@ -1836,7 +2085,7 @@ function addGift() {
     store,
     price,
     occasion,
-    image: currentGiftImage || null,
+    image: exportedImg,
     done: false,
     checkedBy: null
   });
@@ -1846,9 +2095,7 @@ function addGift() {
   document.getElementById('giftName').value = '';
   document.getElementById('giftStore').value = '';
   document.getElementById('giftPrice').value = '';
-  document.getElementById('giftImgInput').value = '';
-  document.getElementById('giftImgPreview').style.display = 'none';
-  currentGiftImage = null;
+  clearAddGiftPhoto();
   showToast('🎁 Cadeau toegevoegd!');
 }
 
@@ -1861,9 +2108,11 @@ function openEditGiftModal(id) {
     return;
   }
 
-  editGiftTempImage = g.image || null;
+  editGiftRemovePhoto = false;
+  cropStates.edit.active = false;
+  cropStates.edit.src = '';
   const priceVal = g.price > 0 ? g.price : '';
-  const previewSrc = editGiftTempImage || '';
+  const hasExistingPhoto = Boolean(g.image);
 
   showModal(`
     <h3>✏️ Cadeau aanpassen (${escapeHtml(g.for)})</h3>
@@ -1890,14 +2139,30 @@ function openEditGiftModal(id) {
       <input type="file" id="editGiftImgInput" accept="image/*" style="display:none;" onchange="processEditGiftImage(event)">
       <button type="button" class="secondary" style="flex:0 0 auto;" onclick="clearEditGiftImage()">🚫 Geen foto</button>
     </div>
-    <div id="editGiftImgBox" style="margin-top:8px; text-align:center; ${previewSrc ? '' : 'display:none;'}">
-      <img id="editGiftImgPreview" src="${previewSrc}" style="width:68px; height:68px; border-radius:10px; object-fit:cover; border:1px solid var(--goud);">
+    <div id="editCropEditor" class="crop-editor" style="${hasExistingPhoto ? '' : 'display:none;'}">
+      <div class="crop-hint">Sleep om te verplaatsen • Knijp of schuif om te zoomen</div>
+      <div class="crop-square" id="editCropSquare">
+        <img id="editCropImg" src="" alt="Uitsnede">
+      </div>
+      <div class="crop-controls">
+        <button type="button" onclick="stepCropZoom('edit', -0.2)">−</button>
+        <input type="range" id="editZoomSlider" min="1" max="3.5" step="0.02" value="1" oninput="setCropZoomFromSlider('edit', this.value)">
+        <button type="button" onclick="stepCropZoom('edit', 0.2)">+</button>
+        <button type="button" onclick="resetCropTransform('edit')">↺</button>
+      </div>
     </div>
     <div class="row" style="margin-top:16px;">
       <button type="button" class="secondary" onclick="closeModal()">Annuleren</button>
       <button type="button" class="primary" style="margin-top:0;" onclick="saveEditedGift(${g.id})">💾 Opslaan</button>
     </div>
   `);
+
+  setTimeout(() => {
+    bindCropSquareInteractions('edit');
+    if (hasExistingPhoto) {
+      loadImageIntoCropper('edit', g.image, false);
+    }
+  }, 30);
 }
 
 function processEditGiftImage(event) {
@@ -1905,24 +2170,21 @@ function processEditGiftImage(event) {
   if (!file) return;
   const reader = new FileReader();
   reader.onload = function(e) {
-    resizeDataUrlImage(e.target.result, (resized) => {
-      editGiftTempImage = resized;
-      const box = document.getElementById('editGiftImgBox');
-      const img = document.getElementById('editGiftImgPreview');
-      if (img) img.src = resized;
-      if (box) box.style.display = 'block';
-    });
+    loadImageIntoCropper('edit', e.target.result, false);
+    setTimeout(() => bindCropSquareInteractions('edit'), 20);
   };
   reader.readAsDataURL(file);
 }
 
 function clearEditGiftImage() {
-  editGiftTempImage = null;
-  const box = document.getElementById('editGiftImgBox');
-  const img = document.getElementById('editGiftImgPreview');
+  editGiftRemovePhoto = true;
+  cropStates.edit.active = false;
+  cropStates.edit.src = '';
+  const editor = document.getElementById('editCropEditor');
+  const img = document.getElementById('editCropImg');
   const inp = document.getElementById('editGiftImgInput');
   if (img) img.src = '';
-  if (box) box.style.display = 'none';
+  if (editor) editor.style.display = 'none';
   if (inp) inp.value = '';
 }
 
@@ -1950,8 +2212,11 @@ function saveEditedGift(id) {
   g.store = (storeEl ? storeEl.value : '').trim();
   g.price = parseFloat(priceEl ? priceEl.value : '0') || 0;
   g.occasion = occEl ? occEl.value : 'sint';
-  if (editGiftTempImage !== undefined) {
-    g.image = editGiftTempImage;
+
+  if (editGiftRemovePhoto) {
+    g.image = null;
+  } else if (cropStates.edit.active) {
+    g.image = exportCroppedPhotoDataUrl('edit');
   }
 
   closeModal();
@@ -2081,6 +2346,7 @@ function renderAll() {
 
 initStyleGrid();
 renderAll();
+bindCropSquareInteractions('add');
 </script>
 </body>
 </html>
