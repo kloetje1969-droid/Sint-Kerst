@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>🎄 Familie Feest App • v2.0</title>
+<title>🎄 Familie Feest App • v2.1</title>
 <!-- Firebase inladen -->
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
@@ -83,7 +83,6 @@
   .door .door-num { position: absolute; top: 5px; left: 8px; font-size: 0.52em; opacity: 0.75; color: var(--goud); }
   .door .door-icon { font-size: 1.55em; text-shadow: 0 2px 6px rgba(0,0,0,0.5); }
 
-  /* GEDICHT GENERATOR STYLING */
   .style-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 8px 0 12px 0; }
   @media (min-width: 600px) { .style-grid { grid-template-columns: repeat(4, 1fr); } }
   .style-btn { padding: 12px 8px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background: rgba(7, 11, 20, 0.55); color: #cbd5e1; cursor: pointer; font-size: 0.82em; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 5px; transition: all 0.2s; }
@@ -113,7 +112,6 @@
   .feedback-box button:hover { background: rgba(255,215,0,0.12); border-color: var(--goud); color: var(--goud); }
   .feedback-box .full-width { grid-column: span 2; }
 
-  /* CADEAUS & LOOTJES */
   .gift-group { margin-bottom: 18px; background: rgba(7, 11, 20, 0.45); border-radius: 14px; padding: 14px; border: 1px solid rgba(255,255,255,0.08); }
   .gift-group h4 { font-size: 1.05em; color: var(--goud); margin-bottom: 10px; border-bottom: 1px solid rgba(255, 215, 0, 0.2); padding-bottom: 6px; }
   .gift-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px dashed rgba(255,255,255,0.1); }
@@ -180,7 +178,6 @@
     <button type="button" class="tab" data-panel="gifts"><span class="icon">🎁</span>Cadeaus</button>
   </nav>
 
-  <!-- TAB 1: GEZIN -->
   <div id="family" class="panel active">
     <div class="card">
       <h3>👨‍👩‍👧‍👦 Gezinsleden</h3>
@@ -193,7 +190,6 @@
     </div>
   </div>
 
-  <!-- TAB 2: KALENDER -->
   <div id="calendar" class="panel">
     <div class="card">
       <h3>📅 Adventskalender</h3>
@@ -202,7 +198,6 @@
     </div>
   </div>
 
-  <!-- TAB 3: LOOTJES -->
   <div id="lootjes" class="panel">
     <div class="card">
       <h3>🎲 Lootjes trekken</h3>
@@ -213,7 +208,6 @@
     </div>
   </div>
 
-  <!-- TAB 4: GEDICHT GENERATOR -->
   <div id="poem" class="panel">
     <div class="card">
       <h3>📝 Gedicht Generator</h3>
@@ -242,7 +236,7 @@
         <input id="poemFood" placeholder="Favoriet eten/drinken (optioneel)">
       </div>
 
-      <input id="poemJoke" placeholder="Grappig weetje of herinnering (optioneel)">
+      <input id="poemJoke" placeholder="Weetje of gebeurtenis (optioneel)">
       <input id="poemGiftHint" placeholder="Subtiele cadeautip (optioneel, bijv. iets warms, voor op reis)">
       
       <label class="field-label">Kies een stijl:</label>
@@ -281,7 +275,6 @@
     </div>
   </div>
 
-  <!-- TAB 5: CADEAUS -->
   <div id="gifts" class="panel">
     <div class="card">
       <h3>➕ Cadeau toevoegen</h3>
@@ -316,7 +309,7 @@
   </div>
 
   <footer class="app-footer">
-    🎄 Familie Feest App <span class="ver-badge">v2.0</span>
+    🎄 Familie Feest App <span class="ver-badge">v2.1</span>
   </footer>
 </div>
 
@@ -324,7 +317,6 @@
 <div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()"><div class="modal" id="modalContent"></div></div>
 
 <script>
-// --- TABBLADEN DIRECT KOPPELEN ---
 document.querySelectorAll('.tab').forEach(tab => {
   tab.addEventListener('click', () => {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -335,7 +327,6 @@ document.querySelectorAll('.tab').forEach(tab => {
   });
 });
 
-// --- SNEEUW EFFECT ---
 const snowContainer = document.getElementById('snow-container');
 for (let i = 0; i < 35; i++) {
   const snowflake = document.createElement('div');
@@ -348,9 +339,6 @@ for (let i = 0; i < 35; i++) {
   snowContainer.appendChild(snowflake);
 }
 
-// ==========================================
-// FIREBASE CONFIGURATIE (MET LOKALE BACKUP)
-// ==========================================
 const firebaseConfig = {
   apiKey: "AIzaSyAMwDlTS9OxgLRPGUufBiChwbxVMDL6ya8",
   authDomain: "sint-kerst-app.firebaseapp.com",
@@ -446,7 +434,6 @@ function escapeHtml(str) {
     .replace(/'/g, '&#039;');
 }
 
-// --- GEZINSLEDEN ---
 function addMember() {
   const name = document.getElementById('memberName').value.trim();
   const age = parseInt(document.getElementById('memberAge').value) || null;
@@ -491,7 +478,6 @@ function renderMembers() {
   if (curGift) giftFor.value = curGift;
 }
 
-// --- ADVENTSKALENDER ---
 const today = new Date();
 const currentDay = today.getMonth() === 11 ? today.getDate() : 0;
 const DOOR_ICONS = ['🎅','🍪','🎁','⭐','🦌','🧦','🍫','⛄','🔔','🎶','🕯️','🌰','🍭','❄️','🎉','📖','🧸','🍊','🎈','💝','🌟','🎵','🥳','🎄'];
@@ -531,7 +517,6 @@ function showDoorMessage(day) {
   showModal(`<h3>${DOOR_ICONS[day-1]} ${day} december</h3><p style="font-size:1.1em; margin:16px 0;">${DOOR_MSGS[day-1]}</p><button type="button" class="primary" onclick="closeModal()">Sluiten</button>`);
 }
 
-// --- LOOTJES TREKKEN ---
 function drawLootjes() {
   if (members.length < 2) { showToast('Minimaal 2 leden nodig'); return; }
   const names = members.map(m => m.name);
@@ -597,7 +582,7 @@ function revealLootje(giver, receiver) {
 }
 
 // ==========================================
-// UITGEBREIDE GEDICHT GENERATOR v2.0
+// GEDICHT GENERATOR v2.1 (MET MEELEVENDE TOON)
 // ==========================================
 const POEM_STYLES = [
   { id: 'classic', label: 'Klassiek', em: '📜' },
@@ -618,6 +603,17 @@ const COUPLET_TITLES = {
   hint: 'Cadeau-hint',
   slot: 'Afsluiter'
 };
+
+function isSensitiveOrPainfulNote(text) {
+  if (!text) return false;
+  const lower = text.toLowerCase();
+  const painKeywords = [
+    'trap', 'gevallen', 'vallen', 'bezeerd', 'pijn', 'rug', 'enkel', 'pols',
+    'knie', 'schouder', 'ziek', 'ziekenhuis', 'dokter', 'operatie', 'ongeluk',
+    'gebroken', 'verstuikt', 'gekneusd', 'beterschap', 'herstel', 'verdriet', 'verlies'
+  ];
+  return painKeywords.some(word => lower.includes(word));
+}
 
 function initStyleGrid() {
   const grid = document.getElementById('styleGrid');
@@ -694,13 +690,14 @@ function pickRandom(arr, current) {
 }
 
 function buildCoupletOptions(type, d) {
-  const { name, subj, poss, obj, isMale, event, hobby, trait, work, food, joke, giftHint, style } = d;
+  const { name, subj, poss, obj, event, hobby, trait, work, food, joke, giftHint, style } = d;
   const isSint = event === 'sint';
   const isFunny = style === 'funny';
   const isRoast = style === 'roast';
   const isPoetic = style === 'poetic';
   const isRap = style === 'rap';
   const isWarm = style === 'warm';
+  const sensitiveJoke = isSensitiveOrPainfulNote(joke);
 
   const vBe = 'is';
   const vFind = 'vindt';
@@ -708,7 +705,6 @@ function buildCoupletOptions(type, d) {
   const vStand = 'staat';
   const vKeep = 'houdt';
 
-  // 1. OPENING
   if (type === 'start') {
     if (isRap) {
       return isSint
@@ -722,7 +718,7 @@ function buildCoupletOptions(type, d) {
           ];
     }
 
-    if (isRoast) {
+    if (isRoast && !sensitiveJoke) {
       return isSint
         ? [
             `Lieve ${name}, schrik niet van dit papier,\nSint en Piet twijfelden even of we wel kwamen hier.\nIn het grote boek stonden nogal wat streepjes,\nmaar vooruit: we geven je toch maar een paar greepjes!`,
@@ -734,7 +730,7 @@ function buildCoupletOptions(type, d) {
           ];
     }
 
-    if (isFunny) {
+    if (isFunny && !sensitiveJoke) {
       return isSint
         ? [
             `Lieve ${name}, ga maar even rustig zitten,\nwant Sint en Piet zaten bijna over jou te pitten.\nGelukkig werden we op tijd weer wakker,\nvoor jou, onze favoriete feestmakker!`,
@@ -753,12 +749,12 @@ function buildCoupletOptions(type, d) {
             `In het schijnsel van kaarsen en sterrenpracht,\nheeft Sint in het diepst van de winternacht,\njouw naam in gouden letters opgeschreven,\nom jou vanavond iets bijzonders te geven.`
           ]
         : [
-            `Wanneer de winterstilte over de straten daalt,\nen elke kerstlichtje als een kleine ster straalt,\ndan klinkt er warmte in huis voor lieve ${name},\nwant deze feestdagen vieren we het mooist samen.`,
+            `Wanneer de winterstilte over de straten daalt,\nen elk kerstlichtje als een kleine ster straalt,\ndan klinkt er warmte in huis voor lieve ${name},\nwant deze feestdagen vieren we het mooist samen.`,
             `Onder een deken van twinkelend kerstlicht,\nschijnt er vanavond een vriendelijk gezicht.\nVoor ${name} ligt er een klein geheim klaar,\nals lichtpuntje aan het einde van het jaar.`
           ];
     }
 
-    if (isWarm) {
+    if (isWarm || sensitiveJoke) {
       return isSint
         ? [
             `Lieve ${name}, wat is het fijn om samen te zijn,\nmet de geur van pepernoten en wat kaarsenschijn.\nSint en Piet hebben met liefde aan jou gedacht,\nmet een pakje dat speciaal op jou wacht.`,
@@ -781,16 +777,15 @@ function buildCoupletOptions(type, d) {
         ];
   }
 
-  // 2. HOBBY
   if (type === 'hobby') {
     const h = hobby || (isSint ? 'gezelligheid' : 'de feestdagen');
-    if (isRoast) {
+    if (isRoast && !sensitiveJoke) {
       return [
         `Zodra het woord ${h} valt, is er geen houden meer aan,\ndan laat ${name} alles uit ${poss} handen slaan.\nDe rest van de wereld mag dan even wachten,\nwant ${h} beheerst al ${poss} dagelijkse gedachten!`,
         `Als het over ${h} gaat, kent ${name} geen maat,\nen vertelt ${subj} erover van vroeg tot laat.\nOf iedereen het wil horen doet er weinig toe,\nwant ${name} wordt van ${h} werkelijk nooit moe!`
       ];
     }
-    if (isFunny || isRap) {
+    if ((isFunny || isRap) && !sensitiveJoke) {
       return [
         `Zodra het over ${h} gaat, vergeet ${subj} de tijd,\nen raakt de rest van het huis soms een beetje kwijt.\nGeen nood, we snappen het helemaal goed,\nzolang het maar leuk blijft en niet uit de hand moet!`,
         `Als ${h} op het programma staat,\nweet iedereen hier meteen hoe laat.\nVol enthousiasme duikt ${subj} er direct in,\nen dat maakt het leven alleen maar meer win-win!`
@@ -802,9 +797,13 @@ function buildCoupletOptions(type, d) {
     ];
   }
 
-  // 3. WERK / DAGELIJKSE BEZIGHEID
   if (type === 'work') {
     const w = work || 'alle drukte van het jaar';
+    if (sensitiveJoke) {
+      return [
+        `Ook bij ${w} doet ${name} zo goed als het gaat,\nterwijl we hopen dat de rust en het herstel voorop staat.\nDoe het vooral rustig aan op jouw eigen tempo,\nwant dat is nu het allerbelangrijkste, heus waar, zo!`
+      ];
+    }
     if (isRoast) {
       return [
         `En dan hebben we het nog niet eens over ${w} gehad,\nwaar ${name} soms drukker mee lijkt dan een drukke stad.\nAltijd bezig, regelend en vol met plannen,\nmaar vanavond mag de boog eindelijk eens ontspannen!`,
@@ -817,9 +816,13 @@ function buildCoupletOptions(type, d) {
     ];
   }
 
-  // 4. EIGENSCHAP
   if (type === 'trait') {
     const t = trait || 'gezellig';
+    if (sensitiveJoke) {
+      return [
+        `Dat ${subj} zo ${t} ${vBe}, valt iedereen op,\nmet een warm hart en oog voor de ander, dat is top.\nJuist nu wensen we ${obj} veel steun en gemak,\nzodat ${subj} weer zorgeloos kan zitten op het vlak.`
+      ];
+    }
     if (isRoast) {
       return [
         `Dat ${subj} zo ${t} ${vBe}, valt natuurlijk direct op,\nmeestal hartstikke handig, en soms ook best top.\nAl moeten we er af en toe wel om grijnzen,\nwant ${name} zal voor een eigen mening nooit terugdeinzen!`,
@@ -838,7 +841,6 @@ function buildCoupletOptions(type, d) {
     ];
   }
 
-  // 5. ETEN / DRINKEN
   if (type === 'food') {
     const f = food || (isSint ? 'pepernoten en warme chocomel' : 'een goed gevuld kerstdiner');
     return [
@@ -847,8 +849,15 @@ function buildCoupletOptions(type, d) {
     ];
   }
 
-  // 6. WEETJE
+  // 6. WEETJE — MEELEVEND BIJ PIJN / ONGELUKJE
   if (type === 'joke') {
+    if (sensitiveJoke) {
+      return [
+        `We weten dat het niet zomaar een klein grapje is,\nals er pijn of ongemak speelt, dat is een gemis.\nWe leven oprecht met ${name} mee op dit moment,\nen hopen dat het herstel snel een mooie wending kent!`,
+        `Niet alles in het jaar ging even soepel en licht,\nzo’n tegenslag vraagt om een zachter gedicht.\nWe hopen dat ${name} snel weer opknapt zonder pijn,\ndat we weer volop en zonder zorgen samen kunnen zijn.`
+      ];
+    }
+
     const j = joke || 'iets waar we nog lang om moesten lachen';
     if (isRoast) {
       return [
@@ -862,7 +871,6 @@ function buildCoupletOptions(type, d) {
     ];
   }
 
-  // 7. CADEAU-HINT
   if (type === 'hint') {
     const gh = giftHint || 'iets dat heel goed bij jou past';
     return [
@@ -871,8 +879,17 @@ function buildCoupletOptions(type, d) {
     ];
   }
 
-  // 8. AFSLUITER
   if (type === 'slot') {
+    if (sensitiveJoke) {
+      return isSint
+        ? [
+            `Pak dit cadeautje rustig uit op jouw gemak,\nwant vandaag draait het om jou in ons feestpak.\nVeel sterkte en beterschap, en vooral veel plezier,\nmet deze warme verrassing van Sint en Piet hier!\n\nLiefs en beterschap van Sint en Piet`
+          ]
+        : [
+            `Laat dit cadeautje rustig tot je komen vandaag,\nwe wensen je warmte, rust en een spoedig herstel, heel graag.\nFijne kerstdagen met liefde om je heen,\nwe denken aan jou, niet alleen nu maar meteen!\n\nWarme kerstgroet en beterschap`
+          ];
+    }
+
     if (isRap) {
       return isSint
         ? [
@@ -918,7 +935,6 @@ function getActiveCoupletKeys(d) {
   if (d.length === 'long') {
     return ['start', 'hobby', 'work', 'trait', 'food', 'joke', 'hint', 'slot'];
   }
-  // medium (standaard)
   const keys = ['start', 'hobby', 'trait'];
   if (d.work) keys.push('work');
   if (d.food) keys.push('food');
@@ -1026,7 +1042,6 @@ function sharePoem() {
   }
 }
 
-// --- CADEAUS ---
 function processGiftImage(event) {
   const file = event.target.files[0];
   if (!file) return;
