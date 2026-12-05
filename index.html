@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>🎄 Familie Feest App • v2.9</title>
+<title>🎄 Familie Feest App • v2.10</title>
 <!-- Firebase inladen -->
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
@@ -61,6 +61,7 @@
   input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.42); }
   input:focus, select:focus, textarea:focus { outline: none; border-color: var(--goud); box-shadow: 0 0 12px rgba(255, 215, 0, 0.28); background: rgba(7, 11, 20, 0.85); }
   select option { background: #162038; color: #fff; }
+  select:disabled { opacity: 0.85; cursor: not-allowed; border-color: rgba(255, 215, 0, 0.45); background: rgba(7, 11, 20, 0.92); }
   .row { display: flex; gap: 8px; }
   .row > * { flex: 1; }
 
@@ -79,6 +80,11 @@
 
   .cal-person-bar { background: rgba(255, 215, 0, 0.07); border: 1px solid rgba(255, 215, 0, 0.28); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
   .cal-person-bar label { display: block; font-size: 0.84em; color: var(--goud-zacht); font-weight: 600; margin-bottom: 6px; }
+  .lock-row { display: flex; align-items: center; gap: 8px; }
+  .lock-row select { flex: 1; margin: 0; }
+  .lock-btn { flex: 0 0 auto; padding: 12px 12px; border-radius: 12px; border: 1px solid rgba(255, 215, 0, 0.45); background: rgba(255, 215, 0, 0.12); color: var(--goud); font-size: 0.82em; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .lock-btn:hover { background: rgba(255, 215, 0, 0.22); }
+  .lock-status { font-size: 0.78em; color: var(--goud-zacht); opacity: 0.85; margin-top: 6px; }
 
   .calendar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
   @media (min-width: 600px) { .calendar { grid-template-columns: repeat(6, 1fr); } }
@@ -203,8 +209,12 @@
     <div class="card">
       <h3>📅 Adventskalender</h3>
       <div class="cal-person-bar">
-        <label for="calPersonSelect">👤 Wie opent de kalender? (elk gezinslid opent zijn eigen vakjes)</label>
-        <select id="calPersonSelect" onchange="changeCalendarPerson()"></select>
+        <label for="calPersonSelect">👤 Wie opent de kalender?</label>
+        <div class="lock-row">
+          <select id="calPersonSelect" onchange="changeCalendarPerson()"></select>
+          <button type="button" class="lock-btn" id="calLockBtn" onclick="toggleLock('calendar')"></button>
+        </div>
+        <div class="lock-status" id="calLockStatus"></div>
       </div>
       <p style="font-size:0.85em; opacity:0.75; margin-bottom:12px;" id="calInfo"></p>
       <div class="calendar" id="calendarGrid"></div>
@@ -320,15 +330,19 @@
     <div class="card">
       <h3>🎁 Cadeaulijst per persoon</h3>
       <div class="cal-person-bar">
-        <label for="giftBuyerSelect">🛒 Wie ben jij? (jouw eigen cadeaus blijven voor jou verborgen of afgestreept onzichtbaar; anderen kunnen cadeaus voor jou afstrepen)</label>
-        <select id="giftBuyerSelect" onchange="changeGiftBuyer()"></select>
+        <label for="giftBuyerSelect">🛒 Wie ben jij?</label>
+        <div class="lock-row">
+          <select id="giftBuyerSelect" onchange="changeGiftBuyer()"></select>
+          <button type="button" class="lock-btn" id="giftLockBtn" onclick="toggleLock('gifts')"></button>
+        </div>
+        <div class="lock-status" id="giftLockStatus"></div>
       </div>
       <div id="giftList"></div>
     </div>
   </div>
 
   <footer class="app-footer">
-    🎄 Familie Feest App <span class="ver-badge">v2.9</span>
+    🎄 Familie Feest App <span class="ver-badge">v2.10</span>
   </footer>
 </div>
 
@@ -336,6 +350,8 @@
 <div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()"><div class="modal" id="modalContent"></div></div>
 
 <script>
+const ROBERT_PIN = "1412";
+
 document.querySelectorAll('.tab').forEach(tab => {
   tab.addEventListener('click', () => {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -383,6 +399,8 @@ let members = JSON.parse(localStorage.getItem('ffa_members') || '[]');
 let openedDoorsByPerson = JSON.parse(localStorage.getItem('ffa_doors_by_person') || '{}');
 let activeCalendarPerson = localStorage.getItem('ffa_cal_person') || '';
 let activeGiftBuyer = localStorage.getItem('ffa_gift_buyer') || '';
+let calNameLocked = localStorage.getItem('ffa_cal_name_locked') === 'true';
+let giftNameLocked = localStorage.getItem('ffa_gift_name_locked') === 'true';
 let gifts = JSON.parse(localStorage.getItem('ffa_gifts') || '[]');
 let lootjes = JSON.parse(localStorage.getItem('ffa_lootjes') || '{}');
 let selectedStyle = 'classic';
@@ -510,6 +528,8 @@ function saveLocalFallback() {
   localStorage.setItem('ffa_doors_by_person', JSON.stringify(openedDoorsByPerson));
   localStorage.setItem('ffa_cal_person', activeCalendarPerson);
   localStorage.setItem('ffa_gift_buyer', activeGiftBuyer);
+  localStorage.setItem('ffa_cal_name_locked', String(calNameLocked));
+  localStorage.setItem('ffa_gift_name_locked', String(giftNameLocked));
   localStorage.setItem('ffa_gifts', JSON.stringify(gifts));
   localStorage.setItem('ffa_lootjes', JSON.stringify(lootjes));
 }
@@ -572,6 +592,93 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#039;');
+}
+
+function renderLockControls() {
+  const calSel = document.getElementById('calPersonSelect');
+  const calBtn = document.getElementById('calLockBtn');
+  const calStatus = document.getElementById('calLockStatus');
+  if (calSel && calBtn && calStatus) {
+    calSel.disabled = calNameLocked;
+    if (calNameLocked) {
+      calBtn.textContent = '🔓 Robert';
+      calBtn.title = 'Alleen Robert kan met pincode ontgrendelen';
+      calStatus.textContent = `🔒 Vastgezet op ${getCalendarKey()}. Alleen Robert kan wisselen met pincode.`;
+    } else {
+      calBtn.textContent = '🔒 Zet vast';
+      calBtn.title = 'Klik om naam vast te zetten';
+      calStatus.textContent = 'Kies een naam — na keuze wordt deze automatisch vastgezet.';
+    }
+  }
+
+  const giftSel = document.getElementById('giftBuyerSelect');
+  const giftBtn = document.getElementById('giftLockBtn');
+  const giftStatus = document.getElementById('giftLockStatus');
+  if (giftSel && giftBtn && giftStatus) {
+    giftSel.disabled = giftNameLocked;
+    if (giftNameLocked) {
+      giftBtn.textContent = '🔓 Robert';
+      giftBtn.title = 'Alleen Robert kan met pincode ontgrendelen';
+      giftStatus.textContent = `🔒 Vastgezet op ${getGiftBuyerKey()}. Alleen Robert kan wisselen met pincode.`;
+    } else {
+      giftBtn.textContent = '🔒 Zet vast';
+      giftBtn.title = 'Klik om naam vast te zetten';
+      giftStatus.textContent = 'Kies wie jij bent — na keuze wordt deze naam vastgezet.';
+    }
+  }
+}
+
+function toggleLock(scope) {
+  const isCal = scope === 'calendar';
+  const currentlyLocked = isCal ? calNameLocked : giftNameLocked;
+
+  if (!currentlyLocked) {
+    if (isCal) {
+      activeCalendarPerson = getCalendarKey();
+      calNameLocked = true;
+    } else {
+      activeGiftBuyer = getGiftBuyerKey();
+      giftNameLocked = true;
+    }
+    saveLocalFallback();
+    renderLockControls();
+    showToast('🔒 Naam vastgezet');
+    return;
+  }
+
+  showModal(`
+    <h3>🔐 Pincode van Robert</h3>
+    <p style="font-size:0.92em; margin-bottom:12px;">Alleen Robert kan de naamkeuze weer vrijgeven om te wisselen.</p>
+    <input id="robertPinInput" type="password" inputmode="numeric" maxlength="10" placeholder="Voer pincode in" onkeydown="if(event.key==='Enter')verifyRobertPin('${scope}')">
+    <div class="row" style="margin-top:14px;">
+      <button type="button" class="secondary" onclick="closeModal()">Annuleren</button>
+      <button type="button" class="primary" style="margin-top:0;" onclick="verifyRobertPin('${scope}')">🔓 Ontgrendel</button>
+    </div>
+  `);
+  setTimeout(() => {
+    const inp = document.getElementById('robertPinInput');
+    if (inp) inp.focus();
+  }, 50);
+}
+
+function verifyRobertPin(scope) {
+  const inp = document.getElementById('robertPinInput');
+  const entered = (inp ? inp.value : '').trim();
+  if (entered !== ROBERT_PIN) {
+    showToast('❌ Onjuiste pincode');
+    if (inp) { inp.value = ''; inp.focus(); }
+    return;
+  }
+
+  if (scope === 'calendar') {
+    calNameLocked = false;
+  } else {
+    giftNameLocked = false;
+  }
+  closeModal();
+  saveLocalFallback();
+  renderLockControls();
+  showToast('🔓 Vrijgegeven voor Robert — je kunt nu wisselen');
 }
 
 function addMember() {
@@ -735,22 +842,37 @@ function renderMembers() {
 
   if (curPoem) poemPerson.value = curPoem;
   if (curGift) giftFor.value = curGift;
+  renderLockControls();
 }
 
 function changeCalendarPerson() {
+  if (calNameLocked) {
+    renderLockControls();
+    showToast('🔒 Alleen Robert kan met pincode wisselen');
+    return;
+  }
   const sel = document.getElementById('calPersonSelect');
   activeCalendarPerson = sel.value || '';
-  localStorage.setItem('ffa_cal_person', activeCalendarPerson);
+  calNameLocked = true;
+  saveLocalFallback();
   renderCalendar();
-  showToast(`📅 Kalender van ${getCalendarKey()}`);
+  renderLockControls();
+  showToast(`📅 Kalender vastgezet op ${getCalendarKey()}`);
 }
 
 function changeGiftBuyer() {
+  if (giftNameLocked) {
+    renderLockControls();
+    showToast('🔒 Alleen Robert kan met pincode wisselen');
+    return;
+  }
   const sel = document.getElementById('giftBuyerSelect');
   activeGiftBuyer = sel.value || '';
-  localStorage.setItem('ffa_gift_buyer', activeGiftBuyer);
+  giftNameLocked = true;
+  saveLocalFallback();
   renderGifts();
-  showToast(`🛒 Cadeaulijst als ${getGiftBuyerKey()}`);
+  renderLockControls();
+  showToast(`🛒 Naam vastgezet als ${getGiftBuyerKey()}`);
 }
 
 const today = new Date();
@@ -870,7 +992,7 @@ function revealLootje(giver, receiver) {
 }
 
 // ==========================================
-// GEDICHT GENERATOR v2.9
+// GEDICHT GENERATOR v2.10
 // ==========================================
 const POEM_STYLES = [
   { id: 'classic', label: 'Klassiek', em: '📜' },
