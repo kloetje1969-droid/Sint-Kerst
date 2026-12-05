@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>🎄 Familie Feest App • v2.2</title>
+<title>🎄 Familie Feest App • v2.3</title>
 <!-- Firebase inladen -->
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
@@ -73,6 +73,9 @@
   .person-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
   .chip { display: inline-flex; align-items: center; gap: 6px; background: rgba(255, 215, 0, 0.12); border: 1px solid rgba(255, 215, 0, 0.55); padding: 8px 14px; border-radius: 20px; font-size: 0.9em; color: var(--goud-zacht); box-shadow: 0 2px 8px rgba(0,0,0,0.25); }
   .chip button { background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 1.15em; font-weight: bold; }
+
+  .cal-person-bar { background: rgba(255, 215, 0, 0.07); border: 1px solid rgba(255, 215, 0, 0.28); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .cal-person-bar label { display: block; font-size: 0.84em; color: var(--goud-zacht); font-weight: 600; margin-bottom: 6px; }
 
   .calendar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
   @media (min-width: 600px) { .calendar { grid-template-columns: repeat(6, 1fr); } }
@@ -193,6 +196,10 @@
   <div id="calendar" class="panel">
     <div class="card">
       <h3>📅 Adventskalender</h3>
+      <div class="cal-person-bar">
+        <label for="calPersonSelect">👤 Wie opent de kalender? (elk gezinslid opent zijn eigen vakjes)</label>
+        <select id="calPersonSelect" onchange="changeCalendarPerson()"></select>
+      </div>
       <p style="font-size:0.85em; opacity:0.75; margin-bottom:12px;" id="calInfo"></p>
       <div class="calendar" id="calendarGrid"></div>
     </div>
@@ -237,7 +244,7 @@
       </div>
 
       <input id="poemJoke" placeholder="Weetje of gebeurtenis (optioneel)">
-      <input id="poemGiftHint" placeholder="Subtiele cadeautip (optioneel, bijv. iets warms, voor op reis)">
+      <input id="poemGiftHint" placeholder="Subtiele cadeautip (optioneel, bijv. parfum, boek, sokken)">
       
       <label class="field-label">Kies een stijl:</label>
       <div class="style-grid" id="styleGrid"></div>
@@ -309,7 +316,7 @@
   </div>
 
   <footer class="app-footer">
-    🎄 Familie Feest App <span class="ver-badge">v2.2</span>
+    🎄 Familie Feest App <span class="ver-badge">v2.3</span>
   </footer>
 </div>
 
@@ -361,7 +368,8 @@ try {
 }
 
 let members = JSON.parse(localStorage.getItem('ffa_members') || '[]');
-let openedDoors = JSON.parse(localStorage.getItem('ffa_doors') || '[]');
+let openedDoorsByPerson = JSON.parse(localStorage.getItem('ffa_doors_by_person') || '{}');
+let activeCalendarPerson = localStorage.getItem('ffa_cal_person') || '';
 let gifts = JSON.parse(localStorage.getItem('ffa_gifts') || '[]');
 let lootjes = JSON.parse(localStorage.getItem('ffa_lootjes') || '{}');
 let selectedStyle = 'classic';
@@ -369,9 +377,27 @@ let selectedLength = 'medium';
 let lastPoemData = null;
 let currentGiftImage = null;
 
+// Oudere gedeelde kalenderdata eenmalig migreren indien aanwezig
+const legacyDoors = JSON.parse(localStorage.getItem('ffa_doors') || '[]');
+if (legacyDoors.length > 0 && Object.keys(openedDoorsByPerson).length === 0) {
+  openedDoorsByPerson['Gasten'] = legacyDoors;
+}
+
+function getCalendarKey() {
+  if (activeCalendarPerson) return activeCalendarPerson;
+  if (members.length > 0) return members[0].name;
+  return 'Gast';
+}
+
+function getOpenedDoorsForCurrentPerson() {
+  const key = getCalendarKey();
+  return Array.isArray(openedDoorsByPerson[key]) ? openedDoorsByPerson[key] : [];
+}
+
 function saveLocalFallback() {
   localStorage.setItem('ffa_members', JSON.stringify(members));
-  localStorage.setItem('ffa_doors', JSON.stringify(openedDoors));
+  localStorage.setItem('ffa_doors_by_person', JSON.stringify(openedDoorsByPerson));
+  localStorage.setItem('ffa_cal_person', activeCalendarPerson);
   localStorage.setItem('ffa_gifts', JSON.stringify(gifts));
   localStorage.setItem('ffa_lootjes', JSON.stringify(lootjes));
 }
@@ -381,13 +407,22 @@ if (db) {
     if (doc.exists) {
       const data = doc.data();
       members = data.members || [];
-      openedDoors = data.openedDoors || [];
+      if (data.openedDoorsByPerson && typeof data.openedDoorsByPerson === 'object') {
+        openedDoorsByPerson = data.openedDoorsByPerson;
+      } else if (Array.isArray(data.openedDoors) && data.openedDoors.length > 0 && Object.keys(openedDoorsByPerson).length === 0) {
+        openedDoorsByPerson['Gasten'] = data.openedDoors;
+      }
       gifts = data.gifts || [];
       lootjes = data.lootjes || {};
       saveLocalFallback();
       renderAll();
     } else {
-      db.collection("appState").doc("data").set({ members, openedDoors, gifts, lootjes }).catch(() => {});
+      db.collection("appState").doc("data").set({
+        members,
+        openedDoorsByPerson,
+        gifts,
+        lootjes
+      }).catch(() => {});
     }
   }, (error) => {
     console.warn('Firestore luisteren mislukt, lokale modus:', error);
@@ -400,7 +435,7 @@ function saveToFirebase() {
   if (db) {
     db.collection("appState").doc("data").set({
       members: members,
-      openedDoors: openedDoors,
+      openedDoorsByPerson: openedDoorsByPerson,
       gifts: gifts,
       lootjes: lootjes
     }).catch((error) => {
@@ -439,6 +474,7 @@ function addMember() {
   const age = parseInt(document.getElementById('memberAge').value) || null;
   if (!name) { showToast('Vul een naam in'); return; }
   members.push({ id: Date.now(), name, age });
+  if (!activeCalendarPerson) activeCalendarPerson = name;
   saveToFirebase();
   document.getElementById('memberName').value = '';
   document.getElementById('memberAge').value = '';
@@ -449,7 +485,12 @@ function removeMember(id) {
   if (!confirm('Verwijderen?')) return;
   const m = members.find(x => x.id === id);
   members = members.filter(x => x.id !== id);
-  if (m) gifts = gifts.filter(g => g.for !== m.name);
+  if (m) {
+    gifts = gifts.filter(g => g.for !== m.name);
+    if (activeCalendarPerson === m.name) {
+      activeCalendarPerson = members.length > 0 ? members[0].name : '';
+    }
+  }
   saveToFirebase();
 }
 
@@ -466,6 +507,7 @@ function renderMembers() {
 
   const poemPerson = document.getElementById('poemPerson');
   const giftFor = document.getElementById('giftFor');
+  const calSelect = document.getElementById('calPersonSelect');
   const curPoem = poemPerson.value;
   const curGift = giftFor.value;
 
@@ -474,8 +516,27 @@ function renderMembers() {
   giftFor.innerHTML = '<option value="">— Voor wie? —</option>' +
     members.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`).join('');
 
+  if (members.length > 0) {
+    if (!members.some(m => m.name === activeCalendarPerson)) {
+      activeCalendarPerson = members[0].name;
+    }
+    calSelect.innerHTML = members.map(m =>
+      `<option value="${escapeHtml(m.name)}" ${m.name === activeCalendarPerson ? 'selected' : ''}>${escapeHtml(m.name)}</option>`
+    ).join('');
+  } else {
+    calSelect.innerHTML = `<option value="Gast">Gast (voeg gezinsleden toe bij Gezin)</option>`;
+  }
+
   if (curPoem) poemPerson.value = curPoem;
   if (curGift) giftFor.value = curGift;
+}
+
+function changeCalendarPerson() {
+  const sel = document.getElementById('calPersonSelect');
+  activeCalendarPerson = sel.value || '';
+  localStorage.setItem('ffa_cal_person', activeCalendarPerson);
+  renderCalendar();
+  showToast(`📅 Kalender van ${getCalendarKey()}`);
 }
 
 const today = new Date();
@@ -486,16 +547,24 @@ const DOOR_MSGS = ['Welkom!','Pepernoten!','Sint is er!','Schoen zetten!','Ameri
 function renderCalendar() {
   const grid = document.getElementById('calendarGrid');
   const info = document.getElementById('calInfo');
+  const personName = getCalendarKey();
+  const personDoors = getOpenedDoorsForCurrentPerson();
   grid.innerHTML = '';
-  info.textContent = currentDay === 0 ? 'Begint op 1 december.' : `${currentDay} december • ${openedDoors.length} van 24 geopend`;
+
+  if (currentDay === 0) {
+    info.textContent = `${personName} • Begint op 1 december.`;
+  } else {
+    info.textContent = `${personName} • ${currentDay} december • ${personDoors.length} van 24 zelf geopend`;
+  }
+
   for (let day = 1; day <= 24; day++) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'door';
-    if (openedDoors.includes(day)) {
+    if (personDoors.includes(day)) {
       btn.classList.add('opened');
       btn.innerHTML = `<span class="door-num">${day}</span><span class="door-icon">${DOOR_ICONS[day-1]}</span>`;
-      btn.onclick = () => showDoorMessage(day);
+      btn.onclick = () => showDoorMessage(day, personName);
     } else if (day <= currentDay) {
       btn.innerHTML = `<span class="door-num">${day}</span>`;
       btn.onclick = () => openDoor(day);
@@ -506,15 +575,20 @@ function renderCalendar() {
     grid.appendChild(btn);
   }
 }
+
 function openDoor(day) {
-  if (!openedDoors.includes(day)) {
-    openedDoors.push(day);
+  const personName = getCalendarKey();
+  const currentList = Array.isArray(openedDoorsByPerson[personName]) ? [...openedDoorsByPerson[personName]] : [];
+  if (!currentList.includes(day)) {
+    currentList.push(day);
+    openedDoorsByPerson[personName] = currentList;
     saveToFirebase();
-    showDoorMessage(day);
+    showDoorMessage(day, personName);
   }
 }
-function showDoorMessage(day) {
-  showModal(`<h3>${DOOR_ICONS[day-1]} ${day} december</h3><p style="font-size:1.1em; margin:16px 0;">${DOOR_MSGS[day-1]}</p><button type="button" class="primary" onclick="closeModal()">Sluiten</button>`);
+
+function showDoorMessage(day, personName) {
+  showModal(`<h3>${DOOR_ICONS[day-1]} ${day} december (${escapeHtml(personName)})</h3><p style="font-size:1.1em; margin:16px 0;">${DOOR_MSGS[day-1]}</p><button type="button" class="primary" onclick="closeModal()">Sluiten</button>`);
 }
 
 function drawLootjes() {
@@ -582,7 +656,7 @@ function revealLootje(giver, receiver) {
 }
 
 // ==========================================
-// GEDICHT GENERATOR v2.2 (VEEL MEER VARIATIE)
+// GEDICHT GENERATOR v2.3 (ECHTE CADEAU-HINTS)
 // ==========================================
 const POEM_STYLES = [
   { id: 'classic', label: 'Klassiek', em: '📜' },
@@ -613,6 +687,75 @@ function isSensitiveOrPainfulNote(text) {
     'gebroken', 'verstuikt', 'gekneusd', 'beterschap', 'herstel', 'verdriet', 'verlies'
   ];
   return painKeywords.some(word => lower.includes(word));
+}
+
+function buildSmartGiftHint(rawHint) {
+  const clean = (rawHint || '').trim();
+  const lower = clean.toLowerCase();
+
+  let cluePool = [];
+  if (!clean) {
+    cluePool = [
+      'iets dat heel goed bij jou past en straks vanzelf opvalt',
+      'een kleine verrassing met precies de juiste sfeer',
+      'iets waar je hopelijk meteen blij van wordt zodra het open gaat'
+    ];
+  } else if (/parfum|geurtje|eau de|aftershave|geur/.test(lower)) {
+    cluePool = [
+      'een subtiele geur die zachtjes blijft hangen als je langsloopt',
+      'een sierlijk flesje vol karakter voor op je pols of in je nek',
+      'iets dat onzichtbaar is voor het oog, maar meteen een indruk achterlaat',
+      'een vleugje luxe en geur waar je elke dag even van kunt genieten'
+    ];
+  } else if (/boek|roman|strip|lezen/.test(lower)) {
+    cluePool = [
+      'urenlang leesplezier op de bank met bladzijden vol verhalen',
+      'iets om bij weg te dromen zodra de wereld even stilvalt',
+      'een nieuwe wereld tussen twee kaften verstopt'
+    ];
+  } else if (/sokken|sjaal|muts|wanten|trui|warm/.test(lower)) {
+    cluePool = [
+      'iets dat je lekker warm houdt als het buiten guur en koud is',
+      'zachte bescherming tegen de winterse kou vanaf je tenen of nek',
+      'een heerlijk warm houvast voor koude dagen en avonden'
+    ];
+  } else if (/koffie|thee|mok|beker|wijn|chocola/.test(lower)) {
+    cluePool = [
+      'een heerlijk genietmoment voor in je hand of op tafel',
+      'iets om rustig bij te ontspannen na een drukke dag',
+      'een smakelijke aanleiding om even achterover te leunen'
+    ];
+  } else if (/spel|bordspel|kaartspel|puzzel/.test(lower)) {
+    cluePool = [
+      'gezellige spanning en uitdaging om samen aan tafel te beleven',
+      'een flinke dosis denkwerk, geluk of fanatisme voor de groep',
+      'iets waar we samen nog een hoop gezellige potjes mee kunnen spelen'
+    ];
+  } else if (/bon|cadeaubon|waardebon|ticket|kaartje/.test(lower)) {
+    cluePool = [
+      'de vrijheid om straks zelf iets moois of leuks uit te zoeken',
+      'een belofte op papier voor een moment dat helemaal van jou is',
+      'een voorproefje op iets leuks dat nog voor je ligt'
+    ];
+  } else {
+    cluePool = [
+      'een subtiele aanwijzing die past bij wat jij graag gebruikt of beleeft',
+      'iets dat met zorg voor jou is uitgekozen zonder alles al te verklappen',
+      'een geheime tip die pas echt duidelijk wordt als het papier eraf gaat'
+    ];
+  }
+
+  const chosen = cluePool[Math.floor(Math.random() * cluePool.length)];
+  const forbiddenWords = clean
+    .split(/[^a-zA-ZÀ-ÿ0-9]+/)
+    .filter(w => w.length >= 3);
+
+  let safeClue = chosen;
+  forbiddenWords.forEach(word => {
+    const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    safeClue = safeClue.replace(new RegExp(`\\b${escaped}\\b`, 'gi'), 'iets bijzonders');
+  });
+  return safeClue;
 }
 
 function initStyleGrid() {
@@ -697,7 +840,6 @@ function buildCoupletOptions(type, d) {
   const vStand = 'staat';
   const vKeep = 'houdt';
 
-  // 1. OPENING (6 variaties per stijl)
   if (type === 'start') {
     if (isRap) {
       return isSint
@@ -713,7 +855,7 @@ function buildCoupletOptions(type, d) {
             `Yo ${name}, de kerstboom knippert op de maat,\nterwijl de Kerstman met een dikke zak voor je staat.\nGeen standaard kaartje maar een echte rhyme,\nwant met jou vieren we de mooiste time!`,
             `Check de lichtjes, het is kerst in de tent,\nvoor ${name}, die door iedereen wordt verwend.\nZet de muziek maar aan, pak wat lekkers erbij,\nwant dit couplet begint speciaal voor jij!`,
             `De kerstballen glimmen en de sfeer zit goed,\nterwijl de Kerstman jou met een dikke beat begroet.\nVoor ${name} ligt er iets moois onder de boom,\neen echte verrassing, mooier dan een droom!`,
-            `Luister goed ${name}, het is december-tijd,\nmet lichtjes, gezelligheid en vrolijkheid.\nWij droppen deze coupletten speciaal voor jou,\nwant met kerst zetten we jou graag in de kou... nee, in de gloed van trouw!`,
+            `Luister goed ${name}, het is december-tijd,\nmet lichtjes, gezelligheid en vrolijkheid.\nWij droppen deze coupletten speciaal voor jou,\nwant met kerst zetten we jou in de gloed van trouw!`,
             `Van de Noordpool rechtstreeks naar deze gezellige plek,\nmet een slede vol cadeaus en een dikke check.\nVoor ${name} hebben we dit versje bedacht,\nspeciaal voor deze feestelijke winternacht!`,
             `Zet de kerstplaat op en schenk nog eens bij,\nwant ${name} staat vandaag in de hoofdrol erbij.\nMet een verse flow en een warme groet,\nbegint dit kerstgedicht meteen supergoed!`
           ];
@@ -726,7 +868,7 @@ function buildCoupletOptions(type, d) {
             `Hoor eens ${name}, zet je ego maar even opzij,\nwant Sint en Piet hebben eindelijk tijd voor jou erbij.\nNa lang overleg tussen mijter en staf,\nbesloten we toch dat je een pakje verdiend had — net aan, paf!`,
             `Beste ${name}, Piet moest drie keer diep zuchten,\ntoen hij jouw pagina in het grote boek mocht verluchten.\nToch zijn wij de beroerdste niet vandaag,\nen brengen we je dit pakje, ondanks elke klacht en vraag!`,
             `Ga maar goed zitten ${name}, en houd je adem in,\nwant over jouw jaar hadden we heel wat te melden in het begin.\nGelukkig is de Sint in een milde bui beland,\ndus ligt er toch een cadeautje voor je klaar aan de kant!`,
-            `Tja ${name}, we konden er echt niet omheen,\njouw naam stond bovenaan — en niet alleen!\nMet rode pen had Piet er aantekeningen bij gezet,\nmaar vanavond wordt dat allemaal met een pakje weggespoeld en gered!`,
+            `Tja ${name}, we konden er echt niet omheen,\njouw naam stond bovenaan — en niet alleen!\nMet rode pen had Piet er aantekeningen bij gezet,\nmaar vanavond wordt dat allemaal met een pakje gered!`,
             `Lieve ${name}, doe maar niet alsof je van niets weet,\nSint en Piet zijn niet gek, al lijken we soms wat vergeet.\nToch hebben we met een dikke knipoog iets gekocht,\nen speciaal voor jou naar deze avond gebracht!`
           ]
         : [
@@ -799,7 +941,6 @@ function buildCoupletOptions(type, d) {
           ];
     }
 
-    // Klassiek (6 variaties)
     return isSint
       ? [
           `Lieve ${name}, het is weer zo ver,\nde lichtjes fonkelen als een ster.\nSint en Piet zijn weer op pad,\nmet een zak vol moois voor wat je nog niet had.`,
@@ -819,7 +960,6 @@ function buildCoupletOptions(type, d) {
         ];
   }
 
-  // 2. HOBBY & PASSIE (6 variaties)
   if (type === 'hobby') {
     const h = hobby || (isSint ? 'gezelligheid' : 'de feestdagen');
     if (isRoast && !sensitiveJoke) {
@@ -852,7 +992,6 @@ function buildCoupletOptions(type, d) {
     ];
   }
 
-  // 3. WERK & BEZIGHEDEN (6 variaties)
   if (type === 'work') {
     const w = work || 'alle drukte van het jaar';
     if (sensitiveJoke) {
@@ -885,7 +1024,6 @@ function buildCoupletOptions(type, d) {
     ];
   }
 
-  // 4. KARAKTER (6 variaties)
   if (type === 'trait') {
     const t = trait || 'gezellig';
     if (sensitiveJoke) {
@@ -928,7 +1066,6 @@ function buildCoupletOptions(type, d) {
     ];
   }
 
-  // 5. LEKKERS & GENIETEN (6 variaties)
   if (type === 'food') {
     const f = food || (isSint ? 'pepernoten en warme chocomel' : 'een goed gevuld kerstdiner');
     return [
@@ -941,7 +1078,6 @@ function buildCoupletOptions(type, d) {
     ];
   }
 
-  // 6. WEETJE OF GEBEURTENIS (6 variaties — inclusief 6 meelevende opties!)
   if (type === 'joke') {
     if (sensitiveJoke) {
       return [
@@ -975,20 +1111,19 @@ function buildCoupletOptions(type, d) {
     ];
   }
 
-  // 7. CADEAU-HINT (6 variaties)
+  // 7. ECHTE CADEAU-HINT ZONDER HET WOORD ZELF TE VERKLAPPEN
   if (type === 'hint') {
-    const gh = giftHint || 'iets dat heel goed bij jou past';
+    const clue = buildSmartGiftHint(giftHint);
     return [
-      `Wat er in dit pakje zit, houden we nog even klein,\nmaar een kleine tip mag er natuurlijk wel zijn.\nDenk aan ${gh}, dat brengt je op het spoor,\nen nu gauw verder, want de spanning loopt op hoor!`,
-      `Voordat je het papier er zo meteen af mag trekken,\nwillen we alvast een klein tipje van de sluier dekken.\nHet heeft iets te maken met ${gh},\ndus kijk maar snel of je al weet wat het is!`,
-      `Misschien vraag je je al af wat er binnenin zit verstopt,\nen waarom het pakje zo geheimzinnig klopt.\nAls we zeggen: denk eens aan ${gh},\ndan gaat er vast al een klein lichtje branden, gewis!`,
-      `Een cadeautje zonder hint is maar half zo spannend,\ndus geven we je een aanwijzing, heel verstandig.\nHet draait allemaal om ${gh},\nmaar meer verklappen we niet, al kijk je nog zo fris!`,
-      `Als je straks het lint losmaakt en het papier openscheurt,\nzul je zien wat er met deze verrassing gebeurt.\nHet sluit naadloos aan bij ${gh},\ndus wij denken dat je er heel blij mee bent, gewis!`,
-      `Nog heel even geduld voordat het geheim wordt onthuld,\nmaar met één kleine aanwijzing is je nieuwsgierigheid vast gevuld:\nzoek het in de richting van ${gh},\ndan zit je meteen helemaal op de juiste koers, beslist!`
+      `Wat er in dit pakje zit, houden we nog even klein,\nmaar een echte hint mag er natuurlijk wel zijn.\nDenk aan ${clue}, dat brengt je op het spoor,\nen nu gauw verder, want de spanning loopt op hoor!`,
+      `Voordat je het papier er zo meteen af mag trekken,\nwillen we alvast een subtiele tip van de sluier dekken.\nHet draait om ${clue},\ndus kijk maar snel of je al raadt wat erin zit!`,
+      `Misschien vraag je je al af wat er binnenin zit verstopt,\nen waarom het pakje zo geheimzinnig klopt.\nAls we zeggen: denk aan ${clue},\ndan gaat er vast al een lichtje branden, gewis!`,
+      `Een cadeautje zonder hint is maar half zo spannend,\ndus geven we je een aanwijzing, heel verstandig.\nHet gaat om ${clue},\nmaar meer verklappen we niet, al kijk je nog zo fris!`,
+      `Als je straks het lint losmaakt en het papier openscheurt,\nzul je zien wat er met deze verrassing gebeurt.\nHet sluit aan bij ${clue},\ndus wij denken dat je er heel blij mee bent, gewis!`,
+      `Nog heel even geduld voordat het geheim wordt onthuld,\nmaar met één slimme aanwijzing is je nieuwsgierigheid vast gevuld:\nzoek het in de richting van ${clue},\ndan zit je meteen op de juiste koers, beslist!`
     ];
   }
 
-  // 8. AFSLUITER (6 variaties)
   if (type === 'slot') {
     if (sensitiveJoke) {
       return isSint
@@ -1050,12 +1185,11 @@ function buildCoupletOptions(type, d) {
           ];
     }
 
-    // Klassiek / Warm / Sprookjesachtig (6 variaties)
     return isSint
       ? [
           `Genoeg gerijmd, het is tijd voor het echte werk,\nscheur het papier eraf, al ben je nog zo sterk.\nVeel plezier met wat erin zit verstopt,\nen maak er een feest van dat nergens op stopt!\n\nGroeten van Sint en Piet`,
           `Nu is het moment daar om uit te pakken,\nzonder langer nog over woorden te hakken.\nGeniet van pakjesavond met iedereen om je heen,\nen veel plezier met dit cadeau, dat wensen wij meteen!\n\nLiefs van Sint en Piet`,
-          `Het papier mag eraf en het lint mag los,\nwe hopen dat je blij bent met dit mooie klos... eh, geschenk!\nMaak er een warme en gezellige avond van,\nSint en Piet groeten jou — tot volgend jaar dan!\n\nGroeten van Sint en Piet`,
+          `Het papier mag eraf en het lint mag los,\nwe hopen dat je blij bent met dit mooie geschenk!\nMaak er een warme en gezellige avond van,\nSint en Piet groeten jou — tot volgend jaar dan!\n\nGroeten van Sint en Piet`,
           `Met deze laatste regels sluiten wij het gedicht,\nen komt eindelijk het cadeautje in zicht.\nGeniet van het uitpakken en van het samenzijn,\ndat maakt deze pakjesavond zo bijzonder en fijn!\n\nLiefs van Sint en Piet`,
           `Kijk maar snel wat er onder het papier vandaan komt,\nhet is met zorg gekozen en mooi afgerond.\nVeel plezier ermee en een geweldige avond hier,\nvol pepernoten, warmte en feestplezier!\n\nGroeten van Sint en Piet`,
           `De Sint en zijn Pieten gaan weer verder op pad,\nmaar laten dit mooie presentje achter in de stad.\nGeniet ervan met een glimlach op je gezicht,\ndat was het einde van jouw persoonlijke gedicht!\n\nLiefs van Sint en Piet`
