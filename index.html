@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>🎄 Familie Feest App • v2.1</title>
+<title>🎄 Familie Feest App • v2.2</title>
 <!-- Firebase inladen -->
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
@@ -309,7 +309,7 @@
   </div>
 
   <footer class="app-footer">
-    🎄 Familie Feest App <span class="ver-badge">v2.1</span>
+    🎄 Familie Feest App <span class="ver-badge">v2.2</span>
   </footer>
 </div>
 
@@ -582,7 +582,7 @@ function revealLootje(giver, receiver) {
 }
 
 // ==========================================
-// GEDICHT GENERATOR v2.1 (MET MEELEVENDE TOON)
+// GEDICHT GENERATOR v2.2 (VEEL MEER VARIATIE)
 // ==========================================
 const POEM_STYLES = [
   { id: 'classic', label: 'Klassiek', em: '📜' },
@@ -643,10 +643,14 @@ function selectStyle(id) {
   if (lastPoemData) {
     lastPoemData.style = id;
     Object.keys(lastPoemData.parts).forEach(key => {
-      if (lastPoemData.parts[key]) {
-        lastPoemData.parts[key] = pickRandom(buildCoupletOptions(key, lastPoemData), lastPoemData.parts[key]);
+      const options = buildCoupletOptions(key, lastPoemData);
+      if (options.length > 0) {
+        const idx = Math.floor(Math.random() * options.length);
+        lastPoemData.indices[key] = idx;
+        lastPoemData.parts[key] = options[idx];
       }
     });
+    updateFeedbackButtons();
     renderPoem();
     showToast('🎨 Stijl aangepast!');
   }
@@ -677,18 +681,6 @@ function clearPoemOutput() {
   showToast('🗑️ Gedicht gewist');
 }
 
-function pickRandom(arr, current) {
-  if (!arr || arr.length === 0) return '';
-  if (arr.length === 1) return arr[0];
-  let choice;
-  let guard = 0;
-  do {
-    choice = arr[Math.floor(Math.random() * arr.length)];
-    guard++;
-  } while (choice === current && guard < 25);
-  return choice;
-}
-
 function buildCoupletOptions(type, d) {
   const { name, subj, poss, obj, event, hobby, trait, work, food, joke, giftHint, style } = d;
   const isSint = event === 'sint';
@@ -705,16 +697,25 @@ function buildCoupletOptions(type, d) {
   const vStand = 'staat';
   const vKeep = 'houdt';
 
+  // 1. OPENING (6 variaties per stijl)
   if (type === 'start') {
     if (isRap) {
       return isSint
         ? [
             `Yo ${name}, luister even naar deze beat,\nSint en Piet zijn in de stad en vergeten jou niet.\nDe zak staat klaar en het rijm staat strak,\ndus leun achterover op je gemak!`,
-            `Check de mic voor ${name}, het is weer vijf december,\nde maan schijnt helder, warmer dan in november.\nSint heeft geschreven op een gouden blad,\nspeciaal voor jou, onze grootste schat!`
+            `Check de mic voor ${name}, het is weer vijf december,\nde maan schijnt helder, warmer dan in november.\nSint heeft geschreven op een gouden blad,\nspeciaal voor jou, onze grootste schat!`,
+            `Zet de muziek maar harder, hier komt Sint op de track,\nmet een verse flow en een goed gevulde zak.\nVoor ${name} hebben wij dit rijm gemaakt,\neen tekst die straks precies de juiste snaar raakt!`,
+            `Eén, twee, test — iedereen stil in de zaal,\nwant vandaag draait het om ${name} helemaal.\nGeen stoffig briefje van vroeger op papier,\nmaar een dikke feest-rap van Sint en Piet hier!`,
+            `Vanuit Madrid naar Nederland, recht op ons doel,\nvoor ${name} schrijven wij dit met veel gevoel.\nPak een handje pepernoten en luister goed,\nnaar hoe de Sint dit jaar zijn intrede doet!`,
+            `Yo ${name}, houd je vast want we gaan van start,\nmet een rijm vol ritme recht uit het hart.\nPakjesavond is begonnen, de spanning loopt op,\nmet jou erbij wordt deze avond helemaal top!`
           ]
         : [
             `Yo ${name}, de kerstboom knippert op de maat,\nterwijl de Kerstman met een dikke zak voor je staat.\nGeen standaard kaartje maar een echte rhyme,\nwant met jou vieren we de mooiste time!`,
-            `Check de lichtjes, het is kerst in de tent,\nvoor ${name}, die door iedereen wordt verwend.\nZet de muziek maar aan, pak wat lekkers erbij,\nwant dit couplet begint speciaal voor jij!`
+            `Check de lichtjes, het is kerst in de tent,\nvoor ${name}, die door iedereen wordt verwend.\nZet de muziek maar aan, pak wat lekkers erbij,\nwant dit couplet begint speciaal voor jij!`,
+            `De kerstballen glimmen en de sfeer zit goed,\nterwijl de Kerstman jou met een dikke beat begroet.\nVoor ${name} ligt er iets moois onder de boom,\neen echte verrassing, mooier dan een droom!`,
+            `Luister goed ${name}, het is december-tijd,\nmet lichtjes, gezelligheid en vrolijkheid.\nWij droppen deze coupletten speciaal voor jou,\nwant met kerst zetten we jou graag in de kou... nee, in de gloed van trouw!`,
+            `Van de Noordpool rechtstreeks naar deze gezellige plek,\nmet een slede vol cadeaus en een dikke check.\nVoor ${name} hebben we dit versje bedacht,\nspeciaal voor deze feestelijke winternacht!`,
+            `Zet de kerstplaat op en schenk nog eens bij,\nwant ${name} staat vandaag in de hoofdrol erbij.\nMet een verse flow en een warme groet,\nbegint dit kerstgedicht meteen supergoed!`
           ];
     }
 
@@ -722,11 +723,19 @@ function buildCoupletOptions(type, d) {
       return isSint
         ? [
             `Lieve ${name}, schrik niet van dit papier,\nSint en Piet twijfelden even of we wel kwamen hier.\nIn het grote boek stonden nogal wat streepjes,\nmaar vooruit: we geven je toch maar een paar greepjes!`,
-            `Hoor eens ${name}, zet je ego maar even opzij,\nwant Sint en Piet hebben eindelijk tijd voor jou erbij.\nNa lang overleg tussen mijter en staf,\nbesloten we toch dat je een pakje verdiend had — net aan, paf!`
+            `Hoor eens ${name}, zet je ego maar even opzij,\nwant Sint en Piet hebben eindelijk tijd voor jou erbij.\nNa lang overleg tussen mijter en staf,\nbesloten we toch dat je een pakje verdiend had — net aan, paf!`,
+            `Beste ${name}, Piet moest drie keer diep zuchten,\ntoen hij jouw pagina in het grote boek mocht verluchten.\nToch zijn wij de beroerdste niet vandaag,\nen brengen we je dit pakje, ondanks elke klacht en vraag!`,
+            `Ga maar goed zitten ${name}, en houd je adem in,\nwant over jouw jaar hadden we heel wat te melden in het begin.\nGelukkig is de Sint in een milde bui beland,\ndus ligt er toch een cadeautje voor je klaar aan de kant!`,
+            `Tja ${name}, we konden er echt niet omheen,\njouw naam stond bovenaan — en niet alleen!\nMet rode pen had Piet er aantekeningen bij gezet,\nmaar vanavond wordt dat allemaal met een pakje weggespoeld en gered!`,
+            `Lieve ${name}, doe maar niet alsof je van niets weet,\nSint en Piet zijn niet gek, al lijken we soms wat vergeet.\nToch hebben we met een dikke knipoog iets gekocht,\nen speciaal voor jou naar deze avond gebracht!`
           ]
         : [
             `Beste ${name}, tussen alle glanzende kerstballen,\nmoest er ook voor jou nog iets onder de boom vallen.\nDe Kerstman keek twee keer op zijn lijst,\nen dacht: vooruit, ${subj} is dit jaar genoeg geprezen en geprijst!`,
-            `Lieve ${name}, de kaarsjes branden en de boom staat recht,\nmaar over jouw gedrag is dit jaar heel wat gezegd.\nGelukkig is het kerst, de tijd van vergeven,\ndus mag je dit pakje straks toch openen, heel even!`
+            `Lieve ${name}, de kaarsjes branden en de boom staat recht,\nmaar over jouw gedrag is dit jaar heel wat gezegd.\nGelukkig is het kerst, de tijd van vergeven,\ndus mag je dit pakje straks toch openen, heel even!`,
+            `Kijk eens ${name}, zelfs de piek op de boom staat scheef,\nvan alles wat jij dit jaar weer beleef.\nDe rendieren twijfelden of ze hier wel moesten stoppen,\nmaar vooruit: we laten toch een pakje voor je droppen!`,
+            `Beste ${name}, zet je beste glimlach maar vast op,\nwant de Kerstman neemt jou even vriendelijk op de schop.\nGeen zorgen, het blijft allemaal heel gezellig en klein,\nen straks mag je blij met je cadeautje zijn!`,
+            `Onder de boom ligt een pakje met jouw naam erop,\nal vroegen de elfjes zich af: klopt dat wel, klop klop?\nMaar kerst is een feest voor iedereen in de kring,\ndus krijg ook jij vanavond een prachtig ding!`,
+            `Lieve ${name}, tussen de kransjes en de glühwein door,\nnemen we jouw afgelopen jaar even kort door.\nMet een flink portie humor en een knipoog erbij,\nkomt het met dit cadeau vast helemaal goed voor jij!`
           ];
     }
 
@@ -734,11 +743,19 @@ function buildCoupletOptions(type, d) {
       return isSint
         ? [
             `Lieve ${name}, ga maar even rustig zitten,\nwant Sint en Piet zaten bijna over jou te pitten.\nGelukkig werden we op tijd weer wakker,\nvoor jou, onze favoriete feestmakker!`,
-            `Beste ${name}, geen flauwekul of gezeur,\nSint en Piet staan eindelijk weer voor je deur.\nMet een knipoog, pepernoten en een vers rijm,\nhopen we dat deze avond voor jou zal zijn!`
+            `Beste ${name}, geen flauwekul of gezeur,\nSint en Piet staan eindelijk weer voor je deur.\nMet een knipoog, pepernoten en een vers rijm,\nhopen we dat deze avond voor jou zal zijn!`,
+            `Hoor wie klopt daar zachtjes tegen het raam?\nHet zijn Sint en Piet, en ze kennen jouw naam!\nNa uren puzzelen op een passend gedicht,\nkwam dit vrolijke meesterwerk eindelijk in zicht!`,
+            `Lieve ${name}, schuif de pepernoten maar opzij,\nwant er komt een speciaal gedicht voorbij.\nPiet heeft zijn best gedaan op elk rijmend woord,\nzo mooi heb je het dit jaar nog niet gehoord!`,
+            `Beste ${name}, het paard staat buiten te wachten,\nterwijl Sint en Piet aan een rijmpje voor jou dachten.\nNa drie koppen koffie en een handvol speculaas,\nstaat hier het resultaat van onze Sinterklaas!`,
+            `Zet je schrap ${name}, pakjesavond is in volle gang,\nen dit gedicht duurt gelukkig niet al te lang.\nMet een lach en een vrolijke groet uit Spanje,\nstaat hier een pakje klaar, net zo fris als een oranje!`
           ]
         : [
             `Lieve ${name}, de kerstboom staat weer te stralen,\nmaar de Kerstman kon zijn slee bijna niet halen.\nGelukkig kwam het op het laatste nippertje goed,\nen staat dit pakje voor jou onder de voet!`,
-            `Beste ${name}, tussen alle ballen en lichtjes,\nzetten we de toon met een paar vrolijke gedichtjes.\nGeen stress over het eten of de gangen,\nwant naar dit cadeautje zul je vast verlangen!`
+            `Beste ${name}, tussen alle ballen en lichtjes,\nzetten we de toon met een paar vrolijke gedichtjes.\nGeen stress over het eten of de gangen,\nwant naar dit cadeautje zul je vast verlangen!`,
+            `Ho, ho, ho ${name}, hoor je de belletjes al klinken?\nZie je de kerstlichtjes al vrolijk knipogen en blinken?\nDe Kerstman had nog één adres op zijn route staan,\nen kwam speciaal voor jou nog even langsgegaan!`,
+            `Lieve ${name}, de rendieren staan buiten even uit te blazen,\nterwijl wij ons hier aan al het lekkers verbazen.\nSpeciaal voor jou hebben we een rijmpje bedacht,\nwaar zelfs de Kerstman hardop om lacht!`,
+            `Beste ${name}, geen zorgen over naalden op de vloer,\nwant vandaag maken we er een vrolijke boel van, stoer!\nOnder de takken lag dit pakje al te wachten,\nmet de allerbeste kerstgedachten!`,
+            `Kijk eens ${name}, wat een gezellige kerstsfeer hier,\nmet kaarsjes, muziek en een vrolijk stukje papier.\nVoordat je mag graaien onder de groene boom,\nlezen we eerst dit gedicht, helemaal op stoom!`
           ];
     }
 
@@ -746,11 +763,19 @@ function buildCoupletOptions(type, d) {
       return isSint
         ? [
             `Als de maan haar zilveren licht over de daken spreidt,\nen de wind door de kale bomen glijdt,\ndan weet ${name}: de Sint is weer in het land,\nmet een warm geschenk en een gulzige hand.`,
-            `In het schijnsel van kaarsen en sterrenpracht,\nheeft Sint in het diepst van de winternacht,\njouw naam in gouden letters opgeschreven,\nom jou vanavond iets bijzonders te geven.`
+            `In het schijnsel van kaarsen en sterrenpracht,\nheeft Sint in het diepst van de winternacht,\njouw naam in gouden letters opgeschreven,\nom jou vanavond iets bijzonders te geven.`,
+            `Wanneer de avond valt en de lichtjes zacht ontbranden,\nen oude liedjes klinken door de lage landen,\ndan is er een moment voor lieve ${name} weggelegd,\nmet warme woorden, recht uit het hart gezegd.`,
+            `Tussen de geur van kaneel en het knisperen van papier,\nhangt er vanavond een vleugje magie hier.\nVoor ${name} werd met zorg een wens verpakt,\ndie als een kleine ster op tafel zakt.`,
+            `Over stille daken waar de winterwind zacht waait,\nheeft het paard van Sint zijn koers naar hier gedraaid.\nOmdat ${name} het verdient om in het licht te staan,\nkomt er vanavond een mooie verrassing aan.`,
+            `Als een warm verhaal op een koude decemberavond,\nzo klinkt dit rijm, vriendelijk en belovend.\nVoor ${name}, die kleur geeft aan elke dag,\nligt hier iets klaar dat straks geopend worden mag.`
           ]
         : [
             `Wanneer de winterstilte over de straten daalt,\nen elk kerstlichtje als een kleine ster straalt,\ndan klinkt er warmte in huis voor lieve ${name},\nwant deze feestdagen vieren we het mooist samen.`,
-            `Onder een deken van twinkelend kerstlicht,\nschijnt er vanavond een vriendelijk gezicht.\nVoor ${name} ligt er een klein geheim klaar,\nals lichtpuntje aan het einde van het jaar.`
+            `Onder een deken van twinkelend kerstlicht,\nschijnt er vanavond een vriendelijk gezicht.\nVoor ${name} ligt er een klein geheim klaar,\nals lichtpuntje aan het einde van het jaar.`,
+            `Als kaarslicht danst op het raam in de winterkou,\ndan gaan onze gedachten vanzelf naar jou.\nLieve ${name}, tussen alle groene takken,\nligt er iets moois om straks rustig uit te pakken.`,
+            `De donkere dagen krijgen glans en zachte kleur,\nmet warme muziek en een vleugje dennengeur.\nSpeciaal voor ${name} werd dit geschenk bedacht,\nals stille groet in deze wondermooie nacht.`,
+            `In het zachte goud van een feestelijke avond,\nvoelt elk moment met elkaar weer zo belovend.\nVoor ${name} schreven wij deze woorden neer,\nvol warmte, aandacht en echte kerstsfeer.`,
+            `Zoals een ster de weg wijst in het donker,\nzo brengt dit feest weer licht en fonkelend geflonker.\nVoor ${name} ligt er onder de boom iets klein,\ndat hopelijk een blijvende glimlach zal zijn.`
           ];
     }
 
@@ -758,103 +783,174 @@ function buildCoupletOptions(type, d) {
       return isSint
         ? [
             `Lieve ${name}, wat is het fijn om samen te zijn,\nmet de geur van pepernoten en wat kaarsenschijn.\nSint en Piet hebben met liefde aan jou gedacht,\nmet een pakje dat speciaal op jou wacht.`,
-            `Voor lieve ${name}, met een warm gebaar,\nhet is weer pakjesavond, het mooiste feest van het jaar.\nMet zorg en aandacht voor jou uitgezocht,\nhebben we dit cadeautje meegebracht.`
+            `Voor lieve ${name}, met een warm gebaar,\nhet is weer pakjesavond, het mooiste feest van het jaar.\nMet zorg en aandacht voor jou uitgezocht,\nhebben we dit cadeautje meegebracht.`,
+            `Lieve ${name}, juist omdat je zoveel voor ons betekent,\nhebben Sint en Piet dit jaar extra op jou gerekend.\nGeen grote woorden, maar een warme groet erbij,\nwant als jij glimlacht, zijn wij allemaal blij.`,
+            `Beste ${name}, wat fijn dat we dit samen mogen vieren,\nmet gezelligheid, lekkers en feestelijke manieren.\nSint en Piet hebben met plezier voor jou gezocht,\nen dit cadeautje met liefde voor je gekocht.`,
+            `Lieve ${name}, neem vanavond lekker de tijd,\nvoor warmte, gezelligheid en verbondenheid.\nDit pakje is een klein teken van waardering,\nmet een warme groet en onze oprechte verering.`,
+            `Speciaal voor ${name}, die altijd klaarstaat voor elkaar,\nhebben Sint en Piet dit presentje klaargezet dit jaar.\nEen klein gebaar vol liefde en aandacht,\ndat hopelijk een glimlach op je gezicht bracht.`
           ]
         : [
             `Lieve ${name}, wat is het fijn om samen te zijn,\nmet de lichtjes aan en de kerstsfeer zo warm en fijn.\nJuist in deze dagen vol rust en aandacht,\nligt dit cadeautje voor jou te wachten.`,
-            `Lieve ${name}, buiten wordt het steeds wat kouder,\nmaar samen aan tafel voelt de band alleen maar trouwer.\nMet een glimlach en een warme groet erbij,\nstaat dit pakje nu klaar voor jou, heel blij.`
+            `Lieve ${name}, buiten wordt het steeds wat kouder,\nmaar samen aan tafel voelt de band alleen maar trouwer.\nMet een glimlach en een warme groet erbij,\nstaat dit pakje nu klaar voor jou, heel blij.`,
+            `Voor lieve ${name}, met veel warmte en genegenheid,\nin deze bijzondere en sfeervolle kersttijd.\nWe zijn dankbaar voor wie je bent het hele jaar,\nen daarom ligt dit cadeautje nu voor je klaar.`,
+            `Lieve ${name}, onder de lichtjes van de kerstboom,\nvoelt deze avond samen als een warme droom.\nMet liefde en aandacht hebben wij iets uitgezocht,\nen dat met een warme groet naar jou gebracht.`,
+            `Beste ${name}, kerst draait om samen zijn en geven,\nom stilstaan bij de mooie dingen in het leven.\nSpeciaal voor jou hebben we dit pakje neergelegd,\nmet een warme kerstgroet, recht uit het hart gezegd.`,
+            `Lieve ${name}, laat de drukte van het jaar maar even gaan,\nvanavond mag gezelligheid en warmte bovenaan staan.\nVoor jou ligt er een klein lichtpuntje klaar,\nals dank voor alles in het afgelopen jaar.`
           ];
     }
 
+    // Klassiek (6 variaties)
     return isSint
       ? [
           `Lieve ${name}, het is weer zo ver,\nde lichtjes fonkelen als een ster.\nSint en Piet zijn weer op pad,\nmet een zak vol moois voor wat je nog niet had.`,
-          `Beste ${name}, luister goed,\nnaar wat Sint en Piet jou zeggen moet.\nHet hele jaar is er op jou gelet,\nen daarom is dit pakje hier neergezet.`
+          `Beste ${name}, luister goed,\nnaar wat Sint en Piet jou zeggen moet.\nHet hele jaar is er op jou gelet,\nen daarom is dit pakje hier neergezet.`,
+          `Hoor wie klopt daar zachtjes aan,\nSint en Piet zijn weer op de baan.\nOok voor ${name} hadden wij iets in gedachten,\ndat al een poosje in de zak lag te wachten.`,
+          `Lieve ${name}, pakjesavond is weer begonnen,\nen Sint heeft speciaal voor jou een rijm verzonnen.\nWant wie het hele jaar zijn beste beentje voorzet,\nwordt op vijf december natuurlijk in het zonnetje gezet.`,
+          `Beste ${name}, vanuit het verre Spanje,\nbrengen wij naast pepernoten en een appeltje van oranje,\nook dit cadeautje speciaal voor jou mee,\ndus maak het maar open, één, twee, drie!`,
+          `Kijk eens ${name}, wat er voor je staat,\neen mooi pakje, helemaal op maat.\nSint en Piet hebben goed nagedacht,\nen deze verrassing voor jou meegebracht.`
         ]
       : [
           `Lieve ${name}, het is weer kerstmis in huis,\nde kaarsjes branden en het is gezellig thuis.\nOnder de boom met glanzende ballen,\nligt iets moois dat hopelijk goed zal vallen.`,
-          `Beste ${name}, de winter is aangebroken,\nen de kerstgedachte wordt weer uitgesproken.\nMet een warm gevoel voor wie we zijn,\nligt dit cadeautje klaar, zo mooi en fijn.`
+          `Beste ${name}, de winter is aangebroken,\nen de kerstgedachte wordt weer uitgesproken.\nMet een warm gevoel voor wie we zijn,\nligt dit cadeautje klaar, zo mooi en fijn.`,
+          `De kerstboom glinstert in de kamer,\nen samen zijn maakt alles aangenamer.\nOok voor ${name} heeft de Kerstman iets bedacht,\nen netjes onder de takken neergebracht.`,
+          `Lieve ${name}, de feestdagen zijn eindelijk daar,\nhet mooiste moment aan het eind van het jaar.\nMet zorg en plezier hebben we iets uitgezocht,\nen voor jou onder de kerstboom gebracht.`,
+          `Beste ${name}, terwijl de kaarsjes zachtjes branden,\nen we samen genieten van al het lekkers op onze handen,\nligt er ook voor jou een kleine verrassing klaar,\nals feestelijke afsluiter van het jaar.`,
+          `Kijk eens ${name}, tussen het groen en het goud,\nligt iets moois dat hopelijk van jou houdt.\nDe Kerstman heeft het persoonlijk gebracht,\nen wenst jou een fijne feestavond en nacht.`
         ];
   }
 
+  // 2. HOBBY & PASSIE (6 variaties)
   if (type === 'hobby') {
     const h = hobby || (isSint ? 'gezelligheid' : 'de feestdagen');
     if (isRoast && !sensitiveJoke) {
       return [
         `Zodra het woord ${h} valt, is er geen houden meer aan,\ndan laat ${name} alles uit ${poss} handen slaan.\nDe rest van de wereld mag dan even wachten,\nwant ${h} beheerst al ${poss} dagelijkse gedachten!`,
-        `Als het over ${h} gaat, kent ${name} geen maat,\nen vertelt ${subj} erover van vroeg tot laat.\nOf iedereen het wil horen doet er weinig toe,\nwant ${name} wordt van ${h} werkelijk nooit moe!`
+        `Als het over ${h} gaat, kent ${name} geen maat,\nen vertelt ${subj} erover van vroeg tot laat.\nOf iedereen het wil horen doet er weinig toe,\nwant ${name} wordt van ${h} werkelijk nooit moe!`,
+        `Je hoeft bij ${name} maar één keer ${h} te noemen,\nof ${subj} begint er meteen uitgebreid over te roemen.\nEen gewone hobby is het al lang niet meer,\nhet lijkt wel een fulltime baan, keer op keer!`,
+        `Wij dachten even: geeft ${name} ook nog aandacht aan de rest,\nof doet ${h} gewoon voor alles de test?\nGelukkig zien we je vanavond toch gezellig hier,\nal denk je stiekem vast aan ${h} met plezier!`,
+        `Bij ${h} gaat ${name} altijd helemaal los,\nal kost het soms tijd, energie of een flinke klos.\nMaar eerlijk is eerlijk: het staat ${obj} wel goed,\ndie eindeloze passie en fanatieke moed!`,
+        `Sommige mensen hebben een hobby voor erbij,\nmaar bij ${name} staat ${h} vooraan in de rij.\nWe vragen ons wel eens af met een glimlach op het gezicht,\nof ${subj} er ’s nachts niet stiekem ook over dicht!`
       ];
     }
     if ((isFunny || isRap) && !sensitiveJoke) {
       return [
         `Zodra het over ${h} gaat, vergeet ${subj} de tijd,\nen raakt de rest van het huis soms een beetje kwijt.\nGeen nood, we snappen het helemaal goed,\nzolang het maar leuk blijft en niet uit de hand moet!`,
-        `Als ${h} op het programma staat,\nweet iedereen hier meteen hoe laat.\nVol enthousiasme duikt ${subj} er direct in,\nen dat maakt het leven alleen maar meer win-win!`
+        `Als ${h} op het programma staat,\nweet iedereen hier meteen hoe laat.\nVol enthousiasme duikt ${subj} er direct in,\nen dat maakt het leven alleen maar meer win-win!`,
+        `Geef ${name} een uurtje vrij voor ${h},\nen je ziet meteen een grote lach op het gezicht.\nDaar krijgt ${subj} namelijk bergen energie van,\ndat ziet werkelijk iedereen meteen aan!`,
+        `Of het nu regent, waait of de zon lekker schijnt,\nals ${h} in beeld komt, is elke drukte verdwenen en verkleind.\nMet volle focus gaat ${name} ermee aan de slag,\nprecies zoals je dat van ${obj} verwachten mag!`,
+        `In het grote boek stond één ding heel duidelijk genoteerd:\ndat ${name} zich met ${h} altijd kostelijk amuseert.\nEen betere uitlaatklep bestaat er bijna niet,\nzoals iedereen hier met eigen ogen ziet!`,
+        `Wanneer ${name} bezig is met ${h},\nstraalt het plezier ervan af, dat is geen geheim.\nHet is mooi om te zien hoe ${subj} daarvan geniet,\nen al die gezelligheid ook aan anderen biedt!`
       ];
     }
     return [
       `Want iedereen weet hoe dol ${subj} ${vBe},\nop ${h}, waar men ${obj} meteen aan herkent.\nZodra ${subj} even een vrij moment ${vFind},\nis dat waar ${subj} zich graag mee ${vGo} verbinden.`,
-      `Met veel plezier en volle overgave,\nis ${h} voor ${obj} een fijne gave.\nDat valt ook tijdens deze dagen op,\nwant wat ${subj} doet, dat is altijd top!`
+      `Met veel plezier en volle overgave,\nis ${h} voor ${obj} een fijne gave.\nDat valt ook tijdens deze dagen op,\nwant wat ${subj} doet, dat is altijd top!`,
+      `Als het over ${h} gaat, beginnen ${poss} ogen te stralen,\ndaar kan niets anders het echt bij halen.\nHet geeft ontspanning, vreugde en plezier,\nen dat gunnen we ${obj} van harte hier.`,
+      `In ${poss} vrije tijd is ${h} favoriet,\niets waar ${name} zichtbaar van geniet.\nMet aandacht, geduld en een fijne sfeer,\nmaakt ${subj} er elke keer iets moois van weer.`,
+      `Het is mooi om te zien hoeveel plezier ${h} geeft,\nen hoe ${name} daar helemaal in op leeft.\nJuist die passie maakt ${obj} tot wie ${subj} is,\neen talent dat niemand hier graag mist.`,
+      `Of het nu door de week is of in het weekend,\nmet ${h} is ${name} in ${poss} element.\nZo’n fijne bezigheid houdt de geest lekker vrij,\nen maakt elke vrije dag een stukje blij!`
     ];
   }
 
+  // 3. WERK & BEZIGHEDEN (6 variaties)
   if (type === 'work') {
     const w = work || 'alle drukte van het jaar';
     if (sensitiveJoke) {
       return [
-        `Ook bij ${w} doet ${name} zo goed als het gaat,\nterwijl we hopen dat de rust en het herstel voorop staat.\nDoe het vooral rustig aan op jouw eigen tempo,\nwant dat is nu het allerbelangrijkste, heus waar, zo!`
+        `Ook bij ${w} doet ${name} zo goed als het gaat,\nterwijl we hopen dat de rust en het herstel voorop staat.\nDoe het vooral rustig aan op jouw eigen tempo,\nwant dat is nu het allerbelangrijkste, heus waar, zo!`,
+        `Tussen ${w} en alles wat er speelt om je heen,\nmag je nu gerust even denken aan jezelf alleen.\nGeef je lichaam de tijd om goed bij te komen,\ndan komt de rest straks vanzelf weer op stomen.`,
+        `Bij ${w} ben je normaal altijd flink in de weer,\nmaar nu vraagt je lijf om wat rust en wat zachtere sfeer.\nLuister daar goed naar en neem lekker de tijd,\nwant jouw gezondheid is wat het allermeeste verblijdt!`,
+        `Ook als ${w} soms doorloopt in een druk bestaan,\nis het helemaal oké om een tandje lager te gaan.\nIedereen snapt dat herstel nu voorrang heeft,\nen wenst je alle rust die jouw lichaam beleefd!`,
+        `Normaal gesproken is ${w} bij jou in goede handen,\nmaar nu mag je even op een rustig eilandje landen.\nNeem je gemak en laat anderen maar even zorgen,\ndan voel je je stap voor stap weer sterker morgen.`,
+        `Wat ${w} ook vraagt in deze drukke dagen,\nwe hopen vooral dat je niet te veel van jezelf hoeft te vragen.\nRustig aan doen is nu de allerbeste zet,\nzodat je straks weer helemaal bent gered!`
       ];
     }
     if (isRoast) {
       return [
         `En dan hebben we het nog niet eens over ${w} gehad,\nwaar ${name} soms drukker mee lijkt dan een drukke stad.\nAltijd bezig, regelend en vol met plannen,\nmaar vanavond mag de boog eindelijk eens ontspannen!`,
-        `Bij ${w} denkt men vast: wat een serieuze kracht,\nterwijl wij hier weten hoe hard ${name} soms lacht.\nToch petje af voor hoe ${subj} zich erdoorheen slaat,\nook als de wekker weer veel te vroeg afgaat!`
+        `Bij ${w} denkt men vast: wat een serieuze kracht,\nterwijl wij hier weten hoe hard ${name} soms lacht.\nToch petje af voor hoe ${subj} zich erdoorheen slaat,\nook als de wekker weer veel te vroeg afgaat!`,
+        `Soms lijkt het wel of ${w} vierentwintig uur doorgaat,\nals we zien hoe druk ${name} daarmee in de weer staat.\nVanavond zetten we die agenda mooi op slot,\nen mag je lekker genieten van het feestelijke lot!`,
+        `Zelfs op vrije dagen praat ${name} soms over ${w},\nal zetten wij daar vanavond heel snel een rem op, sterk!\nGeen mailtjes, geen lijstjes en geen haast meer hier,\nalleen maar pepernoten, gezelligheid en plezier!`,
+        `Bij ${w} weten ze waarschijnlijk allang wie ze moeten bellen,\nals er iets geregeld moet worden zonder lang te tellen.\nMaar vanavond mag jij even lekker achterover leunen,\nen op de gezelligheid van de familie steunen!`,
+        `Je zou bijna denken dat ${name} voor ${w} leeft,\nzoals ${subj} daar het hele jaar alles voor geeft.\nGelukkig is er nu even tijd voor rust en jolijt,\ndus leg die werkmodus maar lekker aan de kant vandaag, altijd!`
       ];
     }
     return [
       `Ook bij ${w} zet ${name} zich altijd in,\nmet aandacht, inzet en een frisse zin.\nHet jaar vloog voorbij met alles wat er speelde,\nterwijl ${subj} zich geen moment verveelde.`,
-      `Tussen ${w} en alle plannen door,\ngaat ${name} er altijd helemaal voor.\nJuist daarom is het extra fijn,\ndat we vanavond lekker samen zijn.`
+      `Tussen ${w} en alle plannen door,\ngaat ${name} er altijd helemaal voor.\nJuist daarom is het extra fijn,\ndat we vanavond lekker samen zijn.`,
+      `Met veel betrokkenheid doet ${name} ${poss} ding bij ${w},\ndat vraagt soms best wat inzet en energie, heel sterk.\nVanavond mag die drukte even op een laag pitje staan,\nzodat het genieten volop kan beginnen voortaan.`,
+      `Het hele jaar door is ${name} druk met ${w},\nen levert daar steeds weer keurig en goed werk.\nNu is het tijd om even stil te staan en te ontspannen,\nzonder afspraken, deadlines of drukke plannen.`,
+      `Of het nu rustig is of juist spitsuur bij ${w},\n${name} houdt het overzicht en blijft altijd sterk.\nDaar mag best eens bij stilgestaan worden vandaag,\nwant zo’n inzet zien we allemaal heel graag!`,
+      `Na al die uren en inzet rondom ${w},\nis een gezellige avond samen een heerlijk perk.\nEven niets moeten en lekker genieten van de sfeer,\ndat heb je dubbel en dwars verdiend weer!`
     ];
   }
 
+  // 4. KARAKTER (6 variaties)
   if (type === 'trait') {
     const t = trait || 'gezellig';
     if (sensitiveJoke) {
       return [
-        `Dat ${subj} zo ${t} ${vBe}, valt iedereen op,\nmet een warm hart en oog voor de ander, dat is top.\nJuist nu wensen we ${obj} veel steun en gemak,\nzodat ${subj} weer zorgeloos kan zitten op het vlak.`
+        `Dat ${subj} zo ${t} ${vBe}, valt iedereen op,\nmet een warm hart en oog voor de ander, dat is top.\nJuist nu wensen we ${obj} veel steun en gemak,\nzodat ${subj} weer zorgeloos kan zitten op het vlak.`,
+        `Iedereen kent ${name} als ontzettend ${t},\neen eigenschap die ons telkens weer raakt, heel echt.\nNu is het onze beurt om er voor ${obj} te zijn,\nmet veel geduld, aandacht en verzachting van de pijn.`,
+        `Wat ${name} zo bijzonder maakt is dat ${subj} zo ${t} ${vBe},\niemand die altijd meedenkt en de ander herkent.\nWe hopen dat al die warmte nu naar ${obj} terugkeert,\nen het herstel elke dag een beetje meer floreert.`,
+        `Zelfs als het even tegenzit blijft ${name} zo ${t},\ndat bewonderen we allemaal, dat menen we echt.\nLaat je vanavond maar lekker in de watten leggen,\nmeer hoeven we daar eigenlijk niet over te zeggen.`,
+        `Dat ${name} zo ${t} ${vBe}, maakt ${obj} goud waard,\nmet een warm karakter en een vriendelijke aard.\nWe wensen ${obj} veel kracht en spoedige beterschap,\nzodat het straks weer gaat met een lichte stap.`,
+        `In goede en mindere dagen is ${name} altijd ${t},\neen steunpilaar in de familie, oprecht en hecht.\nJuist daarom staan wij nu allemaal om ${obj} heen,\nmet veel warmte en zorg, niet alleen nu maar meteen.`
       ];
     }
     if (isRoast) {
       return [
         `Dat ${subj} zo ${t} ${vBe}, valt natuurlijk direct op,\nmeestal hartstikke handig, en soms ook best top.\nAl moeten we er af en toe wel om grijnzen,\nwant ${name} zal voor een eigen mening nooit terugdeinzen!`,
-        `Iedereen kent ${obj} als ontzettend ${t},\nen eerlijk is eerlijk: dat klopt ook wel echt.\nSoms een tikkeltje eigenwijs op ${poss} tijd,\nmaar precies daarom willen we ${obj} voor geen goud kwijt!`
+        `Iedereen kent ${obj} als ontzettend ${t},\nen eerlijk is eerlijk: dat klopt ook wel echt.\nSoms een tikkeltje eigenwijs op ${poss} tijd,\nmaar precies daarom willen we ${obj} voor geen goud kwijt!`,
+        `Je hoeft niet lang te zoeken om te zien dat ${name} ${t} ${vBe},\nal wordt dat soms tot in het extreme doorgevoerd, heel gewis!\nGelukkig kunnen we er allemaal hartelijk om lachen,\nwant met ${name} erbij hoef je nooit op gezelligheid te wachten!`,
+        `In het grote boek stond met dikke letters: "${name} is ${t}",\nen daar had Piet geen woord aan gelogen, echt!\nSoms denken we: doe eens een heel klein beetje rustig aan,\nmaar ach, zonder dat karakter was er niks aan!`,
+        `Dat ${subj} zo ${t} ${vBe}, heeft zo ${poss} charmes en kuren,\ndat merken we hier tijdens de gezellige uren.\nEen tikkeltje koppig misschien op zijn tijd,\nmaar altijd met het hart op de juiste plek, wereldwijd!`,
+        `We zouden ${name} tekortdoen als we niet zeiden: wat ben je ${t},\nal maakt dat het leven soms best een beetje gek en hecht!\nBlijf vooral lekker jezelf met al je streken,\nwant zonder jou zou hier echt iets ontbreken!`
       ];
     }
     if (isFunny || isRap) {
       return [
         `Dat ${subj} zo ${t} ${vBe}, valt natuurlijk direct op,\nmeestal hartstikke fijn, en soms ook best top.\nWant zonder dat trekje was het hier wat stiller,\nnu is het tenminste een stuk levendiger en wilder!`,
-        `En laten we eerlijk zijn over dat ${t} zijn,\ndat maakt het gezelschap met ${obj} extra fijn.\nSoms met een knipoog, soms met een lach,\nzo zie je ${obj} graag elke dag!`
+        `En laten we eerlijk zijn over dat ${t} zijn,\ndat maakt het gezelschap met ${obj} extra fijn.\nSoms met een knipoog, soms met een lach,\nzo zie je ${obj} graag elke dag!`,
+        `Als ze een prijs uitreikten voor ${t} zijn,\ndan stond ${name} zeker op het podium, fijn!\nHet is een eigenschap die meteen opvalt in de groep,\nen zorgt voor sfeer, humor en gezellige troep!`,
+        `Het mooie aan ${name} is dat ${subj} altijd ${t} ${vBe},\niemand die meteen sfeer brengt waar ${subj} ook komt, gewis.\nMet een vlotte babbel of een vrolijk gebaar,\nkrijgt ${subj} de hele tafel weer aan het lachen, echt waar!`,
+        `Soms vraag je je af waar ${name} het vandaan haalt,\nzo ${t} als ${subj} door het leven straalt.\nHet werkt aanstekelijk voor iedereen hier in de kring,\ndat is stiekem het allerleukste ding!`,
+        `Of het nu vroeg in de ochtend is of laat op de avond,\n${name} blijft altijd even ${t} en belovend.\nEen betere sfeermaker kun je je niet wensen,\ndat beamen hier vandaag werkelijk alle mensen!`
       ];
     }
     return [
       `Daarnaast is ${name} ontzettend ${t},\ndat maakt het samen zijn zo prettig en echt.\nAltijd klaar voor een praatje of een lach,\ndat waardeert iedereen elke dag.`,
-      `Wat ${obj} zo bijzonder maakt is dat ${subj} zo ${t} ${vBe},\neen eigenschap waar iedereen ${obj} meteen aan herkent.\nVoor elkaar ${vStand} ${subj} altijd klaar,\ndat maakt ${obj} goud waard, het hele jaar!`
+      `Wat ${obj} zo bijzonder maakt is dat ${subj} zo ${t} ${vBe},\neen eigenschap waar iedereen ${obj} meteen aan herkent.\nVoor elkaar ${vStand} ${subj} altijd klaar,\ndat maakt ${obj} goud waard, het hele jaar!`,
+      `Iedereen die ${name} kent, weet hoe ${t} ${subj} ${vBe},\neen fijne aanwezigheid die je nooit graag mist.\nMet oprechte aandacht en een warm gebaar,\nstaat ${subj} altijd voor de familie klaar.`,
+      `Het siert ${name} dat ${subj} zo ${t} door het leven gaat,\nen altijd met een open blik klaarstaat.\nDat geeft vertrouwen en een heel goed gevoel,\nprecies zoals je een echte verbinder bedoelt.`,
+      `Dat ${name} zo ${t} ${vBe}, zorgt voor rust en harmonie,\niets wat je niet bij iedereen zomaar ziet.\nEen luisterend oor of een vriendelijk woord,\ndat is wat bij ${name} gewoon helemaal hoort.`,
+      `In onze familie neemt ${name} een mooie plek in,\nzo ${t} en betrokken bij elk gezinslid in de kring.\nDaar zijn we dankbaar voor, niet alleen vandaag,\nmaar het hele jaar door, dat zeggen we graag!`
     ];
   }
 
+  // 5. LEKKERS & GENIETEN (6 variaties)
   if (type === 'food') {
     const f = food || (isSint ? 'pepernoten en warme chocomel' : 'een goed gevuld kerstdiner');
     return [
       `En als er ${f} op tafel komt te staan,\ndan zie je bij ${name} meteen de oogjes aangaan.\nDaar zegt ${subj} namelijk zelden nee tegen,\nzo’n genietmoment is altijd een zegen!`,
-      `Of het nu feest is of een gewone dag,\nmet ${f} tover je bij ${obj} direct een glimlach.\nWant van lekker eten en drinken ${vKeep} ${subj} wel,\ndat hoort bij ${name} als een klok bij een bel!`
+      `Of het nu feest is of een gewone dag,\nmet ${f} tover je bij ${obj} direct een glimlach.\nWant van lekker eten en drinken ${vKeep} ${subj} wel,\ndat hoort bij ${name} als een klok bij een bel!`,
+      `Zet maar snel ${f} klaar op het bord of in het glas,\ndan komt ${name} meteen helemaal in ${poss} sas.\nWant genieten van de goede dingen in het leven,\ndat is ${obj} van nature ruim meegegeven!`,
+      `Wij weten precies hoe je ${name} blij kunt maken:\nmet ${f}, daar kun je ${obj} altijd mee raken!\nEven rustig zitten en proeven van al dat goeds,\ndat geeft meteen weer een boost aan het gemoed!`,
+      `Geen feest is compleet zonder iets lekkers erbij,\nen met ${f} maak je ${name} dubbel zo blij.\nHet is mooi om te zien hoe ${subj} daarvan geniet,\nals er weer iets smakelijks op tafel verschiet!`,
+      `Als de geur van ${f} door de kamer zweeft,\nweet je meteen waar ${name} op dat moment voor leeft.\nLekker samen tafelen, kletsen en genieten,\nzo mogen de feestdagen altijd wel voorbijschieten!`
     ];
   }
 
-  // 6. WEETJE — MEELEVEND BIJ PIJN / ONGELUKJE
+  // 6. WEETJE OF GEBEURTENIS (6 variaties — inclusief 6 meelevende opties!)
   if (type === 'joke') {
     if (sensitiveJoke) {
       return [
         `We weten dat het niet zomaar een klein grapje is,\nals er pijn of ongemak speelt, dat is een gemis.\nWe leven oprecht met ${name} mee op dit moment,\nen hopen dat het herstel snel een mooie wending kent!`,
-        `Niet alles in het jaar ging even soepel en licht,\nzo’n tegenslag vraagt om een zachter gedicht.\nWe hopen dat ${name} snel weer opknapt zonder pijn,\ndat we weer volop en zonder zorgen samen kunnen zijn.`
+        `Niet alles in het jaar ging even soepel en licht,\nzo’n tegenslag vraagt om een zachter gedicht.\nWe hopen dat ${name} snel weer opknapt zonder pijn,\ndat we weer volop en zonder zorgen samen kunnen zijn.`,
+        `Wat een pech was dat zeg, zoiets zie je niet aankomen,\nhet heeft je vast heel wat energie en rust ontnomen.\nWe denken aan je en wensen je alle kracht,\nzodat het ongemak elke dag een beetje verzacht.`,
+        `Soms zit het even tegen en vraagt het lichaam tijd,\ndan is een warm gebaar het allerbeste medicijn altijd.\nWe hopen dat je snel weer helemaal de oude bent,\nen deze vervelende periode gauw achter je kent!`,
+        `Een ongelukje zit helaas in een heel klein hoekje,\ndat stond niet voor niets als aandachtspunt in ons boekje.\nGeen grapjes daarover, maar een dikke knuffel erbij,\nwe hopen dat je snel weer pijnvrij bent en blij!`,
+        `Het was even schrikken toen we hoorden wat er was gebeurd,\ndaar wordt natuurlijk niemand vrolijk van of opgefleurd.\nNeem alle rust die nodig is om goed te herstellen,\ndan kun je het straks als een verre herinnering vertellen.`
       ];
     }
 
@@ -862,31 +958,55 @@ function buildCoupletOptions(type, d) {
     if (isRoast) {
       return [
         `En dan nog even over ${j},\ndacht je echt dat we dat vergeten waren, oké?\nHet staat met uitroeptekens in ons boek genoteerd,\nen wordt bij elk familiefeest weer breed geëerd!`,
-        `We moeten natuurlijk nog even terug naar ${j},\neen hoogtepunt waar ${name} zelf het hardst om zei: "O jee!"\nZelfs in Spanje en op de Noordpool lag men dubbel,\nwat een legendarisch moment zonder enige bubbel!`
+        `We moeten natuurlijk nog even terug naar ${j},\neen hoogtepunt waar ${name} zelf het hardst om zei: "O jee!"\nZelfs in Spanje en op de Noordpool lag men dubbel,\nwat een legendarisch moment zonder enige bubbel!`,
+        `Als we één anekdote moeten kiezen uit dit jaar,\ndan is het wel ${j}, wat een giller, echt waar!\nJe kunt het nog zo netjes proberen weg te lachen,\nmaar wij blijven er tot volgend jaar op wachten!`,
+        `Piet kon zijn lach nauwelijks inhouden bij het schrijven,\nwant over ${j} kon hij natuurlijk niet stil blijven.\nEen klassieker voor in de familie-annalen,\ndie we nog jarenlang met smaak zullen herhalen!`,
+        `Zeg eens eerlijk ${name}, als je terugdenkt aan ${j},\nmoet je dan zelf stiekem ook niet grinniken, oké?\nHet bewijs dat het leven met jou nooit saai wordt,\nen elk gewoon moment in een mooi verhaal stort!`,
+        `In het grote boek stond een dikke ster bij ${j},\neen actie die alleen ${name} zo kan verzinnen, hé!\nGeen zorgen, we houden het gezellig binnen deze muren,\nmaar we plagen je er graag mee in deze feestelijke uren!`
       ];
     }
     return [
       `En dan nog even over ${j},\ndaar wordt hier nog steeds flink om gelachen, oké?\nZelfs wij konden het bijna niet geloven,\ndat zoiets gebeurt, hier beneden of boven!`,
-      `We kunnen het natuurlijk niet laten gaan,\nzonder even stil te staan bij ${j}, heel spontaan.\nEen mooi verhaal voor aan de tafel vanavond,\nwaar ${poss} naam nog lang mee wordt gekroond!`
+      `We kunnen het natuurlijk niet laten gaan,\nzonder even stil te staan bij ${j}, heel spontaan.\nEen mooi verhaal voor aan de tafel vanavond,\nwaar ${poss} naam nog lang mee wordt gekroond!`,
+      `Wat een prachtig moment was dat met ${j},\neen herinnering die meteen een glimlach brengt, hé?\nZo’n gebeurtenis maakt het jaar extra speciaal,\nen zorgt vanavond weer voor een leuk verhaal!`,
+      `Ook ${j} mocht in dit gedicht natuurlijk niet ontbreken,\nwant daar hebben we het nog vaak over gehad de afgelopen weken.\nHet hoort helemaal bij de verhalen van dit jaar,\ndie we graag ophalen als we samen zijn met elkaar.`,
+      `Als we terugblikken op alles wat er is gebeurd,\ndan heeft ${j} het jaar zeker extra opgefleurd.\nEen bijzonder weetje om nog eens aan terug te denken,\nterwijl we elkaar nog iets lekkers inschenken!`,
+      `In het grote boek stond een vrolijke aantekening erbij,\nover ${j}, en daar hoorde natuurlijk een knipoog bij.\nWat een mooi moment om even bij stil te staan,\nvoordat we straks naar het pakje overgaan!`
     ];
   }
 
+  // 7. CADEAU-HINT (6 variaties)
   if (type === 'hint') {
     const gh = giftHint || 'iets dat heel goed bij jou past';
     return [
       `Wat er in dit pakje zit, houden we nog even klein,\nmaar een kleine tip mag er natuurlijk wel zijn.\nDenk aan ${gh}, dat brengt je op het spoor,\nen nu gauw verder, want de spanning loopt op hoor!`,
-      `Voordat je het papier er zo meteen af mag trekken,\nwillen we alvast een klein tipje van de sluier dekken.\nHet heeft iets te maken met ${gh},\ndus kijk maar snel of je al weet wat het is!`
+      `Voordat je het papier er zo meteen af mag trekken,\nwillen we alvast een klein tipje van de sluier dekken.\nHet heeft iets te maken met ${gh},\ndus kijk maar snel of je al weet wat het is!`,
+      `Misschien vraag je je al af wat er binnenin zit verstopt,\nen waarom het pakje zo geheimzinnig klopt.\nAls we zeggen: denk eens aan ${gh},\ndan gaat er vast al een klein lichtje branden, gewis!`,
+      `Een cadeautje zonder hint is maar half zo spannend,\ndus geven we je een aanwijzing, heel verstandig.\nHet draait allemaal om ${gh},\nmaar meer verklappen we niet, al kijk je nog zo fris!`,
+      `Als je straks het lint losmaakt en het papier openscheurt,\nzul je zien wat er met deze verrassing gebeurt.\nHet sluit naadloos aan bij ${gh},\ndus wij denken dat je er heel blij mee bent, gewis!`,
+      `Nog heel even geduld voordat het geheim wordt onthuld,\nmaar met één kleine aanwijzing is je nieuwsgierigheid vast gevuld:\nzoek het in de richting van ${gh},\ndan zit je meteen helemaal op de juiste koers, beslist!`
     ];
   }
 
+  // 8. AFSLUITER (6 variaties)
   if (type === 'slot') {
     if (sensitiveJoke) {
       return isSint
         ? [
-            `Pak dit cadeautje rustig uit op jouw gemak,\nwant vandaag draait het om jou in ons feestpak.\nVeel sterkte en beterschap, en vooral veel plezier,\nmet deze warme verrassing van Sint en Piet hier!\n\nLiefs en beterschap van Sint en Piet`
+            `Pak dit cadeautje rustig uit op jouw gemak,\nwant vandaag draait het om jou in ons feestpak.\nVeel sterkte en beterschap, en vooral veel plezier,\nmet deze warme verrassing van Sint en Piet hier!\n\nLiefs en beterschap van Sint en Piet`,
+            `Doe het lekker rustig aan terwijl je het papier openmaakt,\nwe hopen dat dit presentje je een beetje vrolijk maakt.\nEen hele fijne avond en vooral een vlot herstel,\nSint en Piet denken aan je, dat weet je wel!\n\nWarme groet en beterschap`,
+            `Laat je vanavond maar verwennen door iedereen om je heen,\nmet veel warmte, gezelligheid en aandacht meteen.\nVeel beterschap gewenst en plezier met dit cadeau,\nwe hopen dat je snel weer opknapt, precies zo!\n\nLiefs van Sint en Piet`,
+            `Neem alle tijd om dit pakje open te doen,\nmet een warme groet en een dikke pakkerd op je zoen.\nBeterschap en sterkte voor de komende tijd,\nwe hopen dat dit cadeautje je een beetje verblijdt!\n\nGroeten van Sint en Piet`,
+            `Geen haast vanavond, geniet op jouw eigen manier,\nvan de warmte van de familie en het samenzijn hier.\nVeel beterschap en een heel spoedig herstel,\nmet dit kleine lichtpuntje komt het vast weer goed, wel!\n\nLiefs en beterschap`,
+            `Pak het rustig uit en geniet van dit kleine gebaar,\nwe wensen je beterschap en kracht voor elkaar.\nEen hele fijne pakjesavond met veel gezelligheid,\nSint en Piet wensen je het allerbeste altijd!\n\nWarme groet van Sint en Piet`
           ]
         : [
-            `Laat dit cadeautje rustig tot je komen vandaag,\nwe wensen je warmte, rust en een spoedig herstel, heel graag.\nFijne kerstdagen met liefde om je heen,\nwe denken aan jou, niet alleen nu maar meteen!\n\nWarme kerstgroet en beterschap`
+            `Laat dit cadeautje rustig tot je komen vandaag,\nwe wensen je warmte, rust en een spoedig herstel, heel graag.\nFijne kerstdagen met liefde om je heen,\nwe denken aan jou, niet alleen nu maar meteen!\n\nWarme kerstgroet en beterschap`,
+            `Geniet op jouw gemak van deze sfeervolle kersttijd,\nmet veel warmte, aandacht en verbondenheid.\nEen heel voorspoedig herstel en veel plezier met dit cadeau,\nwe wensen je het allerbeste, precies zo!\n\nLiefs en beterschap`,
+            `Laat je tijdens deze dagen maar lekker in de watten leggen,\nmet alle warme wensen die we je willen zeggen.\nBeterschap en een heel fijn, gezond nieuwjaar,\nwe zijn blij dat we er zijn voor elkaar!\n\nWarme kerstgroet`,
+            `Neem alle rust om te genieten van de kerstsfeer,\nen hopelijk voel je je elke dag een stukje beter weer.\nPak dit cadeautje maar rustig uit onder de boom,\nen maak er mooie dagen van, helemaal op stoom!\n\nLiefs en beterschap`,
+            `Met kaarslicht, warmte en veel goede wensen erbij,\nhopen we dat dit presentje je maakt een beetje blij.\nVeel beterschap en fijne feestdagen samen,\ndat wensen we je uit het diepst van onze namen!\n\nWarme kerstgroet en beterschap`,
+            `Doe lekker rustig aan en geniet van het samenzijn,\nwe hopen dat de pijn en het ongemak snel verdwenen zijn.\nFijne kerstdagen en veel plezier met wat erin zit,\nwe wensen je alle kracht en gezondheid toe, precies dit!\n\nLiefs en beterschap`
           ];
     }
 
@@ -894,11 +1014,19 @@ function buildCoupletOptions(type, d) {
       return isSint
         ? [
             `De beat stopt hier, het rijm is klaar,\nscheur dat papier eraf, het moment is daar.\nVeel plezier met wat Sint en Piet je gaf,\ndikke groet uit Spanje, en nu het lint eraf!\n\nGroeten van Sint en Piet`,
-            `Tijd om te knallen en het pakje open te maken,\nwant deze verrassing gaat jou zeker raken.\nGeniet van pakjesavond, proost op het feest,\ndit was jouw rap — tot volgend jaar weer geweest!\n\nLiefs van Sint en Piet`
+            `Tijd om te knallen en het pakje open te maken,\nwant deze verrassing gaat jou zeker raken.\nGeniet van pakjesavond, proost op het feest,\ndit was jouw rap — tot volgend jaar weer geweest!\n\nLiefs van Sint en Piet`,
+            `Drop de mic, het gedicht is rond,\nnu wil je natuurlijk weten wat er in dat pakje stond.\nVeel plezier ermee en maak er een topavond van,\nSint en Piet groeten jou — tot de volgende keer dan!\n\nGroeten van Sint en Piet`,
+            `Het refrein is voorbij, de tekst zit erop,\nmaak snel dat cadeau open, helemaal top.\nGeniet van de gezelligheid, de pepernoten en de sfeer,\nwij gaan weer verder op het dak, tot volgende keer!\n\nLiefs van Sint en Piet`,
+            `Geen woorden meer nodig, je hebt het gehoord,\ndit pakje is voor jou, van woord tot woord.\nScheur het open en kijk wat erin ligt te wachten,\nmet onze allerbeste sinterklaasgedachten!\n\nGroeten van Sint en Piet`,
+            `Einde van de track, tijd voor het echte werk,\npak het uit met een glimlach, helemaal sterk.\nEen geweldige avond gewenst met iedereen hier,\nproost op het feest en heel veel plezier!\n\nLiefs van Sint en Piet`
           ]
         : [
             `De beat stopt hier, de kerstboom knippert mee,\npak het snel uit en zeg daarna maar "olée!"\nFijne kerstdagen samen en een knallend nieuwjaar,\ndit cadeau ligt nu helemaal klaar!\n\nFijne kerstdagen`,
-            `Tijd om te scheuren, het lint mag eraf,\nkijk maar snel wat de Kerstman je gaf.\nGeniet van de avond, het eten en de sfeer,\nwij proosten op jou — keer op keer!`
+            `Tijd om te scheuren, het lint mag eraf,\nkijk maar snel wat de Kerstman je gaf.\nGeniet van de avond, het eten en de sfeer,\nwij proosten op jou — keer op keer!\n\nFijne kerstdagen`,
+            `Drop de mic onder de kerstboom vandaag,\nmaak open dat pakje, we zien je blije lach graag.\nHele fijne feestdagen en een top nieuwjaar,\nwe vieren het leven samen met elkaar!\n\nWarme kerstgroet`,
+            `Het rijm zit erop, de muziek speelt door,\nnu ben jij aan de beurt, ga er maar voor!\nVeel plezier met dit kerstcadeau voor jou,\nen een geweldig nieuwjaar, fris en trouw!\n\nFijne kerstdagen`,
+            `Geen lange verhalen meer, het is tijd om te kijken,\nwat er onder dat mooie papier zal blijken.\nGeniet van de kerst, het samenzijn en het eten,\neen avond om nooit meer te vergeten!\n\nWarme kerstgroet`,
+            `De slee staat weer klaar om verder te gaan,\nmaar eerst mag jij dit pakje open slaan.\nHeel veel plezier ermee en fijne dagen hier,\nvol warmte, muziek en kerstplezier!\n\nFijne kerstdagen`
           ];
     }
 
@@ -906,22 +1034,39 @@ function buildCoupletOptions(type, d) {
       return isSint
         ? [
             `Genoeg geplaagd, het is tijd voor het echte werk,\nscheur het papier eraf, al ben je nog zo sterk.\nPak het uit voordat iemand anders het inpikt,\nwant Sint en Piet hebben dit speciaal voor jou gestrikt!\n\nGroeten van Sint en Piet`,
-            `We laten je nu niet langer meer zweten,\nwant dit cadeautje zul je vast niet vergeten.\nVeel plezier ermee, maak er een mooie avond van,\nen denk eraan: Sint ziet alles, dus gedraag je voortaan dan!\n\nLiefs van Sint en Piet`
+            `We laten je nu niet langer meer zweten,\nwant dit cadeautje zul je vast niet vergeten.\nVeel plezier ermee, maak er een mooie avond van,\nen denk eraan: Sint ziet alles, dus gedraag je voortaan dan!\n\nLiefs van Sint en Piet`,
+            `Je hebt het overleefd, het plagen is voorbij,\nnu mag je eindelijk kijken wat erin zit voor jij.\nEn wees maar dankbaar dat Piet in een goede bui was,\nanders zat er alleen een zakje zout in je tas!\n\nGroeten van Sint en Piet`,
+            `Zet dat rode hoofd maar weer terug in de normale stand,\nwant er ligt een heel leuk cadeau aan je hand.\nVeel plezier ermee, geniet van het feest,\nen tot volgend jaar — als je braaf bent geweest!\n\nLiefs van Sint en Piet`,
+            `Vooruit, je hebt genoeg te verduren gehad vandaag,\ndus pak het maar snel uit, we zien je gezicht graag.\nEen hele fijne pakjesavond met veel gelach,\nSint en Piet wensen je een prachtige dag!\n\nGroeten van Sint en Piet`,
+            `Het grote boek gaat dicht, het oordeel is geveld,\nje krijgt gewoon een mooi cadeau, zoals voorspeld.\nScheur het papier er maar af met een grote grijns,\nwant stiekem vinden we jou hartstikke fijns!\n\nLiefs van Sint en Piet`
           ]
         : [
             `Genoeg geplaagd onder de kerstboom vandaag,\nscheur het papier eraf, we zijn benieuwd naar je vraag.\nVeel plezier met wat erin zit verstopt,\nen maak er een kerst van die nergens op stopt!\n\nFijne kerstdagen gewenst`,
-            `Pak het nu uit voor de kerstkransjes op zijn,\nwant met dit cadeautje wordt je humeur weer helemaal fijn.\nGeniet van de gezelligheid en het lekkere eten,\nwe hopen dat je dit moment nooit zult vergeten!`
+            `Pak het nu uit voor de kerstkransjes op zijn,\nwant met dit cadeautje wordt je humeur weer helemaal fijn.\nGeniet van de gezelligheid en het lekkere eten,\nwe hopen dat je dit moment nooit zult vergeten!\n\nFijne kerstdagen`,
+            `Je hebt alle plagerijtjes netjes doorstaan,\ndus nu mag het kerstpapier er eindelijk af gaan!\nVeel plezier met je cadeau en een geweldig nieuwjaar,\nblijf vooral lekker jezelf, dat menen we echt waar!\n\nWarme kerstgroet`,
+            `De Kerstman stapt weer in zijn slee en zwaait nog één keer,\nwant het plagen zit erop voor deze kerstsfeer.\nMaak open dat pakje en geniet van de avond samen,\nmet de allerbeste wensen uit onze namen!\n\nFijne kerstdagen`,
+            `Zonder gekheid nu: je bent een topper in de groep,\nal zorgen we graag voor wat vrolijke troep.\nVeel plezier met dit pakje onder de boom,\nen fijne kerstdagen, helemaal op stoom!\n\nWarme kerstgroet`,
+            `Het lint mag los, de strik mag aan de kant,\ndit cadeau komt rechtstreeks uit kerstmanland.\nGeniet ervan en maak er een prachtig feest van,\nmet veel gezelligheid — tot volgend jaar dan!\n\nFijne kerstdagen`
           ];
     }
 
+    // Klassiek / Warm / Sprookjesachtig (6 variaties)
     return isSint
       ? [
           `Genoeg gerijmd, het is tijd voor het echte werk,\nscheur het papier eraf, al ben je nog zo sterk.\nVeel plezier met wat erin zit verstopt,\nen maak er een feest van dat nergens op stopt!\n\nGroeten van Sint en Piet`,
-          `Nu is het moment daar om uit te pakken,\nzonder langer nog over woorden te hakken.\nGeniet van pakjesavond met iedereen om je heen,\nen veel plezier met dit cadeau, dat wensen wij meteen!\n\nLiefs van Sint en Piet`
+          `Nu is het moment daar om uit te pakken,\nzonder langer nog over woorden te hakken.\nGeniet van pakjesavond met iedereen om je heen,\nen veel plezier met dit cadeau, dat wensen wij meteen!\n\nLiefs van Sint en Piet`,
+          `Het papier mag eraf en het lint mag los,\nwe hopen dat je blij bent met dit mooie klos... eh, geschenk!\nMaak er een warme en gezellige avond van,\nSint en Piet groeten jou — tot volgend jaar dan!\n\nGroeten van Sint en Piet`,
+          `Met deze laatste regels sluiten wij het gedicht,\nen komt eindelijk het cadeautje in zicht.\nGeniet van het uitpakken en van het samenzijn,\ndat maakt deze pakjesavond zo bijzonder en fijn!\n\nLiefs van Sint en Piet`,
+          `Kijk maar snel wat er onder het papier vandaan komt,\nhet is met zorg gekozen en mooi afgerond.\nVeel plezier ermee en een geweldige avond hier,\nvol pepernoten, warmte en feestplezier!\n\nGroeten van Sint en Piet`,
+          `De Sint en zijn Pieten gaan weer verder op pad,\nmaar laten dit mooie presentje achter in de stad.\nGeniet ervan met een glimlach op je gezicht,\ndat was het einde van jouw persoonlijke gedicht!\n\nLiefs van Sint en Piet`
         ]
       : [
           `Onder de fonkelende lichtjes mag het nu open,\nwe hopen dat je er heel blij mee zult lopen.\nFijne kerstdagen samen en een goed nieuwjaar,\nmet veel warmte en geluk voor elkaar!\n\nWarme kerstgroet`,
-          `Nu is het moment om dit pakje open te doen,\nterwijl de kerstmuziek zachtjes klinkt in de kamer en toon.\nGeniet van de feestdagen met iedereen om je heen,\nveel plezier met dit cadeau, dat wensen wij meteen!`
+          `Nu is het moment om dit pakje open te doen,\nterwijl de kerstmuziek zachtjes klinkt in de kamer en toon.\nGeniet van de feestdagen met iedereen om je heen,\nveel plezier met dit cadeau, dat wensen wij meteen!\n\nFijne kerstdagen`,
+          `Het papier mag eraf, de verrassing is voor jou,\nals een warm lichtpuntje in de winterkou.\nWij wensen je hele fijne en gezellige kerstdagen,\nen een gelukkig nieuwjaar zonder zorgen of vragen!\n\nWarme kerstgroet`,
+          `Met deze warme woorden ronden we het gedicht af,\nen mag je bekijken wat de Kerstman je gaf.\nVeel plezier ermee en geniet van deze mooie tijd,\nvol liefde, vriendschap en gezelligheid!\n\nFijne kerstdagen`,
+          `Scheur het kerstpapier maar rustig open vandaag,\nwe zien je blije reactie natuurlijk heel graag.\nEen prachtige kerst gewenst en een stralend nieuwjaar,\nmet veel mooie momenten voor elkaar!\n\nWarme kerstgroet`,
+          `De lichtjes twinkelen en de sfeer is compleet,\nnu is het tijd voor het cadeau dat op je wacht, heel breed.\nGeniet van elk moment van deze feestelijke dagen,\nmet de allerbeste wensen die we mee kunnen dragen!\n\nFijne kerstdagen`
         ];
   }
   return [];
@@ -973,11 +1118,15 @@ function generatePoem() {
     giftHint,
     style: selectedStyle,
     length: selectedLength,
-    parts: {}
+    parts: {},
+    indices: {}
   };
 
   ['start', 'hobby', 'work', 'trait', 'food', 'joke', 'hint', 'slot'].forEach(key => {
-    lastPoemData.parts[key] = pickRandom(buildCoupletOptions(key, lastPoemData));
+    const options = buildCoupletOptions(key, lastPoemData);
+    const idx = options.length > 0 ? Math.floor(Math.random() * options.length) : 0;
+    lastPoemData.indices[key] = idx;
+    lastPoemData.parts[key] = options[idx] || '';
   });
 
   renderPoem();
@@ -993,10 +1142,13 @@ function updateFeedbackButtons() {
     return;
   }
   const activeKeys = getActiveCoupletKeys(lastPoemData);
-  let html = '<div class="full-width" style="font-size:0.84em; color:var(--goud-zacht); margin-bottom:2px; font-weight:600;">🔄 Klik op een couplet om een andere variant te kiezen:</div>';
+  let html = '<div class="full-width" style="font-size:0.84em; color:var(--goud-zacht); margin-bottom:2px; font-weight:600;">🔄 Klik op een couplet om door alle varianten te bladeren:</div>';
   activeKeys.forEach((key, idx) => {
+    const options = buildCoupletOptions(key, lastPoemData);
+    const currentIdx = (lastPoemData.indices[key] || 0) + 1;
+    const total = options.length;
     const isLast = idx === activeKeys.length - 1 && activeKeys.length % 2 === 1;
-    html += `<button type="button" class="${isLast ? 'full-width' : ''}" onclick="changePart('${key}')">Couplet ${idx + 1} (${COUPLET_TITLES[key]})</button>`;
+    html += `<button type="button" class="${isLast ? 'full-width' : ''}" onclick="changePart('${key}')">Couplet ${idx + 1}: ${COUPLET_TITLES[key]} (${currentIdx}/${total})</button>`;
   });
   box.innerHTML = html;
 }
@@ -1004,9 +1156,16 @@ function updateFeedbackButtons() {
 function changePart(partKey) {
   if (!lastPoemData) return;
   const options = buildCoupletOptions(partKey, lastPoemData);
-  lastPoemData.parts[partKey] = pickRandom(options, lastPoemData.parts[partKey]);
+  if (!options || options.length === 0) return;
+
+  const currentIdx = lastPoemData.indices[partKey] || 0;
+  const nextIdx = (currentIdx + 1) % options.length;
+  lastPoemData.indices[partKey] = nextIdx;
+  lastPoemData.parts[partKey] = options[nextIdx];
+
   renderPoem();
-  showToast('🔄 Couplet vernieuwd!');
+  updateFeedbackButtons();
+  showToast(`🔄 Variant ${nextIdx + 1} van ${options.length}`);
 }
 
 function renderPoem() {
