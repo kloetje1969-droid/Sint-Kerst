@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>🎄 Familie Feest App • v2.6</title>
+<title>🎄 Familie Feest App • v2.7</title>
 <!-- Firebase inladen -->
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
@@ -326,7 +326,7 @@
   </div>
 
   <footer class="app-footer">
-    🎄 Familie Feest App <span class="ver-badge">v2.6</span>
+    🎄 Familie Feest App <span class="ver-badge">v2.7</span>
   </footer>
 </div>
 
@@ -424,44 +424,74 @@ function normalizeDoorsMap(rawMap) {
   return result;
 }
 
+function formatEuro(val) {
+  const num = Number(val) || 0;
+  return `€ ${num.toFixed(2).replace('.', ',')}`;
+}
+
 function buildReadableFirestorePayload() {
-  const membersOverview = members.map(m => ({
-    id: m.id,
-    name: m.name,
-    age: m.age !== null && m.age !== undefined ? m.age : null
-  }));
+  // 1. Namen direct per persoon uitklapbaar in Firestore
+  const namenLijst = {};
+  members.forEach((m, idx) => {
+    const giftCount = gifts.filter(g => g.for === m.name).length;
+    const ageText = (m.age !== null && m.age !== undefined) ? `${m.age} jaar` : 'leeftijd n.v.t.';
+    namenLijst[`${String(idx + 1).padStart(2, '0')} • ${m.name}`] = {
+      naam: m.name,
+      leeftijd: m.age !== null && m.age !== undefined ? m.age : null,
+      samenvatting: `${ageText} • ${giftCount} ${giftCount === 1 ? 'cadeau' : 'cadeaus'}`
+    };
+  });
 
-  const giftsOverview = gifts.map(g => ({
-    id: g.id,
-    for: g.for,
-    name: g.name,
-    occasion: g.occasion || 'sint',
-    store: g.store || '',
-    price: Number(g.price) || 0,
-    done: Boolean(g.done || g.checkedBy),
-    checkedBy: g.checkedBy || null,
-    hasPhoto: Boolean(g.image)
-  }));
+  // 2. Cadeaus direct per item leesbaar in Firestore (zonder zware foto-data)
+  const kadosLijst = {};
+  gifts.forEach((g, idx) => {
+    const isDone = Boolean(g.done || g.checkedBy);
+    const occasionLabel = g.occasion === 'kerst' ? 'Kerst' : 'Sint';
+    const priceLabel = (Number(g.price) || 0) > 0 ? formatEuro(g.price) : 'geen prijs';
+    const storeLabel = g.store ? g.store : 'geen winkel';
+    const statusLabel = isDone ? 'Afgestreept' : 'Open';
+    const key = `${String(idx + 1).padStart(2, '0')} • ${g.for} — ${g.name}`;
+    kadosLijst[key] = {
+      voorWie: g.for,
+      cadeau: g.name,
+      gelegenheid: occasionLabel,
+      winkel: storeLabel,
+      prijs: priceLabel,
+      status: statusLabel,
+      afgestreeptDoor: g.checkedBy || null,
+      heeftFoto: Boolean(g.image)
+    };
+  });
 
-  const calendarOverview = {};
+  // 3. Lootjes direct per persoon leesbaar in Firestore
+  const lootjesLijst = {};
+  Object.entries(lootjes).forEach(([giver, receiver]) => {
+    lootjesLijst[giver] = {
+      trekt: receiver,
+      overzicht: `${giver} → ${receiver}`
+    };
+  });
+
+  // 4. Kalender direct per persoon leesbaar in Firestore
+  const kalenderLijst = {};
   Object.entries(openedDoorsByPerson).forEach(([person, doors]) => {
     const list = Array.isArray(doors) ? [...doors].sort((a, b) => a - b) : [];
-    calendarOverview[person] = {
-      openedCount: list.length,
-      days: list
+    kalenderLijst[person] = {
+      geopendAantal: `${list.length} van 24`,
+      dagen: list.length > 0 ? list.join(', ') : 'nog geen vakjes geopend'
     };
   });
 
   return {
+    namenLijst: namenLijst,
+    kadosLijst: kadosLijst,
+    lootjesLijst: lootjesLijst,
+    kalenderLijst: kalenderLijst,
     members: members,
-    membersOverview: membersOverview,
     openedDoorsByPerson: openedDoorsByPerson,
-    calendarOverview: calendarOverview,
     gifts: gifts,
-    giftsOverview: giftsOverview,
     lootjes: lootjes,
-    lootjesCount: Object.keys(lootjes).length,
-    updatedAt: new Date().toISOString()
+    bijgewerktOp: new Date().toLocaleString('nl-NL')
   };
 }
 
@@ -830,7 +860,7 @@ function revealLootje(giver, receiver) {
 }
 
 // ==========================================
-// GEDICHT GENERATOR v2.6
+// GEDICHT GENERATOR v2.7
 // ==========================================
 const POEM_STYLES = [
   { id: 'classic', label: 'Klassiek', em: '📜' },
@@ -1744,7 +1774,7 @@ function renderGifts() {
       const occasionBadge = g.occasion === 'kerst' ? '🎄 Kerst' : '🎁 Sint';
       const metaParts = [occasionBadge];
       if (g.store) metaParts.push(escapeHtml(g.store));
-      if (g.price > 0) metaParts.push(`€ ${g.price.toFixed(2).replace('.', ',')}`);
+      if (g.price > 0) metaParts.push(formatEuro(g.price));
       if (isCheckedByMe) {
         metaParts.push('✓ Door jou gekocht');
       } else if (isCheckedByOther) {
@@ -1774,7 +1804,7 @@ function renderGifts() {
       </div>`;
     });
     if (total > 0) {
-      html += `<div class="gift-total">Totaal: € ${total.toFixed(2).replace('.', ',')}</div>`;
+      html += `<div class="gift-total">Totaal: ${formatEuro(total)}</div>`;
     }
     html += `</div>`;
   });
