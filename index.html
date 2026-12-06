@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>🎄 Familie Feest App • v2.12</title>
+<title>🎄 Familie Feest App • v2.13</title>
 <!-- Firebase inladen -->
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
@@ -79,9 +79,9 @@
   .chip button.edit-btn { color: var(--goud); }
   .chip button.del-btn { color: #ff6b6b; }
 
-  .cal-person-bar { background: rgba(255, 215, 0, 0.07); border: 1px solid rgba(255, 215, 0, 0.28); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
-  .cal-person-bar.required-unselected { border-color: rgba(255, 107, 107, 0.75); background: rgba(209, 17, 46, 0.14); }
-  .cal-person-bar label { display: block; font-size: 0.84em; color: var(--goud-zacht); font-weight: 600; margin-bottom: 6px; }
+  .home-identity-bar { background: rgba(255, 215, 0, 0.07); border: 1px solid rgba(255, 215, 0, 0.28); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .home-identity-bar.required-unselected { border-color: rgba(255, 107, 107, 0.75); background: rgba(209, 17, 46, 0.14); }
+  .home-identity-bar label { display: block; font-size: 0.84em; color: var(--goud-zacht); font-weight: 600; margin-bottom: 6px; }
   .lock-row { display: flex; align-items: center; gap: 8px; }
   .lock-row select { flex: 1; margin: 0; }
   .lock-btn { flex: 0 0 auto; padding: 12px 12px; border-radius: 12px; border: 1px solid rgba(255, 215, 0, 0.45); background: rgba(255, 215, 0, 0.12); color: var(--goud); font-size: 0.82em; font-weight: 700; cursor: pointer; white-space: nowrap; }
@@ -89,7 +89,10 @@
   .lock-status { font-size: 0.78em; color: var(--goud-zacht); opacity: 0.85; margin-top: 6px; }
   .lock-status.warn { color: #ff9999; opacity: 1; font-weight: 600; }
 
-  .required-banner { background: rgba(209, 17, 46, 0.18); border: 1px solid rgba(255, 107, 107, 0.55); color: #ffd6d6; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; font-size: 0.88em; text-align: center; }
+  .current-user-pill { display: inline-flex; align-items: center; gap: 8px; background: rgba(255, 215, 0, 0.12); border: 1px solid rgba(255, 215, 0, 0.42); color: var(--goud); padding: 8px 14px; border-radius: 12px; font-size: 0.9em; font-weight: 700; margin-bottom: 12px; }
+  .current-user-pill.missing { background: rgba(209, 17, 46, 0.16); border-color: rgba(255, 107, 107, 0.6); color: #ffd6d6; cursor: pointer; }
+
+  .required-banner { background: rgba(209, 17, 46, 0.18); border: 1px solid rgba(255, 107, 107, 0.55); color: #ffd6d6; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; font-size: 0.88em; text-align: center; cursor: pointer; }
 
   .calendar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
   @media (min-width: 600px) { .calendar { grid-template-columns: repeat(6, 1fr); } }
@@ -210,6 +213,18 @@
 
   <div id="family" class="panel active">
     <div class="card">
+      <h3>🪪 Wie ben jij?</h3>
+      <div class="home-identity-bar" id="homeIdentityBar">
+        <label for="homePersonSelect">Kies eenmalig jouw naam en zet deze vast</label>
+        <div class="lock-row">
+          <select id="homePersonSelect" onchange="changeHomePerson()"></select>
+          <button type="button" class="lock-btn" id="homeLockBtn" onclick="toggleHomeLock()"></button>
+        </div>
+        <div class="lock-status" id="homeLockStatus"></div>
+      </div>
+    </div>
+
+    <div class="card">
       <h3>👨‍👩‍👧‍👦 Gezinsleden</h3>
       <div class="row">
         <input id="memberName" placeholder="Naam gezinslid *">
@@ -223,16 +238,9 @@
   <div id="calendar" class="panel">
     <div class="card">
       <h3>📅 Adventskalender</h3>
-      <div class="cal-person-bar" id="calPersonBar">
-        <label for="calPersonSelect">👤 Wie opent de kalender? (verplicht)</label>
-        <div class="lock-row">
-          <select id="calPersonSelect" onchange="changeCalendarPerson()"></select>
-          <button type="button" class="lock-btn" id="calLockBtn" onclick="toggleLock('calendar')"></button>
-        </div>
-        <div class="lock-status" id="calLockStatus"></div>
-      </div>
-      <div id="calRequiredBanner" class="required-banner" style="display:none;">
-        ⚠️ Selecteer eerst jouw naam hierboven om de kalender te gebruiken.
+      <div id="calUserBadge" class="current-user-pill"></div>
+      <div id="calRequiredBanner" class="required-banner" style="display:none;" onclick="goToHomeIdentity()">
+        ⚠️ Kies eerst eenmalig jouw naam op het beginscherm (Gezin) om de kalender te openen.
       </div>
       <p style="font-size:0.85em; opacity:0.75; margin-bottom:12px;" id="calInfo"></p>
       <div class="calendar" id="calendarGrid"></div>
@@ -358,23 +366,16 @@
     </div>
     <div class="card">
       <h3>🎁 Cadeaulijst per persoon</h3>
-      <div class="cal-person-bar" id="giftPersonBar">
-        <label for="giftBuyerSelect">🛒 Wie ben jij? (verplicht)</label>
-        <div class="lock-row">
-          <select id="giftBuyerSelect" onchange="changeGiftBuyer()"></select>
-          <button type="button" class="lock-btn" id="giftLockBtn" onclick="toggleLock('gifts')"></button>
-        </div>
-        <div class="lock-status" id="giftLockStatus"></div>
-      </div>
-      <div id="giftRequiredBanner" class="required-banner" style="display:none;">
-        ⚠️ Selecteer eerst wie jij bent om cadeaus te bekijken of af te strepen.
+      <div id="giftUserBadge" class="current-user-pill"></div>
+      <div id="giftRequiredBanner" class="required-banner" style="display:none;" onclick="goToHomeIdentity()">
+        ⚠️ Kies eerst eenmalig jouw naam op het beginscherm (Gezin) om de cadeaulijsten te openen.
       </div>
       <div id="giftList"></div>
     </div>
   </div>
 
   <footer class="app-footer">
-    🎄 Familie Feest App <span class="ver-badge">v2.12</span>
+    🎄 Familie Feest App <span class="ver-badge">v2.13</span>
   </footer>
 </div>
 
@@ -384,14 +385,13 @@
 <script>
 const ROBERT_PIN = "1412";
 
+function activateTab(panelName) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.panel === panelName));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === panelName));
+}
+
 document.querySelectorAll('.tab').forEach(tab => {
-  tab.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    tab.classList.add('active');
-    const target = document.getElementById(tab.dataset.panel);
-    if (target) target.classList.add('active');
-  });
+  tab.addEventListener('click', () => activateTab(tab.dataset.panel));
 });
 
 const snowContainer = document.getElementById('snow-container');
@@ -429,10 +429,8 @@ try {
 
 let members = JSON.parse(localStorage.getItem('ffa_members') || '[]');
 let openedDoorsByPerson = JSON.parse(localStorage.getItem('ffa_doors_by_person') || '{}');
-let activeCalendarPerson = localStorage.getItem('ffa_cal_person') || '';
-let activeGiftBuyer = localStorage.getItem('ffa_gift_buyer') || '';
-let calNameLocked = localStorage.getItem('ffa_cal_name_locked') === 'true';
-let giftNameLocked = localStorage.getItem('ffa_gift_name_locked') === 'true';
+let activeUserName = localStorage.getItem('ffa_active_user') || localStorage.getItem('ffa_gift_buyer') || localStorage.getItem('ffa_cal_person') || '';
+let userNameLocked = (localStorage.getItem('ffa_user_name_locked') === 'true') || (localStorage.getItem('ffa_gift_name_locked') === 'true') || (localStorage.getItem('ffa_cal_name_locked') === 'true');
 let gifts = JSON.parse(localStorage.getItem('ffa_gifts') || '[]');
 let lootjes = JSON.parse(localStorage.getItem('ffa_lootjes') || '{}');
 let selectedStyle = 'classic';
@@ -452,32 +450,20 @@ if (legacyDoors.length > 0 && Object.keys(openedDoorsByPerson).length === 0) {
   openedDoorsByPerson['Gasten'] = legacyDoors;
 }
 
-function hasSelectedCalendarPerson() {
-  if (!activeCalendarPerson) return false;
+function hasSelectedUser() {
+  if (!activeUserName) return false;
   if (members.length > 0) {
-    return members.some(m => m.name === activeCalendarPerson);
+    return members.some(m => m.name === activeUserName);
   }
   return true;
 }
 
-function hasSelectedGiftBuyer() {
-  if (!activeGiftBuyer) return false;
-  if (members.length > 0) {
-    return members.some(m => m.name === activeGiftBuyer);
-  }
-  return true;
-}
-
-function getCalendarKey() {
-  return hasSelectedCalendarPerson() ? activeCalendarPerson : '';
-}
-
-function getGiftBuyerKey() {
-  return hasSelectedGiftBuyer() ? activeGiftBuyer : '';
+function getCurrentUserName() {
+  return hasSelectedUser() ? activeUserName : '';
 }
 
 function getOpenedDoorsForCurrentPerson() {
-  const key = getCalendarKey();
+  const key = getCurrentUserName();
   if (!key) return [];
   return Array.isArray(openedDoorsByPerson[key]) ? openedDoorsByPerson[key] : [];
 }
@@ -577,10 +563,12 @@ function buildReadableFirestorePayload() {
 function saveLocalFallback() {
   localStorage.setItem('ffa_members', JSON.stringify(members));
   localStorage.setItem('ffa_doors_by_person', JSON.stringify(openedDoorsByPerson));
-  localStorage.setItem('ffa_cal_person', activeCalendarPerson);
-  localStorage.setItem('ffa_gift_buyer', activeGiftBuyer);
-  localStorage.setItem('ffa_cal_name_locked', String(calNameLocked));
-  localStorage.setItem('ffa_gift_name_locked', String(giftNameLocked));
+  localStorage.setItem('ffa_active_user', activeUserName);
+  localStorage.setItem('ffa_cal_person', activeUserName);
+  localStorage.setItem('ffa_gift_buyer', activeUserName);
+  localStorage.setItem('ffa_user_name_locked', String(userNameLocked));
+  localStorage.setItem('ffa_cal_name_locked', String(userNameLocked));
+  localStorage.setItem('ffa_gift_name_locked', String(userNameLocked));
   localStorage.setItem('ffa_gifts', JSON.stringify(gifts));
   localStorage.setItem('ffa_lootjes', JSON.stringify(lootjes));
 }
@@ -647,108 +635,104 @@ function escapeHtml(str) {
     .replace(/'/g, '&#039;');
 }
 
-function renderLockControls() {
-  const calSel = document.getElementById('calPersonSelect');
-  const calBtn = document.getElementById('calLockBtn');
-  const calStatus = document.getElementById('calLockStatus');
-  const calBar = document.getElementById('calPersonBar');
-  const calBanner = document.getElementById('calRequiredBanner');
-  const calSelected = hasSelectedCalendarPerson();
+function goToHomeIdentity() {
+  activateTab('family');
+  setTimeout(() => {
+    const sel = document.getElementById('homePersonSelect');
+    if (sel && !sel.disabled) sel.focus();
+  }, 60);
+}
 
-  if (!calSelected) {
-    calNameLocked = false;
+function renderIdentityUI() {
+  const sel = document.getElementById('homePersonSelect');
+  const btn = document.getElementById('homeLockBtn');
+  const status = document.getElementById('homeLockStatus');
+  const bar = document.getElementById('homeIdentityBar');
+  const currentUser = getCurrentUserName();
+  const isSelected = Boolean(currentUser);
+
+  if (!isSelected) {
+    userNameLocked = false;
   }
 
-  if (calSel && calBtn && calStatus) {
-    calSel.disabled = calNameLocked && calSelected;
-    if (calBar) calBar.classList.toggle('required-unselected', !calSelected);
-    if (calBanner) calBanner.style.display = calSelected ? 'none' : 'block';
+  if (sel && btn && status) {
+    sel.disabled = userNameLocked && isSelected;
+    if (bar) bar.classList.toggle('required-unselected', !isSelected);
 
-    if (!calSelected) {
-      calBtn.textContent = '⚠️ Verplicht';
-      calBtn.title = 'Kies eerst jouw naam in het keuzemenu';
-      calStatus.textContent = 'Verplicht: kies eerst jouw naam voordat je de kalender kunt gebruiken.';
-      calStatus.classList.add('warn');
-    } else if (calNameLocked) {
-      calBtn.textContent = '🔓 Robert';
-      calBtn.title = 'Alleen Robert kan met pincode ontgrendelen';
-      calStatus.textContent = `🔒 Vastgezet op ${getCalendarKey()}. Alleen Robert kan wisselen met pincode.`;
-      calStatus.classList.remove('warn');
+    if (!isSelected) {
+      btn.textContent = '⚠️ Verplicht';
+      btn.title = 'Kies eerst jouw naam in het keuzemenu';
+      status.textContent = 'Kies eenmalig jouw naam om deze vast te zetten voor de hele app.';
+      status.classList.add('warn');
+    } else if (userNameLocked) {
+      btn.textContent = '🔓 Robert';
+      btn.title = 'Alleen Robert kan met pincode ontgrendelen';
+      status.textContent = `🔒 Vastgezet op ${currentUser}. Alleen Robert kan wisselen met pincode.`;
+      status.classList.remove('warn');
     } else {
-      calBtn.textContent = '🔒 Zet vast';
-      calBtn.title = 'Klik om naam vast te zetten';
-      calStatus.textContent = `Gekozen: ${getCalendarKey()}. Klik op "Zet vast" of wissel van naam.`;
-      calStatus.classList.remove('warn');
+      btn.textContent = '🔒 Zet vast';
+      btn.title = 'Klik om jouw naam vast te zetten';
+      status.textContent = `Gekozen: ${currentUser}. Klik op "Zet vast" om deze naam vast te leggen.`;
+      status.classList.remove('warn');
     }
   }
 
-  const giftSel = document.getElementById('giftBuyerSelect');
-  const giftBtn = document.getElementById('giftLockBtn');
-  const giftStatus = document.getElementById('giftLockStatus');
-  const giftBar = document.getElementById('giftPersonBar');
-  const giftBanner = document.getElementById('giftRequiredBanner');
-  const giftSelected = hasSelectedGiftBuyer();
-
-  if (!giftSelected) {
-    giftNameLocked = false;
+  const calBadge = document.getElementById('calUserBadge');
+  const calBanner = document.getElementById('calRequiredBanner');
+  if (calBadge && calBanner) {
+    if (isSelected) {
+      calBadge.className = 'current-user-pill';
+      calBadge.onclick = null;
+      calBadge.textContent = `👤 ${currentUser}`;
+      calBanner.style.display = 'none';
+    } else {
+      calBadge.className = 'current-user-pill missing';
+      calBadge.onclick = goToHomeIdentity;
+      calBadge.textContent = '⚠️ Geen naam gekozen';
+      calBanner.style.display = 'block';
+    }
   }
 
-  if (giftSel && giftBtn && giftStatus) {
-    giftSel.disabled = giftNameLocked && giftSelected;
-    if (giftBar) giftBar.classList.toggle('required-unselected', !giftSelected);
-    if (giftBanner) giftBanner.style.display = giftSelected ? 'none' : 'block';
-
-    if (!giftSelected) {
-      giftBtn.textContent = '⚠️ Verplicht';
-      giftBtn.title = 'Kies eerst wie jij bent in het keuzemenu';
-      giftStatus.textContent = 'Verplicht: kies eerst wie jij bent voordat je cadeaus kunt gebruiken.';
-      giftStatus.classList.add('warn');
-    } else if (giftNameLocked) {
-      giftBtn.textContent = '🔓 Robert';
-      giftBtn.title = 'Alleen Robert kan met pincode ontgrendelen';
-      giftStatus.textContent = `🔒 Vastgezet op ${getGiftBuyerKey()}. Alleen Robert kan wisselen met pincode.`;
-      giftStatus.classList.remove('warn');
+  const giftBadge = document.getElementById('giftUserBadge');
+  const giftBanner = document.getElementById('giftRequiredBanner');
+  if (giftBadge && giftBanner) {
+    if (isSelected) {
+      giftBadge.className = 'current-user-pill';
+      giftBadge.onclick = null;
+      giftBadge.textContent = `🛒 ${currentUser}`;
+      giftBanner.style.display = 'none';
     } else {
-      giftBtn.textContent = '🔒 Zet vast';
-      giftBtn.title = 'Klik om naam vast te zetten';
-      giftStatus.textContent = `Gekozen: ${getGiftBuyerKey()}. Klik op "Zet vast" of wissel van naam.`;
-      giftStatus.classList.remove('warn');
+      giftBadge.className = 'current-user-pill missing';
+      giftBadge.onclick = goToHomeIdentity;
+      giftBadge.textContent = '⚠️ Geen naam gekozen';
+      giftBanner.style.display = 'block';
     }
   }
 }
 
-function toggleLock(scope) {
-  const isCal = scope === 'calendar';
-  const isSelected = isCal ? hasSelectedCalendarPerson() : hasSelectedGiftBuyer();
-
-  if (!isSelected) {
-    const sel = document.getElementById(isCal ? 'calPersonSelect' : 'giftBuyerSelect');
+function toggleHomeLock() {
+  if (!hasSelectedUser()) {
+    const sel = document.getElementById('homePersonSelect');
     if (sel) sel.focus();
     showToast('⚠️ Selecteer eerst jouw naam in de lijst');
     return;
   }
 
-  const currentlyLocked = isCal ? calNameLocked : giftNameLocked;
-
-  if (!currentlyLocked) {
-    if (isCal) {
-      calNameLocked = true;
-    } else {
-      giftNameLocked = true;
-    }
+  if (!userNameLocked) {
+    userNameLocked = true;
     saveLocalFallback();
-    renderLockControls();
-    showToast('🔒 Naam vastgezet');
+    renderIdentityUI();
+    showToast(`🔒 Naam vastgezet op ${getCurrentUserName()}`);
     return;
   }
 
   showModal(`
     <h3>🔐 Pincode van Robert</h3>
-    <p style="font-size:0.92em; margin-bottom:12px;">Alleen Robert kan de naamkeuze weer vrijgeven om te wisselen.</p>
-    <input id="robertPinInput" type="password" inputmode="numeric" maxlength="10" placeholder="Voer pincode in" onkeydown="if(event.key==='Enter')verifyRobertPin('${scope}')">
+    <p style="font-size:0.92em; margin-bottom:12px;">Alleen Robert kan de vastgezette naam weer vrijgeven om te wisselen.</p>
+    <input id="robertPinInput" type="password" inputmode="numeric" maxlength="10" placeholder="Voer pincode in" onkeydown="if(event.key==='Enter')verifyRobertPin()">
     <div class="row" style="margin-top:14px;">
       <button type="button" class="secondary" onclick="closeModal()">Annuleren</button>
-      <button type="button" class="primary" style="margin-top:0;" onclick="verifyRobertPin('${scope}')">🔓 Ontgrendel</button>
+      <button type="button" class="primary" style="margin-top:0;" onclick="verifyRobertPin()">🔓 Ontgrendel</button>
     </div>
   `);
   setTimeout(() => {
@@ -757,7 +741,7 @@ function toggleLock(scope) {
   }, 50);
 }
 
-function verifyRobertPin(scope) {
+function verifyRobertPin() {
   const inp = document.getElementById('robertPinInput');
   const entered = (inp ? inp.value : '').trim();
   if (entered !== ROBERT_PIN) {
@@ -766,15 +750,34 @@ function verifyRobertPin(scope) {
     return;
   }
 
-  if (scope === 'calendar') {
-    calNameLocked = false;
-  } else {
-    giftNameLocked = false;
-  }
+  userNameLocked = false;
   closeModal();
   saveLocalFallback();
-  renderLockControls();
+  renderIdentityUI();
   showToast('🔓 Vrijgegeven voor Robert — je kunt nu wisselen');
+}
+
+function changeHomePerson() {
+  if (userNameLocked && hasSelectedUser()) {
+    renderIdentityUI();
+    showToast('🔒 Alleen Robert kan met pincode wisselen');
+    return;
+  }
+  const sel = document.getElementById('homePersonSelect');
+  const chosen = (sel.value || '').trim();
+  if (!chosen) {
+    activeUserName = '';
+    userNameLocked = false;
+    saveLocalFallback();
+    renderAll();
+    showToast('⚠️ Kies eerst jouw naam');
+    return;
+  }
+  activeUserName = chosen;
+  userNameLocked = true;
+  saveLocalFallback();
+  renderAll();
+  showToast(`🔒 Naam vastgezet op ${chosen}`);
 }
 
 function addMember() {
@@ -854,11 +857,8 @@ function saveEditedMember(id) {
       delete openedDoorsByPerson[oldName];
     }
 
-    if (activeCalendarPerson === oldName) {
-      activeCalendarPerson = newName;
-    }
-    if (activeGiftBuyer === oldName) {
-      activeGiftBuyer = newName;
+    if (activeUserName === oldName) {
+      activeUserName = newName;
     }
 
     const poemNameEl = document.getElementById('poemName');
@@ -878,13 +878,9 @@ function removeMember(id) {
   members = members.filter(x => x.id !== id);
   if (m) {
     gifts = gifts.filter(g => g.for !== m.name);
-    if (activeCalendarPerson === m.name) {
-      activeCalendarPerson = '';
-      calNameLocked = false;
-    }
-    if (activeGiftBuyer === m.name) {
-      activeGiftBuyer = '';
-      giftNameLocked = false;
+    if (activeUserName === m.name) {
+      activeUserName = '';
+      userNameLocked = false;
     }
   }
   saveToFirebase();
@@ -907,8 +903,7 @@ function renderMembers() {
 
   const poemPerson = document.getElementById('poemPerson');
   const giftFor = document.getElementById('giftFor');
-  const calSelect = document.getElementById('calPersonSelect');
-  const giftBuyerSelect = document.getElementById('giftBuyerSelect');
+  const homeSelect = document.getElementById('homePersonSelect');
   const curPoem = poemPerson.value;
   const curGift = giftFor.value;
 
@@ -918,81 +913,21 @@ function renderMembers() {
     members.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`).join('');
 
   if (members.length > 0) {
-    if (activeCalendarPerson && !members.some(m => m.name === activeCalendarPerson)) {
-      activeCalendarPerson = '';
-      calNameLocked = false;
+    if (activeUserName && !members.some(m => m.name === activeUserName)) {
+      activeUserName = '';
+      userNameLocked = false;
     }
-    calSelect.innerHTML = '<option value="">— Kies eerst jouw naam —</option>' +
+    homeSelect.innerHTML = '<option value="">— Kies jouw naam —</option>' +
       members.map(m =>
-        `<option value="${escapeHtml(m.name)}" ${m.name === activeCalendarPerson ? 'selected' : ''}>${escapeHtml(m.name)}</option>`
-      ).join('');
-
-    if (activeGiftBuyer && !members.some(m => m.name === activeGiftBuyer)) {
-      activeGiftBuyer = '';
-      giftNameLocked = false;
-    }
-    giftBuyerSelect.innerHTML = '<option value="">— Kies eerst wie jij bent —</option>' +
-      members.map(m =>
-        `<option value="${escapeHtml(m.name)}" ${m.name === activeGiftBuyer ? 'selected' : ''}>${escapeHtml(m.name)}</option>`
+        `<option value="${escapeHtml(m.name)}" ${m.name === activeUserName ? 'selected' : ''}>${escapeHtml(m.name)}</option>`
       ).join('');
   } else {
-    calSelect.innerHTML = `<option value="">— Geen gezinsleden beschikbaar —</option>`;
-    giftBuyerSelect.innerHTML = `<option value="">— Geen gezinsleden beschikbaar —</option>`;
+    homeSelect.innerHTML = `<option value="">— Voeg eerst gezinsleden toe —</option>`;
   }
 
   if (curPoem) poemPerson.value = curPoem;
   if (curGift) giftFor.value = curGift;
-  renderLockControls();
-}
-
-function changeCalendarPerson() {
-  if (calNameLocked && hasSelectedCalendarPerson()) {
-    renderLockControls();
-    showToast('🔒 Alleen Robert kan met pincode wisselen');
-    return;
-  }
-  const sel = document.getElementById('calPersonSelect');
-  const chosen = (sel.value || '').trim();
-  if (!chosen) {
-    activeCalendarPerson = '';
-    calNameLocked = false;
-    saveLocalFallback();
-    renderCalendar();
-    renderLockControls();
-    showToast('⚠️ Kies eerst jouw naam');
-    return;
-  }
-  activeCalendarPerson = chosen;
-  calNameLocked = true;
-  saveLocalFallback();
-  renderCalendar();
-  renderLockControls();
-  showToast(`📅 Kalender vastgezet op ${chosen}`);
-}
-
-function changeGiftBuyer() {
-  if (giftNameLocked && hasSelectedGiftBuyer()) {
-    renderLockControls();
-    showToast('🔒 Alleen Robert kan met pincode wisselen');
-    return;
-  }
-  const sel = document.getElementById('giftBuyerSelect');
-  const chosen = (sel.value || '').trim();
-  if (!chosen) {
-    activeGiftBuyer = '';
-    giftNameLocked = false;
-    saveLocalFallback();
-    renderGifts();
-    renderLockControls();
-    showToast('⚠️ Kies eerst wie jij bent');
-    return;
-  }
-  activeGiftBuyer = chosen;
-  giftNameLocked = true;
-  saveLocalFallback();
-  renderGifts();
-  renderLockControls();
-  showToast(`🛒 Naam vastgezet als ${chosen}`);
+  renderIdentityUI();
 }
 
 const today = new Date();
@@ -1003,16 +938,16 @@ const DOOR_MSGS = ['Welkom!','Pepernoten!','Sint is er!','Schoen zetten!','Ameri
 function renderCalendar() {
   const grid = document.getElementById('calendarGrid');
   const info = document.getElementById('calInfo');
-  const personName = getCalendarKey();
+  const personName = getCurrentUserName();
   const personDoors = getOpenedDoorsForCurrentPerson();
   grid.innerHTML = '';
 
   if (!personName) {
-    info.textContent = 'Kies eerst een naam om de adventskalender te openen.';
+    info.textContent = 'Kies eerst eenmalig jouw naam op het beginscherm.';
   } else if (currentDay === 0) {
-    info.textContent = `${personName} • Begint op 1 december.`;
+    info.textContent = `Begint op 1 december • 0 van 24 zelf geopend`;
   } else {
-    info.textContent = `${personName} • ${currentDay} december • ${personDoors.length} van 24 zelf geopend`;
+    info.textContent = `${currentDay} december • ${personDoors.length} van 24 zelf geopend`;
   }
 
   for (let day = 1; day <= 24; day++) {
@@ -1023,9 +958,8 @@ function renderCalendar() {
       btn.classList.add('locked');
       btn.innerHTML = `<span class="door-num">${day}</span><span class="door-icon">🔒</span>`;
       btn.onclick = () => {
-        showToast('⚠️ Selecteer eerst jouw naam');
-        const sel = document.getElementById('calPersonSelect');
-        if (sel) sel.focus();
+        showToast('⚠️ Kies eerst jouw naam op het beginscherm');
+        goToHomeIdentity();
       };
     } else if (personDoors.includes(day)) {
       btn.classList.add('opened');
@@ -1043,9 +977,10 @@ function renderCalendar() {
 }
 
 function openDoor(day) {
-  const personName = getCalendarKey();
+  const personName = getCurrentUserName();
   if (!personName) {
-    showToast('⚠️ Selecteer eerst jouw naam');
+    showToast('⚠️ Kies eerst jouw naam op het beginscherm');
+    goToHomeIdentity();
     return;
   }
   const currentList = Array.isArray(openedDoorsByPerson[personName]) ? [...openedDoorsByPerson[personName]] : [];
@@ -1126,7 +1061,7 @@ function revealLootje(giver, receiver) {
 }
 
 // ==========================================
-// GEDICHT GENERATOR v2.12
+// GEDICHT GENERATOR v2.13
 // ==========================================
 const POEM_STYLES = [
   { id: 'classic', label: 'Klassiek', em: '📜' },
@@ -2171,10 +2106,9 @@ function clearAddGiftPhoto() {
 }
 
 function addGift() {
-  if (!hasSelectedGiftBuyer()) {
-    showToast('⚠️ Selecteer eerst wie jij bent bij Cadeaulijst');
-    const sel = document.getElementById('giftBuyerSelect');
-    if (sel) sel.focus();
+  if (!hasSelectedUser()) {
+    showToast('⚠️ Kies eerst eenmalig jouw naam op het beginscherm');
+    goToHomeIdentity();
     return;
   }
 
@@ -2211,13 +2145,14 @@ function addGift() {
 }
 
 function openEditGiftModal(id) {
-  if (!hasSelectedGiftBuyer()) {
-    showToast('⚠️ Selecteer eerst wie jij bent');
+  if (!hasSelectedUser()) {
+    showToast('⚠️ Kies eerst eenmalig jouw naam op het beginscherm');
+    goToHomeIdentity();
     return;
   }
   const g = gifts.find(x => x.id === id);
   if (!g) return;
-  const currentUser = getGiftBuyerKey();
+  const currentUser = getCurrentUserName();
   if (members.length > 0 && g.for !== currentUser) {
     showToast('Alleen degene voor wie het cadeau op het lijstje staat kan dit aanpassen');
     return;
@@ -2304,13 +2239,14 @@ function clearEditGiftImage() {
 }
 
 function saveEditedGift(id) {
-  if (!hasSelectedGiftBuyer()) {
-    showToast('⚠️ Selecteer eerst wie jij bent');
+  if (!hasSelectedUser()) {
+    showToast('⚠️ Kies eerst eenmalig jouw naam op het beginscherm');
+    goToHomeIdentity();
     return;
   }
   const g = gifts.find(x => x.id === id);
   if (!g) return;
-  const currentUser = getGiftBuyerKey();
+  const currentUser = getCurrentUserName();
   if (members.length > 0 && g.for !== currentUser) {
     showToast('Alleen degene voor wie het cadeau op het lijstje staat kan dit aanpassen');
     return;
@@ -2344,16 +2280,15 @@ function saveEditedGift(id) {
 }
 
 function toggleGift(id) {
-  if (!hasSelectedGiftBuyer()) {
-    showToast('⚠️ Selecteer eerst wie jij bent bij Cadeaulijst');
-    const sel = document.getElementById('giftBuyerSelect');
-    if (sel) sel.focus();
+  if (!hasSelectedUser()) {
+    showToast('⚠️ Kies eerst eenmalig jouw naam op het beginscherm');
+    goToHomeIdentity();
     return;
   }
 
   const g = gifts.find(x => x.id === id);
   if (!g) return;
-  const currentUser = getGiftBuyerKey();
+  const currentUser = getCurrentUserName();
   if (members.length > 0 && g.for === currentUser) {
     return;
   }
@@ -2389,10 +2324,10 @@ function previewGiftPhoto(src) {
 
 function renderGifts() {
   const list = document.getElementById('giftList');
-  const currentUser = getGiftBuyerKey();
+  const currentUser = getCurrentUserName();
 
   if (!currentUser) {
-    list.innerHTML = '<p style="opacity:0.65; text-align:center;">Kies eerst bovenaan wie jij bent om de cadeaulijsten te openen.</p>';
+    list.innerHTML = '<p style="opacity:0.65; text-align:center;">Kies eerst eenmalig jouw naam op het beginscherm om de cadeaulijsten te openen.</p>';
     return;
   }
 
