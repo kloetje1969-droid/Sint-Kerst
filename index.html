@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>🎄 Familie Feest App • v2.14</title>
+<title>🎄 Familie Feest App • v2.15</title>
 <!-- Firebase inladen -->
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
@@ -57,14 +57,20 @@
   .card h3 { margin-bottom: 16px; font-size: 1.12em; color: var(--goud); display: flex; align-items: center; gap: 8px; border-bottom: 1px solid rgba(255, 215, 0, 0.22); padding-bottom: 10px; }
 
   label.field-label { font-size: 0.82em; color: var(--goud-zacht); display: block; margin-top: 12px; margin-bottom: 4px; font-weight: 600; }
-  input, select, textarea { width: 100%; padding: 13px 14px; margin: 5px 0; border-radius: 12px; border: 1px solid rgba(255,255,255,0.14); background: rgba(7, 11, 20, 0.65); color: #fff; font-size: 0.98em; transition: all 0.25s; font-family: inherit; }
-  input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.42); }
+  input, select, textarea { width: 100%; min-width: 0; padding: 13px 14px; margin: 5px 0; border-radius: 12px; border: 1px solid rgba(255,255,255,0.14); background: rgba(7, 11, 20, 0.65); color: #fff; font-size: 0.98em; transition: all 0.25s; font-family: inherit; }
+  input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.44); text-overflow: ellipsis; }
   input:focus, select:focus, textarea:focus { outline: none; border-color: var(--goud); box-shadow: 0 0 12px rgba(255, 215, 0, 0.28); background: rgba(7, 11, 20, 0.85); }
   input[type="range"] { padding: 6px 0; background: transparent; border: none; box-shadow: none; accent-color: var(--goud); cursor: pointer; }
   select option { background: #162038; color: #fff; }
   select:disabled { opacity: 0.85; cursor: not-allowed; border-color: rgba(255, 215, 0, 0.45); background: rgba(7, 11, 20, 0.92); }
   .row { display: flex; gap: 8px; }
-  .row > * { flex: 1; }
+  .row > * { flex: 1; min-width: 0; }
+
+  @media (max-width: 480px) {
+    .card { padding: 16px 14px; }
+    input, select, textarea { padding: 12px 11px; font-size: 0.9em; }
+    input::placeholder, textarea::placeholder { font-size: 0.88em; }
+  }
 
   button.primary { background: linear-gradient(135deg, var(--rood), #960b21); color: #fff; border: 1px solid rgba(255, 215, 0, 0.25); padding: 15px; border-radius: 12px; cursor: pointer; font-size: 1em; font-weight: 700; width: 100%; margin-top: 12px; transition: all 0.2s; box-shadow: 0 6px 18px rgba(209, 17, 46, 0.45); letter-spacing: 0.3px; }
   button.primary:hover { filter: brightness(1.08); }
@@ -227,8 +233,8 @@
     <div class="card">
       <h3>👨‍👩‍👧‍👦 Gezinsleden</h3>
       <div class="row">
-        <input id="memberName" placeholder="Naam gezinslid *">
-        <input id="memberAge" type="number" placeholder="Leeftijd" style="max-width:110px;">
+        <input id="memberName" placeholder="Naam *">
+        <input id="memberAge" type="number" placeholder="Leeftijd" style="max-width:105px;">
       </div>
       <button type="button" class="primary" onclick="addMember()">➕ Toevoegen</button>
       <div class="person-chips" id="memberChips"></div>
@@ -260,7 +266,7 @@
   <div id="poem" class="panel">
     <div class="card">
       <h3>📝 Gedicht Generator</h3>
-      <select id="poemPerson" onchange="fillPoemFromPerson()" style="margin-bottom:8px;"><option value="">— Kies een lid uit de lijst —</option></select>
+      <select id="poemPerson" onchange="fillPoemFromPerson()" style="margin-bottom:8px;"><option value="">— Kies gezinslid —</option></select>
       
       <input id="poemName" placeholder="Naam ontvanger *">
       
@@ -277,17 +283,17 @@
       </div>
       
       <div class="row">
-        <input id="poemHobby" placeholder="Hobby (bijv. padel, koken, lezen)">
-        <input id="poemTrait" placeholder="Eigenschap (bijv. geduldig, lief)">
+        <input id="poemHobby" placeholder="Hobby (bijv. padel)">
+        <input id="poemTrait" placeholder="Eigenschap (bijv. lief)">
       </div>
 
       <div class="row">
-        <input id="poemWork" placeholder="Werk / studie (optioneel)">
-        <input id="poemFood" placeholder="Favoriet eten/drinken (optioneel)">
+        <input id="poemWork" placeholder="Werk / studie">
+        <input id="poemFood" placeholder="Favoriet eten/drinken">
       </div>
 
-      <input id="poemJoke" placeholder="Weetje of gebeurtenis (optioneel)">
-      <input id="poemGiftHint" placeholder="Subtiele cadeautip (optioneel, bijv. parfum, boek, sokken)">
+      <input id="poemJoke" placeholder="Weetje of gebeurtenis">
+      <input id="poemGiftHint" placeholder="Cadeautip (bijv. parfum, boek)">
       
       <label class="field-label">Kies een stijl:</label>
       <div class="style-grid" id="styleGrid"></div>
@@ -306,7 +312,7 @@
 
       <div class="row">
         <button type="button" class="primary" onclick="generatePoem()">✨ Genereer gedicht</button>
-        <button type="button" class="secondary" style="margin-top:12px; flex:0 0 auto;" onclick="clearPoemForm()">🧹 Velden wissen</button>
+        <button type="button" class="secondary" style="margin-top:12px; flex:0 0 auto;" onclick="clearPoemForm()">🧹 Wissen</button>
       </div>
       
       <div id="poemOutput" style="display:none;">
@@ -375,7 +381,7 @@
   </div>
 
   <footer class="app-footer">
-    🎄 Familie Feest App <span class="ver-badge">v2.14</span>
+    🎄 Familie Feest App <span class="ver-badge">v2.15</span>
   </footer>
 </div>
 
@@ -799,7 +805,7 @@ function openEditMemberModal(id) {
   showModal(`
     <h3>✏️ Gezinslid aanpassen</h3>
     <label class="field-label" style="margin-top:0;">Naam *</label>
-    <input id="editMemberName" value="${escapeHtml(m.name)}" placeholder="Naam gezinslid *">
+    <input id="editMemberName" value="${escapeHtml(m.name)}" placeholder="Naam *">
     <label class="field-label">Leeftijd</label>
     <input id="editMemberAge" type="number" value="${escapeHtml(ageValue)}" placeholder="Leeftijd">
     <div class="row" style="margin-top:14px;">
@@ -907,7 +913,7 @@ function renderMembers() {
   const curPoem = poemPerson.value;
   const curGift = giftFor.value;
 
-  poemPerson.innerHTML = '<option value="">— Kies een lid uit de lijst —</option>' +
+  poemPerson.innerHTML = '<option value="">— Kies gezinslid —</option>' +
     members.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
   giftFor.innerHTML = '<option value="">— Voor wie? —</option>' +
     members.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`).join('');
@@ -1061,7 +1067,7 @@ function revealLootje(giver, receiver) {
 }
 
 // ==========================================
-// GEDICHT GENERATOR v2.14
+// GEDICHT GENERATOR v2.15
 // ==========================================
 const POEM_STYLES = [
   { id: 'classic', label: 'Klassiek', em: '📜' },
@@ -1718,7 +1724,7 @@ function buildCoupletOptions(type, d) {
       `Het papier mag eraf, de verrassing is voor jou,\nals een warm lichtpuntje in de winterkou.\nWij wensen je hele fijne en gezellige kerstdagen,\nen een gelukkig nieuwjaar zonder zorgen of vragen!\n\nWarme kerstgroet`,
       `Met deze warme woorden ronden we het gedicht af,\nen mag je bekijken wat de Kerstman je gaf.\nVeel plezier ermee en geniet van deze mooie tijd,\nvol liefde, vriendschap en gezelligheid!\n\nFijne kerstdagen`,
       `Scheur het kerstpapier maar rustig open vandaag,\nwe zien je blije reactie natuurlijk heel graag.\nEen prachtige kerst gewenst en een stralend nieuwjaar,\nmet veel mooie momenten voor elkaar!\n\nWarme kerstgroet`,
-      `De lichtjes twinkelen en de sfeer is compleet,\nnu is het tijd voor het cadeau dat op je wacht, heel breed.\nGeniet van elk moment van deze feestelijke dagen,\nmet de allerbeste wensen die we mee kunnen dragen!\n\nFijne kerstdagen`
+      `De lichtjes twinkelen en de sfeer is compleet,\nnu is het tijd voor het cadeau dat op je wacht, heel breed.\nGeniet van elk moment van deze feestelijke dagen,\nmet de allerbeste wensen die we mee kunnen dragen!\n\nWarme kerstgroet`
     ];
   }
   return [];
